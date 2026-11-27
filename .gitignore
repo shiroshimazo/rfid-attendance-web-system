@@ -35,9 +35,10 @@ yarn-error.log*
 !.env.example
 .env
 
-# Supabase CLI local state (keep migrations and seed.sql version-controlled)
-/supabase/.temp/
-/supabase/.branches/
+# Local-only folders (removed from git history)
+/supabase/
+/tests/
+/.tmp-video-tools/
 
 # vercel
 .vercel
