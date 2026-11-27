@@ -13,16 +13,22 @@ export default async function Page() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-[radial-gradient(125%_125%_at_50%_90%,var(--background)_40%,#6366f1_100%)] p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <Link href="/" className="flex items-center gap-2 self-center font-medium">
-          <div className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-md">
-            <Logo size={24} />
-          </div>
-          RFID Attendance System
-        </Link>
-        <LoginForm1 />
+    <main className="grid min-h-svh lg:grid-cols-2">
+      <div
+        aria-hidden="true"
+        className="m-4 hidden rounded-2xl bg-[radial-gradient(125%_125%_at_50%_90%,var(--background)_42%,#6366f1_100%)] lg:block"
+      />
+      <div className="flex flex-col items-center justify-center p-6 md:p-10">
+        <div className="flex w-full max-w-sm flex-col gap-6">
+          <Link href="/" className="flex items-center gap-2 self-center font-medium">
+            <div className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-md">
+              <Logo size={24} />
+            </div>
+            RFID Attendance System
+          </Link>
+          <LoginForm1 />
+        </div>
       </div>
-    </div>
+    </main>
   )
 }
