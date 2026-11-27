@@ -35,12 +35,15 @@ const loginFormSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginFormSchema>
 
+const entranceClassName = "fade-in-0 blur-in-[4px] [--tw-animation-duration:200ms] [--tw-animation-fill-mode:backwards] motion-safe:animate-in motion-safe:[animation-timing-function:cubic-bezier(0.23,1,0.32,1)]"
+
 export function LoginForm1({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter()
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null)
+  const [showEntrance, setShowEntrance] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -68,14 +71,26 @@ export function LoginForm1({
     }
   }
 
-  if (verificationEmail) return <EmailCodeForm email={verificationEmail} onBack={() => setVerificationEmail(null)} />
+  if (verificationEmail) {
+    return (
+      <EmailCodeForm
+        email={verificationEmail}
+        onBack={() => {
+          setShowEntrance(false)
+          setVerificationEmail(null)
+        }}
+      />
+    )
+  }
+
+  const entrance = showEntrance ? entranceClassName : undefined
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Welcome back</CardTitle>
-          <CardDescription>
+          <CardTitle className={cn("text-xl", entrance)}>Welcome back</CardTitle>
+          <CardDescription className={cn(entrance, "[--tw-animation-delay:25ms]")}>
             Sign in with your email and password. Email verification is remembered on this browser for 3 days.
           </CardDescription>
         </CardHeader>
@@ -89,8 +104,8 @@ export function LoginForm1({
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <div className="relative">
+                        <FormLabel className={cn(entrance, "[--tw-animation-delay:50ms]")}>Email</FormLabel>
+                        <div className={cn("relative", entrance, "[--tw-animation-delay:75ms]")}>
                           <Mail
                             aria-hidden="true"
                             className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -116,15 +131,15 @@ export function LoginForm1({
                     render={({ field }) => (
                       <FormItem>
                         <div className="flex items-center">
-                          <FormLabel>Password</FormLabel>
+                          <FormLabel className={cn(entrance, "[--tw-animation-delay:100ms]")}>Password</FormLabel>
                           <a
                             href="/forgot-password"
-                            className="ml-auto text-sm underline-offset-4 hover:underline"
+                            className={cn("ml-auto text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:125ms]")}
                           >
                             Forgot your password?
                           </a>
                         </div>
-                        <div className="relative">
+                        <div className={cn("relative", entrance, "[--tw-animation-delay:150ms]")}>
                           <LockKeyhole
                             aria-hidden="true"
                             className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -179,12 +194,12 @@ export function LoginForm1({
                   <Button
                     type="submit"
                     disabled={form.formState.isSubmitting}
-                    className="w-full cursor-pointer transition-transform active:scale-[0.96]"
+                    className={cn("w-full cursor-pointer transition-transform active:scale-[0.96]", entrance, "[--tw-animation-delay:175ms]")}
                   >
                     {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
                   </Button>
                 </div>
-                <p className="text-center text-sm text-muted-foreground text-pretty">
+                <p className={cn("text-center text-sm text-muted-foreground text-pretty", entrance, "[--tw-animation-delay:200ms]")}>
                   Accounts are issued by the school administrator.
                 </p>
               </div>
