@@ -35,7 +35,7 @@ const loginFormSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginFormSchema>
 
-const entranceClassName = "fade-in-0 blur-in-[4px] [--tw-animation-duration:200ms] [--tw-animation-fill-mode:backwards] motion-safe:animate-in motion-safe:[animation-timing-function:cubic-bezier(0.23,1,0.32,1)]"
+const entranceClassName = "fade-in-0 blur-in-[4px] [--tw-animation-duration:350ms] [--tw-animation-fill-mode:backwards] motion-safe:animate-in motion-safe:[animation-timing-function:cubic-bezier(0.23,1,0.32,1)]"
 
 export function LoginForm1({
   className,
@@ -90,7 +90,7 @@ export function LoginForm1({
       <Card>
         <CardHeader className="text-center">
           <CardTitle className={cn("text-xl", entrance)}>Welcome back</CardTitle>
-          <CardDescription className={cn(entrance, "[--tw-animation-delay:25ms]")}>
+          <CardDescription className={cn(entrance, "[--tw-animation-delay:75ms]")}>
             Sign in with your email and password. Email verification is remembered on this browser for 3 days.
           </CardDescription>
         </CardHeader>
@@ -104,8 +104,8 @@ export function LoginForm1({
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className={cn(entrance, "[--tw-animation-delay:50ms]")}>Email</FormLabel>
-                        <div className={cn("relative", entrance, "[--tw-animation-delay:75ms]")}>
+                        <FormLabel className={cn(entrance, "[--tw-animation-delay:135ms]")}>Email</FormLabel>
+                        <div className={cn("relative", entrance, "[--tw-animation-delay:185ms]")}>
                           <Mail
                             aria-hidden="true"
                             className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -131,15 +131,15 @@ export function LoginForm1({
                     render={({ field }) => (
                       <FormItem>
                         <div className="flex items-center">
-                          <FormLabel className={cn(entrance, "[--tw-animation-delay:100ms]")}>Password</FormLabel>
+                          <FormLabel className={cn(entrance, "[--tw-animation-delay:245ms]")}>Password</FormLabel>
                           <a
                             href="/forgot-password"
-                            className={cn("ml-auto text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:125ms]")}
+                            className={cn("ml-auto text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:285ms]")}
                           >
                             Forgot your password?
                           </a>
                         </div>
-                        <div className={cn("relative", entrance, "[--tw-animation-delay:150ms]")}>
+                        <div className={cn("relative", entrance, "[--tw-animation-delay:330ms]")}>
                           <LockKeyhole
                             aria-hidden="true"
                             className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -194,12 +194,12 @@ export function LoginForm1({
                   <Button
                     type="submit"
                     disabled={form.formState.isSubmitting}
-                    className={cn("w-full cursor-pointer transition-transform active:scale-[0.96]", entrance, "[--tw-animation-delay:175ms]")}
+                    className={cn("w-full cursor-pointer transition-transform active:scale-[0.96]", entrance, "[--tw-animation-delay:380ms]")}
                   >
                     {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
                   </Button>
                 </div>
-                <p className={cn("text-center text-sm text-muted-foreground text-pretty", entrance, "[--tw-animation-delay:200ms]")}>
+                <p className={cn("text-center text-sm text-muted-foreground text-pretty", entrance, "[--tw-animation-delay:425ms]")}>
                   Accounts are issued by the school administrator.
                 </p>
               </div>
