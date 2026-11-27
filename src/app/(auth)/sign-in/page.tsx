@@ -13,10 +13,10 @@ export default async function Page() {
   }
 
   return (
-    <main className="grid min-h-svh lg:grid-cols-2">
+    <main className="grid min-h-svh [--sign-in-gradient:radial-gradient(125%_125%_at_50%_90%,var(--background)_42%,#6366f1_100%)] max-lg:bg-(image:--sign-in-gradient) lg:grid-cols-2">
       <div
         aria-hidden="true"
-        className="m-4 hidden rounded-2xl bg-[radial-gradient(125%_125%_at_50%_90%,var(--background)_42%,#6366f1_100%)] lg:block"
+        className="m-4 hidden rounded-2xl bg-(image:--sign-in-gradient) lg:block"
       />
       <div className="flex flex-col items-center justify-center p-6 md:p-10">
         <div className="flex w-full max-w-sm flex-col gap-6">
