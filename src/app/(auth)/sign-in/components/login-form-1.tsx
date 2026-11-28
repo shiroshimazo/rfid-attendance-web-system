@@ -87,7 +87,7 @@ export function LoginForm1({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
+      <Card className="border-0 bg-transparent shadow-none">
         <CardHeader className="text-center">
           <CardTitle className={cn("text-xl", entrance)}>Welcome back</CardTitle>
           <CardDescription className={cn(entrance, "[--tw-animation-delay:75ms]")}>
@@ -103,7 +103,7 @@ export function LoginForm1({
                     control={form.control}
                     name="email"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                         <FormLabel className={cn(entrance, "[--tw-animation-delay:135ms]")}>Email</FormLabel>
                         <div className={cn("relative", entrance, "[--tw-animation-delay:185ms]")}>
                           <Mail
@@ -116,7 +116,7 @@ export function LoginForm1({
                               type="email"
                               autoComplete="email"
                               placeholder="name@school.edu"
-                              className="h-10 pl-10"
+                              className="h-10 border-0 pl-10 shadow-none focus-visible:ring-0"
                               {...field}
                             />
                           </FormControl>
@@ -129,7 +129,7 @@ export function LoginForm1({
                     control={form.control}
                     name="password"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                         <div className="flex items-center">
                           <FormLabel className={cn(entrance, "[--tw-animation-delay:245ms]")}>Password</FormLabel>
                           <a
@@ -149,7 +149,7 @@ export function LoginForm1({
                             <Input
                               type={showPassword ? "text" : "password"}
                               autoComplete="current-password"
-                              className="h-10 pr-11 pl-10"
+                              className="h-10 border-0 pr-11 pl-10 shadow-none focus-visible:ring-0"
                               {...field}
                             />
                           </FormControl>
