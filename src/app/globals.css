@@ -208,6 +208,42 @@ html body:has([data-slot="select-content"], [data-slot="combobox-content"]):not(
   }
 }
 
+.tab-bar {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tab-bar-tab {
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab-bar-tab:hover { background-color: var(--muted); }
+}
+
+@media (max-width: 479px) {
+  .tab-bar-pill-label { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-bar-icon-play :is(path, line, polyline, circle, rect) {
+    animation: tab-icon-draw 280ms ease-out;
+  }
+}
+
+@keyframes tab-icon-draw {
+  from { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  to { stroke-dasharray: 100; stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-bar-tab { transition: none; }
+}
+
+@media print {
+  .student-portal-content { padding-bottom: 0; }
+}
+
 /* Logo carousel animation */
 @keyframes logo-scroll {
   0% {

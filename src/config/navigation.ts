@@ -1,4 +1,4 @@
-import { MessageSquareText, UserRound } from "lucide-react"
+import { CalendarDays, ClipboardCheck, GraduationCap, Home, MessageSquareText, UserRound } from "lucide-react"
 import { createElement, type ComponentType } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -122,10 +122,10 @@ export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
     {
       label: "Student Portal",
       items: [
-        { title: "Dashboard", url: "/student/dashboard", icon: DashboardIcon },
-        { title: "Current Enrollment", url: "/student/current-enrollment", icon: AcademicIcon },
-        { title: "My Attendance", url: "/student/my-attendance", icon: AttendanceIcon },
-        { title: "Calendar", url: "/student/calendar", icon: SchedulesIcon },
+        { title: "Home", url: "/student/dashboard", icon: Home },
+        { title: "Current Enrollment", url: "/student/current-enrollment", icon: GraduationCap },
+        { title: "Attendance", url: "/student/my-attendance", icon: ClipboardCheck },
+        { title: "Calendar", url: "/student/calendar", icon: CalendarDays },
         { title: "Profile", url: "/student/profile", icon: UserRound },
       ],
     },
