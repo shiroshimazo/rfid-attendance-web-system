@@ -21,6 +21,7 @@ import {
   type RecoveryState,
 } from "@/features/auth/password-recovery"
 import { createRecoverySupabaseClient } from "@/services/supabase/recovery"
+import { RecoveryProgress } from "./recovery-progress"
 
 export function ForgotPasswordForm1({
   className,
@@ -102,7 +103,6 @@ export function ForgotPasswordForm1({
     })
   }
 
-  const stepNumber = state.step === "email" ? 1 : state.step === "code" ? 2 : 3
   const description = state.step === "email"
     ? "Enter your account email to receive a six-digit recovery code."
     : state.step === "code"
@@ -113,18 +113,18 @@ export function ForgotPasswordForm1({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
+      <Card className="border-0 bg-transparent shadow-none">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">{state.step === "complete" ? "Password updated" : "Forgot your password?"}</CardTitle>
-          <p className="text-sm text-muted-foreground">Step {stepNumber} of 3</p>
+          <RecoveryProgress step={state.step} />
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="grid gap-4" aria-busy={busy}>
-            <fieldset disabled={busy} className="grid min-w-0 gap-4">
+            <fieldset disabled={busy} className="grid min-w-0 gap-4 [&_input]:border-0 [&_input]:shadow-none [&_input:focus-visible]:ring-0">
               <legend className="sr-only">{description}</legend>
               {state.step === "email" && (
-                <div className="grid gap-3">
+                <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                   <Label htmlFor="recovery-email">Email</Label>
                   <Input ref={firstInput} id="recovery-email" type="email" autoComplete="email"
                     placeholder="name@school.edu" required value={email}
@@ -132,22 +132,23 @@ export function ForgotPasswordForm1({
                 </div>
               )}
               {state.step === "code" && (
-                <div className="grid gap-3">
+                <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                   <Label htmlFor="recovery-code-0">Six-digit code</Label>
                   <CodeInput id="recovery-code" label="Six-digit code" autoFocus
+                    className="[&_input:focus-visible]:bg-primary [&_input:focus-visible]:text-primary-foreground"
                     value={code} onChange={setCode} />
                 </div>
               )}
               {state.step === "password" && (
                 <>
-                  <div className="grid gap-3">
+                  <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                     <Label htmlFor="recovery-password">New password</Label>
                     <Input ref={firstInput} id="recovery-password" type="password" autoComplete="new-password"
                       required minLength={8} maxLength={72} value={password} aria-describedby="password-help"
                       onChange={(event) => setPassword(event.target.value)} />
                     <p id="password-help" className="text-sm text-muted-foreground">Use 8–72 characters.</p>
                   </div>
-                  <div className="grid gap-3">
+                  <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                     <Label htmlFor="recovery-confirm-password">Confirm new password</Label>
                     <Input id="recovery-confirm-password" type="password" autoComplete="new-password"
                       required minLength={8} maxLength={72} value={confirmPassword}
