@@ -23,9 +23,9 @@ export function StatusChart({ kpis }: { kpis: StudentAttendanceKpis }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>My Attendance Status</CardTitle>
+        <CardTitle>Attendance breakdown</CardTitle>
         <CardDescription>
-          Your campus attendance, including days with no classes or online/manual attendance. Late arrivals appear separately from on-time days.
+          All-time campus records.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -41,13 +41,13 @@ export function StatusChart({ kpis }: { kpis: StudentAttendanceKpis }) {
             config={chartConfig}
             headline={kpis.attendanceRate === null ? "—" : <SlidingNumber value={kpis.attendanceRate} decimalPlaces={1} suffix="%" />}
             caption="attendance rate"
-            ariaLabel="Personal attendance rate and share of on-time, late, and absent days across all recorded daily RFID history"
+            ariaLabel="All-time campus attendance by status"
           />
         ) : (
           <EmptyState
             icon={GaugeIcon}
-            title="Nothing to chart yet"
-            description="Your attendance breakdown appears once daily RFID records exist."
+            title="No attendance yet"
+            description="Check again after your first tap."
           />
         )}
       </CardContent>

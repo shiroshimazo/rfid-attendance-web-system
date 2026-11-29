@@ -1,8 +1,10 @@
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { roomForSection } from "@/features/academic/pilot"
-import { type SubjectSchedule, weekdayLabel } from "@/features/subject-attendance/model"
+import type { SubjectSchedule } from "@/features/subject-attendance/model"
 import { formatClockTime } from "@/lib/format"
+
+const weekdayLabels = ["Sun", "Mon", "Tues", "Wed", "Thurs", "Fri", "Sat"]
 
 export function EnrolledSubjectsTable({ schedules }: { schedules: SubjectSchedule[] }) {
   const groups = new Map<string, SubjectSchedule[]>()
@@ -34,7 +36,7 @@ export function EnrolledSubjectsTable({ schedules }: { schedules: SubjectSchedul
                 <TableCell rowSpan={group.length} className="px-3">{schedule.course?.course_code ?? "Not recorded"}</TableCell>
                 <TableCell rowSpan={group.length} className="min-w-48 max-w-64 whitespace-normal px-3">{schedule.course?.course_name ?? "Not recorded"}</TableCell>
               </>}
-              <TableCell className="px-3 py-1">{weekdayLabel(schedule.day_of_week)}</TableCell>
+              <TableCell className="px-3 py-1">{weekdayLabels[schedule.day_of_week] ?? "—"}</TableCell>
               <TableCell className="px-3 py-1 tabular-nums">{formatClockTime(schedule.time_start)} – {formatClockTime(schedule.time_end)}</TableCell>
               <TableCell className="px-3 py-1">Weekly</TableCell>
               <TableCell className="px-3 py-1">{roomForSection(schedule.section) ?? "Not assigned"}</TableCell>

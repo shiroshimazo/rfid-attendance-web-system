@@ -72,7 +72,7 @@ export function KpiCards({ kpis }: { kpis: StudentAttendanceKpis }) {
             ? formatPercent((kpis.totalPresent / denominator) * 100)
             : undefined
         }
-        detail="Days you tapped in for campus attendance, including late arrivals."
+        detail="Includes late arrivals."
       />
       <KpiCard
         label="Days Late"
@@ -83,7 +83,7 @@ export function KpiCards({ kpis }: { kpis: StudentAttendanceKpis }) {
             ? formatPercent((kpis.totalLate / kpis.totalPresent) * 100)
             : undefined
         }
-        detail="Days you tapped in after the cutoff. Also counted in Days Present."
+        detail="After the cutoff. Included in days present."
       />
       <KpiCard
         label="Days Absent"
@@ -94,13 +94,13 @@ export function KpiCards({ kpis }: { kpis: StudentAttendanceKpis }) {
             ? formatPercent((kpis.totalAbsent / denominator) * 100)
             : undefined
         }
-        detail="Recorded absences only. Days without a record are excluded."
+        detail="Recorded absences only."
       />
       <KpiCard
-        label="Attendance Rate"
+        label="Attendance rate"
         value={kpis.attendanceRate === null ? "—" : <SlidingNumber value={kpis.attendanceRate} decimalPlaces={1} suffix="%" />}
         icon={Percent}
-        detail="Present days divided by the total of present and absent days. Late arrivals count as present."
+        detail="Present / (present + absent). Includes late arrivals."
       />
     </section>
   )

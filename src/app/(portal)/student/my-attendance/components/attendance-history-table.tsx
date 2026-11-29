@@ -128,7 +128,7 @@ export function AttendanceHistoryTable({
       <CardHeader>
         <CardTitle>Attendance history</CardTitle>
         <CardDescription>
-          Recorded tap days and calendar exceptions, newest first. Select a row for full details.
+          View a record for details.
         </CardDescription>
       </CardHeader>
 
@@ -136,8 +136,8 @@ export function AttendanceHistoryTable({
         {visible.length === 0 ? (
           <EmptyState
             icon={CalendarX2}
-            title={filtered ? "No matching attendance records" : "No attendance records yet"}
-            description={filtered ? "No records match this status. Select Show all records to view your full history." : "History appears when RFID taps or calendar exceptions exist."}
+            title={filtered ? "No matches" : "No records yet"}
+            description={filtered ? "Select Show all to clear the filter." : "Check again after a tap or calendar update."}
           />
         ) : (
           <div className="rounded-lg border">
@@ -153,35 +153,35 @@ export function AttendanceHistoryTable({
                   />
                   <SortableHeader
                     column="status"
-                    label="Attendance Status"
+                    label="Status"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
                   />
                   <SortableHeader
                     column="timeIn"
-                    label="Time In"
+                    label="Time in"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 sm:table-cell"
                   />
                   <SortableHeader
                     column="timeOut"
-                    label="Time Out"
+                    label="Time out"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 sm:table-cell"
                   />
                   <SortableHeader
                     column="rfidStatus"
-                    label="RFID Status"
+                    label="RFID"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 md:table-cell"
                   />
                   <SortableHeader
                     column="smsStatus"
-                    label="SMS Status"
+                    label="SMS"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 md:table-cell"
@@ -207,7 +207,7 @@ export function AttendanceHistoryTable({
                       {formatClockTime(row.timeOut)}
                     </TableCell>
                     <TableCell className="hidden px-3 md:table-cell">
-                      {row.hasTap ? <RfidStatusBadge status={row.rfidStatus} /> : <span className="text-muted-foreground">No recorded tap</span>}
+                      {row.hasTap ? <RfidStatusBadge status={row.rfidStatus} /> : <span className="text-muted-foreground">No tap</span>}
                     </TableCell>
                     <TableCell className="hidden px-3 md:table-cell">
                       {row.smsStatus ? (

@@ -46,7 +46,7 @@ export function AttendanceDetailDialog({
             <DialogHeader>
               <DialogTitle>Attendance details</DialogTitle>
               <DialogDescription>
-                {record.hasTap ? "Campus RFID taps" : "Calendar attendance status"} for {formatDateValue(record.date)}.
+                {record.hasTap ? "Campus taps" : "Calendar status"}
               </DialogDescription>
             </DialogHeader>
 
@@ -63,14 +63,13 @@ export function AttendanceDetailDialog({
               />
             </dl>
 
-            {record.tapCampus && record.tapCampus !== record.campus && <DetailRow label="Recorded tap campus" value={record.tapCampus} />}
-            {record.status === "NoClasses" && <p className="text-sm">No classes. RFID taps are not expected for this date.</p>}
-            {record.status === "OnlineManual" && <p className="text-sm">Online/manual attendance. Check Subject Attendance for your teacher&apos;s confirmation.</p>}
-            {record.hasTap && record.recordedStatus && record.status !== record.recordedStatus && <p className="text-sm">Status recorded with your tap: <AttendanceStatusBadge status={record.recordedStatus} /></p>}
+            {record.tapCampus && record.tapCampus !== record.campus && <DetailRow label="Tap campus" value={record.tapCampus} />}
+            {record.status === "NoClasses" && <p className="text-sm">No tap needed on this date.</p>}
+            {record.status === "OnlineManual" && <p className="text-sm">Check Subject Attendance for confirmation.</p>}
+            {record.hasTap && record.recordedStatus && record.status !== record.recordedStatus && <p className="text-sm">Tap status <AttendanceStatusBadge status={record.recordedStatus} /></p>}
             <Separator />
 
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">Statuses</h3>
               <div className="flex flex-wrap gap-1.5">
                 <AttendanceStatusBadge status={record.status} />
                 {record.hasTap && <RfidStatusBadge status={record.rfidStatus} />}
@@ -86,7 +85,7 @@ export function AttendanceDetailDialog({
                   value={record.rfidNumber ?? "—"}
                 />
                 <DetailRow
-                  label="SMS sent at"
+                  label="SMS sent"
                   value={formatTimestamp(record.smsSentAt)}
                 />
               </dl>
