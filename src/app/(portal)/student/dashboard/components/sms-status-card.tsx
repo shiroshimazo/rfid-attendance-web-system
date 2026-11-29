@@ -17,7 +17,7 @@ export function SmsStatusCard({ sms }: { sms: ParentSmsInfo }) {
       <CardHeader>
         <CardDescription className="flex items-center gap-2">
           <MessageSquareText aria-hidden className="size-4" />
-          Parent SMS Status
+          Parent SMS
         </CardDescription>
         {sms.status ? (
           <SmsStatusBadge status={sms.status} />
@@ -27,13 +27,9 @@ export function SmsStatusCard({ sms }: { sms: ParentSmsInfo }) {
           </span>
         )}
       </CardHeader>
-      <CardContent>
+      {(!sms.status || sms.sentAt) && <CardContent>
         {sms.status ? (
           <dl className="space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="text-sm text-muted-foreground">Status</dt>
-              <dd className="text-sm font-medium">{sms.status}</dd>
-            </div>
             {sms.sentAt ? (
               <div className="flex items-baseline justify-between gap-2">
                 <dt className="text-sm text-muted-foreground">Sent at</dt>
@@ -45,11 +41,10 @@ export function SmsStatusCard({ sms }: { sms: ParentSmsInfo }) {
           </dl>
         ) : (
           <p className="text-sm text-muted-foreground text-pretty">
-            A notification is sent to the parent contact after the first tap of
-            the day.
+            The first tap triggers a parent SMS.
           </p>
         )}
-      </CardContent>
+      </CardContent>}
     </Card>
   )
 }

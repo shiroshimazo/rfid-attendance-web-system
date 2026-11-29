@@ -22,16 +22,15 @@ interface KpiCardProps {
   label: string
   value: number
   icon: LucideIcon
-  headline: string
   detail: string
 }
 
-function KpiCard({ href, label, value, icon: Icon, headline, detail }: KpiCardProps) {
+function KpiCard({ href, label, value, icon: Icon, detail }: KpiCardProps) {
   return (
     <Link href={href} className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
       <Card className="@container/card h-full gap-4 transition-colors hover:border-primary/50 hover:bg-muted/30 group-focus-visible:border-primary/50">
         <CardHeader>
-          <CardDescription className="flex items-center gap-2">
+          <CardDescription className="flex items-center gap-2 underline underline-offset-2">
             <Icon aria-hidden className="size-4" />
             {label}
           </CardDescription>
@@ -40,9 +39,7 @@ function KpiCard({ href, label, value, icon: Icon, headline, detail }: KpiCardPr
           </CardTitle>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1 text-sm">
-          <p className="line-clamp-1 font-medium">{headline}</p>
           <p className="text-muted-foreground text-pretty">{detail}</p>
-          <span className="mt-1 text-xs font-medium text-primary underline underline-offset-2">View details<span aria-hidden> &rarr;</span></span>
         </CardFooter>
       </Card>
     </Link>
@@ -59,32 +56,28 @@ export function KpiCards({ kpis }: { kpis: StudentDashboardKpis }) {
         label="Days Present"
         value={kpis.totalPresent}
         icon={UserRoundCheck}
-        headline="Days tapped in"
-        detail="Includes late arrivals. Excludes days with no classes or online/manual attendance."
+        detail="Includes late arrivals. Excludes online/manual and no-class days."
       />
       <KpiCard
         href="/student/my-attendance?status=Late"
         label="Days Late"
         value={kpis.totalLate}
         icon={Clock4}
-        headline="Days tapped in after the cutoff"
-        detail="Late arrivals also count toward Days Present."
+        detail="Tap-ins after the cutoff."
       />
       <KpiCard
         href="/student/my-attendance?status=Absent"
         label="Days Absent"
         value={kpis.totalAbsent}
         icon={UserRoundX}
-        headline="Recorded absences"
-        detail="Days without an attendance record are not counted as absent."
+        detail="Recorded absences only."
       />
       <KpiCard
         href="/student/my-attendance"
         label="RFID Taps"
         value={kpis.totalRfidTaps}
         icon={ScanLine}
-        headline="Campus card taps"
-        detail="Time-in and time-out taps combined."
+        detail="Time-in and time-out taps."
       />
     </div>
   )

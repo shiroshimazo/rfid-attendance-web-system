@@ -38,8 +38,8 @@ async function DashboardContent() {
       </div>
 
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
-        <p className="text-sm text-muted-foreground">Your teachers confirm attendance for each subject separately.</p>
+        <h2 className="text-lg font-semibold">Campus attendance</h2>
+        <p className="text-sm text-muted-foreground">Teachers confirm subject attendance separately.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
@@ -53,7 +53,7 @@ async function DashboardContent() {
       <StudentIdentityCard student={data.student} />
 
       <section className="space-y-4" aria-labelledby="attendance-totals">
-        <h2 id="attendance-totals" className="text-lg font-semibold">All-time attendance totals</h2>
+        <h2 id="attendance-totals" className="text-lg font-semibold">All-time totals</h2>
         <KpiCards kpis={data.kpis} />
       </section>
     </div>

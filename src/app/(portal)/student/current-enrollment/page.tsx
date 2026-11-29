@@ -3,12 +3,9 @@ import { unstable_rethrow } from "next/navigation"
 import { LiveRefresh } from "@/components/live-refresh"
 import { DataErrorCard } from "@/components/data-error-card"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { getCurrentEnrollment } from "@/features/subject-attendance/current-enrollment"
-import { weekdayLabel } from "@/features/subject-attendance/model"
-import { formatClockTime } from "@/lib/format"
-import { roomForSection } from "@/features/academic/pilot"
+
+import { EnrolledSubjectsTable } from "./EnrolledSubjectsTable"
 
 export const metadata: Metadata = { title: "Current Enrollment" }
 export const dynamic = "force-dynamic"
@@ -42,21 +39,7 @@ export default async function CurrentEnrollmentPage() {
     <Card className="gap-0 overflow-hidden rounded-2xl py-0">
       <CardHeader className="border-b px-6 py-6"><CardTitle className="text-base font-medium">Enrolled Subjects</CardTitle></CardHeader>
       <CardContent className="min-w-0 p-4">
-        {schedules.length ? <Table aria-label="Current enrolled subjects" className="min-w-[1100px]">
-          <TableHeader><TableRow>{["Section", "Subject Code", "Subject", "Day", "Class Time", "Frequency", "Room", "Class Format", "Teacher", "Status"].map(label => <TableHead key={label} className="px-4 py-4 text-xs">{label}</TableHead>)}</TableRow></TableHeader>
-          <TableBody>{schedules.map(schedule => <TableRow key={schedule.id}>
-            <TableCell className="px-4">{schedule.section}</TableCell>
-            <TableCell className="px-4">{schedule.course?.course_code ?? "Not recorded"}</TableCell>
-            <TableCell className="min-w-56 max-w-80 whitespace-normal px-4">{schedule.course?.course_name ?? "Not recorded"}</TableCell>
-            <TableCell className="px-4">{weekdayLabel(schedule.day_of_week)}</TableCell>
-            <TableCell className="px-4 tabular-nums">{formatClockTime(schedule.time_start)} – {formatClockTime(schedule.time_end)}</TableCell>
-            <TableCell className="px-4">Weekly</TableCell>
-            <TableCell className="px-4">{roomForSection(schedule.section) ?? "Not assigned"}</TableCell>
-            <TableCell className="px-4">In person</TableCell>
-            <TableCell className="px-4">{schedule.teacher?.full_name ?? "Unavailable"}</TableCell>
-            <TableCell className="px-4"><Badge variant="secondary" className="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">Active</Badge></TableCell>
-          </TableRow>)}</TableBody>
-        </Table> : <div className="py-12 text-center"><h2 className="font-medium">No active subject enrollments</h2><p className="mt-2 text-sm text-muted-foreground">Your enrolled subjects will appear here after an administrator assigns them.</p></div>}
+        {schedules.length ? <EnrolledSubjectsTable schedules={schedules} /> : <div className="py-12 text-center"><h2 className="font-medium">No active subject enrollments</h2><p className="mt-2 text-sm text-muted-foreground">Your enrolled subjects will appear here after an administrator assigns them.</p></div>}
       </CardContent>
     </Card>
   </div>

@@ -3,7 +3,6 @@ import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -14,10 +13,7 @@ export function StudentIdentityCard({ student }: { student: StudentIdentity }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Student Information</CardTitle>
-        <CardDescription>
-          Your student details on file.
-        </CardDescription>
+        <CardTitle>Student details</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex flex-wrap items-center gap-4">
