@@ -10,7 +10,7 @@ export function PortalLink({ href, onMouseEnter, onFocus, ...props }: Omit<Compo
   const canPrefetch = props["aria-current"] !== "page" && props["aria-selected"] !== true
     && pathname !== "/admin/reports" && !pathname?.startsWith("/admin/reports/")
 
-  return <Link {...props} href={href} prefetch={canPrefetch && intent}
+  return <Link {...props} href={href} prefetch={canPrefetch ? (intent || null) : false}
     onMouseEnter={event => { setIntent(true); onMouseEnter?.(event) }}
     onFocus={event => { setIntent(true); onFocus?.(event) }}
   />
