@@ -24,6 +24,8 @@ export function DashboardSkeleton() {
       aria-label="Loading student dashboard"
       className="flex flex-col gap-4 md:gap-6"
     >
+      <Skeleton className="h-8 w-52" />
+      <Skeleton className="h-5 w-44" />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
         <StatusCardSkeleton />
         <StatusCardSkeleton />

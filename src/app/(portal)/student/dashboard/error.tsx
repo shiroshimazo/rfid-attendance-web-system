@@ -1,17 +1,13 @@
 "use client"
 
-import { DataErrorCard } from "@/components/data-error-card"
+import { Button } from "@/components/ui/button"
 
-export default function StudentDashboardError({ error }: { error: Error }) {
+export default function StudentDashboardError({ reset }: { reset: () => void }) {
   return (
-    <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-      <DataErrorCard
-        title="Dashboard data could not be loaded"
-        message={
-          error.message ||
-          "The dashboard failed to render. Try again, and check the Supabase connection if the problem persists."
-        }
-      />
+    <div role="alert" className="space-y-4 p-4 md:p-6">
+      <h1 className="text-3xl font-semibold">Student Dashboard</h1>
+      <p>Could not load your dashboard. Try again.</p>
+      <Button className="min-h-11" onClick={reset}>Try again</Button>
     </div>
   )
 }
