@@ -7,7 +7,7 @@ import {
   passwordFields,
   passwordsMatch,
   requiredText,
-} from "@/features/shared/schema"
+} from "@/features/shared/Schema"
 
 /**
  * `public.users` only carries the role, status, and email, so the personal

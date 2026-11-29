@@ -6,7 +6,7 @@ import {
   missingSupabaseConfigurationMessage,
   supabasePublishableKey,
   supabaseUrl,
-} from "@/services/supabase/config"
+} from "@/services/supabase/Config"
 
 export async function createServerSupabaseClient() {
   if (!isSupabaseConfigured()) {

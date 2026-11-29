@@ -16,7 +16,7 @@ attendance snapshot. Admin roster reads now include campus. Calendar read errors
 propagate to the existing dashboard error state; they never silently produce
 normal attendance. These reads do not synchronize or write snapshots.
 
-Admin and teacher dashboards share `calendar-dashboard.ts`, which uses the
+Admin and teacher dashboards share `CalendarDashboard.ts`, which uses the
 Task 24 resolver, counts, and weighted trends. Today includes every scoped roster
 student. Historical trend samples come from recorded current statuses plus
 immutable exception snapshots for those students; missing past normal days are

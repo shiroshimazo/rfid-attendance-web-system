@@ -1,5 +1,5 @@
-import type { CalendarEntryRow } from "@/services/calendar/query"
-import { calendarEntrySchema, suggestCalendarImpact, type CalendarEntryValues, type CalendarTag } from "@/features/calendar/schema"
+import type { CalendarEntryRow } from "@/services/calendar/Query"
+import { calendarEntrySchema, suggestCalendarImpact, type CalendarEntryValues, type CalendarTag } from "@/features/calendar/Schema"
 
 export const calendarCreationSteps: { title: string; fields: (keyof CalendarEntryValues)[] }[] = [
   { title: "Announcement", fields: ["title", "tags", "attendanceImpact", "reason", "description"] },

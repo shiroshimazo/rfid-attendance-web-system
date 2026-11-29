@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 
-import { dashboardPathByRole } from "@/features/auth/roles"
-import { getCurrentAccount } from "@/features/auth/server"
+import { dashboardPathByRole } from "@/features/auth/Roles"
+import { getCurrentAccount } from "@/features/auth/Server"
 
 export default async function HomePage() {
   const account = await getCurrentAccount()

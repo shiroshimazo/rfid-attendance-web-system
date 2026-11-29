@@ -1,8 +1,8 @@
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { roomForSection } from "@/features/academic/pilot"
-import type { SubjectSchedule } from "@/features/subject-attendance/model"
-import { formatClockTime } from "@/lib/format"
+import { Badge } from "@/components/ui/Badge"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
+import { roomForSection } from "@/features/academic/Pilot"
+import type { SubjectSchedule } from "@/features/subject-attendance/Model"
+import { formatClockTime } from "@/lib/Format"
 
 const weekdayLabels = ["Sun", "Mon", "Tues", "Wed", "Thurs", "Fri", "Sat"]
 

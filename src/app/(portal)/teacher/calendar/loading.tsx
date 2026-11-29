@@ -1,1 +1,1 @@
-export { ReaderCalendarLoading as default } from "@/components/calendar/reader-page"
+export { ReaderCalendarLoading as default } from "@/components/calendar/ReaderPage"

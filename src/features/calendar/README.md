@@ -48,7 +48,7 @@ SMTP Message-IDs for new sends and preserves historical Resend IDs. Roll back
 by restoring the previous application version and its Resend environment settings;
 do not reset successful deliveries or uncertain attempts.
 
-Run mocked checks with `node --test tests/calendar-email.test.mjs tests/calendar-notifications.test.mjs`.
+Run mocked checks with `node --test tests/CalendarEmail.test.mjs tests/CalendarNotifications.test.mjs`.
 These tests never send email. Setup references:
 [Gmail App Passwords](https://support.google.com/accounts/answer/185833) and
 [Nodemailer SMTP](https://nodemailer.com/smtp).
@@ -104,7 +104,7 @@ duration limit. Hosted execution, true multi-session concurrency, sender
 verification, and inbox delivery remain rollout checks.
 
 Run focused dispatch checks with
-`node --test tests/calendar-notifications.test.mjs tests/calendar-actions.test.mjs tests/calendar-migration.test.mjs`.
+`node --test tests/CalendarNotifications.test.mjs tests/CalendarActions.test.mjs tests/CalendarMigration.test.mjs`.
 All delivery tests are mocked; database tests use disposable PGlite.
 
 ## Admin calendar browsing (Task 18)
@@ -148,7 +148,7 @@ and clamp out-of-range pages. Calendar, campus, and delivery-summary reads page
 past server response caps. Delivery counts describe stored status, not confirmed
 inbox delivery. Read failures display a retry panel instead of fabricated zeros.
 
-`tests/calendar-admin.test.mjs` covers query normalization, leap years, month
+`tests/CalendarAdmin.test.mjs` covers query normalization, leap years, month
 clipping, filters, pagination/caps, authorization, KPIs, component rendering,
 escaping, empty states, and read errors. Production compilation is verified;
 interactive browser, mobile layout, and keyboard observations remain Task 29.
@@ -177,8 +177,8 @@ with errors; pending mutations prevent repeated submission or dismissal.
 The shared DateRangePicker opts into future dates and one month here; reporting
 callers retain their existing defaults.
 
-Run form/action checks with `node --test tests/calendar-form.test.mjs`.
-Run `node tests/calendar-dialogs.browser.mjs` for isolated, mocked browser checks.
+Run form/action checks with `node --test tests/CalendarForm.test.mjs`.
+Run `node tests/CalendarDialogs.browser.mjs` for isolated, mocked browser checks.
 Install optional `esbuild` and `playwright` outside the repository in the temporary
 `rfid-browser-tools` directory, or set `CALENDAR_BROWSER_TOOLS` to their package
 root. Set `CALENDAR_CHROMIUM` to an existing Chromium executable if needed.
@@ -210,9 +210,9 @@ created/removed counts. The database preserves dates before today in Manila,
 RFID evidence, and SMS records. It reconciles all campuses, independently of
 current delivery filters.
 
-`tests/calendar-delivery.test.mjs` covers access, filters, pagination, selected
+`tests/CalendarDelivery.test.mjs` covers access, filters, pagination, selected
 columns, sync validation, retry visibility, and escaped rendering. The isolated
-`tests/calendar-dialogs.browser.mjs` harness also covers preview, sync, row and
+`tests/CalendarDialogs.browser.mjs` harness also covers preview, sync, row and
 batch retry, errors, and duplicate-submit prevention with mocked actions. Hosted
 realtime, actual retries, and real sends were not exercised.
 
@@ -238,7 +238,7 @@ Dates use the existing Manila calendar parser. Upcoming entries include ongoing
 published announcements and dates through today plus 29 days, with a 50-entry
 cap. Cancelled entries remain visible in the calendar but never in upcoming.
 
-`tests/calendar-reader.test.mjs` covers scoped query construction, reads beyond
+`tests/CalendarReader.test.mjs` covers scoped query construction, reads beyond
 server caps, upcoming bounds, role guards, deep links, safe failure handling,
 read-only rendering, campus/cancellation labels, escaping, and navigation order.
 The isolated browser harness checks reader mobile layout, date/month/upcoming
@@ -277,9 +277,9 @@ The admin calendar subscribes to entries/marks; delivery rows retain their own
 existing subscription. Existing debounce, dialog preservation, reconnect,
 visibility, offline, and Manila-midnight recovery behavior is reused.
 
-`tests/calendar-bell.test.mjs` verifies scope, receipt mapping, latest unread,
+`tests/CalendarBell.test.mjs` verifies scope, receipt mapping, latest unread,
 session storage, role exclusion, defensive reads, and layout independence.
-`tests/live-refresh.test.mjs` covers subscriptions and recovery. The isolated
+`tests/LiveRefresh.test.mjs` covers subscriptions and recovery. The isolated
 browser harness mocks actions/toasts and checks bell errors, read navigation,
 mark-all, mobile bounds, session reload suppression, user changes, and empty
 state. Hosted realtime and actual multi-tab sessions remain rollout checks;
@@ -306,7 +306,7 @@ window. An open dashboard removes expired posts at their deadline and refreshes
 for replacements; visibility recovery handles a delayed background timer.
 Existing calendar realtime subscriptions handle publication and cancellation.
 
-`tests/calendar-posts.test.mjs` covers strict query bounds, ordering/limit,
+`tests/CalendarPosts.test.mjs` covers strict query bounds, ordering/limit,
 republish visibility, role guards, empty/failure fallback, safe rendering, role
 links, and placement above KPIs. The isolated browser harness checks mobile and
 desktop layout, expiry at the exact boundary, republish visibility, empty posts,
@@ -315,7 +315,7 @@ checks; no hosted writes or real sends are performed.
 
 ## Shared attendance state and calculations (Task 24)
 
-`src/services/calendar/attendance-state.ts` reads the inputs for an inclusive
+`src/services/calendar/AttendanceState.ts` reads the inputs for an inclusive
 range with the authenticated Supabase client. Today is the Asia/Manila date.
 Today/future inputs come from the security-invoker calendar_attendance_days
 view; earlier inputs come only from attendance_day_marks. Both reads paginate
@@ -357,7 +357,7 @@ buckets, matching existing dashboards. Entirely excluded dates remain as
 null-rate points. Buckets add counts before calculating rates; they never
 average daily percentages. No unprovided dates are added.
 
-`tests/calendar-attendance-state.test.mjs` covers mixed campuses, online
+`tests/CalendarAttendanceState.test.mjs` covers mixed campuses, online
 precedence, historical transfers/cancellations, missing snapshots, stale current
 marks, provisional/legacy records, duplicate handling, null rates, weighted
 buckets, caps, Manila midnight, complete paging, invalid ranges, and read errors.
@@ -378,7 +378,7 @@ and SMS evidence. Student historical totals respect stored exception snapshots.
 Today/future cancellation restores normal decisions; historical exclusions
 remain. No calendar integration writes or synchronizes marks on dashboard reads.
 
-`tests/calendar-dashboard.test.mjs` covers mixed campuses, current cancellation,
+`tests/CalendarDashboard.test.mjs` covers mixed campuses, current cancellation,
 all-exception null rates, retained taps/SMS, historical exclusions, state-load
 failures, student guidance, and rendered KPI/distribution values. Normal dashboard,
 legacy, report, and attendance regressions remain covered. The isolated browser
@@ -403,7 +403,7 @@ no tap evidence. Real rows retain original status and tap campus for details,
 including card and SMS history. No calendar history view writes marks, daily
 records, read receipts, or Subject Attendance.
 
-`tests/calendar-daily-attendance.test.mjs` covers filter/status contracts, mixed
+`tests/CalendarDailyAttendance.test.mjs` covers filter/status contracts, mixed
 campus rows and counts, historical campus identity, cohort filters, virtual
 history, retained evidence, read failures, and read-only tables. Subject action
 checks confirm the three real attendance decisions remain available on exception
@@ -461,16 +461,16 @@ disposable PGlite instances. These results do not imply real provider delivery.
 
 Remaining failures are release blockers, not passing acceptance:
 
-- All 21 `tests/account-access.test.mjs` cases fail from a shared setup error:
+- All 21 `tests/AccountAccess.test.mjs` cases fail from a shared setup error:
   `role "service_role" does not exist` when applying later email migrations. A
   diagnostic addition of the missing fixture role exposed further assumptions
   about later schema fields and verified sessions; that temporary edit was reverted.
   The older account-access suite needs its own fixture/verification update. Its
   assertions have not proved access behavior in this run; calendar-specific RLS
   and lifecycle suites passed independently.
-- `fix-email.js:1`: `@typescript-eslint/no-require-imports` error. This existing
+- `FixEmail.js:1`: `@typescript-eslint/no-require-imports` error. This existing
   one-off script was not changed or run.
-- `src/components/ui/combobox.tsx:279`: unused `children` warning. The component
+- `src/components/ui/Combobox.tsx:279`: unused `children` warning. The component
   was not changed by this documentation/log-filter task.
 
 Task 28 completes documentation and regression reporting; the repository is not
@@ -483,7 +483,7 @@ migrations still require the separately approved rollout checks.
 ## Browser and accessibility verification (Task 29)
 
 Verified locally on 2026-10-27 with Chromium and the isolated real-component
-harness, `tests/calendar-dialogs.browser.mjs`. Server actions, navigation, toasts,
+harness, `tests/CalendarDialogs.browser.mjs`. Server actions, navigation, toasts,
 and realtime are mocked; this is not a hosted session or a real recipient send.
 
 Coverage includes draft/edit/publish/cancel/republish/delete workflows, validation
@@ -531,7 +531,7 @@ Chromium install, run in PowerShell:
 
 ```powershell
 $env:CALENDAR_CHROMIUM = "$env:LOCALAPPDATA/ms-playwright/chromium-1243/chrome-win64/chrome.exe"
-node tests/calendar-dialogs.browser.mjs
+node tests/CalendarDialogs.browser.mjs
 ```
 
 The command prints a temporary artifact directory containing screenshots,
@@ -558,7 +558,7 @@ accounts to be hidden by the later email gate, and proves that a P01-only rollba
 does not remove that gate. The owner-run account verification script now creates
 rollback-only session rows when email verification is installed and remains
 compatible with the earlier schema. Tests verify both stages and session-row
-preservation. The existing `fix-email.js` helper uses a standard ESM import; it
+preservation. The existing `FixEmail.js` helper uses a standard ESM import; it
 was linted but was not run against source files.
 
 Current local results supersede the earlier Task 28/29 gate failures: all 594

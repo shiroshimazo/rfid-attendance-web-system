@@ -1,5 +1,5 @@
 import "server-only"
-import { requireRole } from "@/features/auth/server"
+import { requireRole } from "@/features/auth/Server"
 
 type SmsBalance =
   | { status: "available"; remaining: string }

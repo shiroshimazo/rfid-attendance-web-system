@@ -5,11 +5,11 @@ import {
   type CourseView,
   type ProgramView,
   type SectionView,
-} from "@/features/academic/schema"
+} from "@/features/academic/Schema"
 import {
   fetchAcademicCatalogSnapshot,
   type AcademicCatalogSnapshot,
-} from "@/services/academic/directory"
+} from "@/services/academic/Directory"
 
 export type { AcademicCatalogSnapshot }
 

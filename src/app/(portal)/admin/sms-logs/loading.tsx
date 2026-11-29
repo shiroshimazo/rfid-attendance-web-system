@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/ui/Skeleton"
 
 export default function Loading() {
   return <div role="status" aria-label="Loading SMS logs" className="flex flex-1 flex-col gap-4 p-4 md:p-6">

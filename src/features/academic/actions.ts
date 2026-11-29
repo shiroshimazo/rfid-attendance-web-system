@@ -1,10 +1,10 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
 import { revalidatePath } from "next/cache"
 
-import { PILOT_PROGRAM_CODE } from "@/features/academic/pilot"
+import { pilotProgramCode } from "@/features/academic/Pilot"
 import {
   catalogSpelling,
   catalogStatusSchema,
@@ -25,8 +25,8 @@ import {
   type UpdateCourseInput,
   type UpdateProgramInput,
   type UpdateSectionInput,
-} from "@/features/academic/schema"
-import { requireRole } from "@/features/auth/server"
+} from "@/features/academic/Schema"
+import { requireRole } from "@/features/auth/Server"
 import {
   describeError as describeDatabaseError,
   failure,
@@ -35,11 +35,11 @@ import {
   success,
   validationFailureMessage,
   type ActionResult,
-} from "@/features/shared/actions"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/features/shared/Actions"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
-const ACADEMIC_PATH = "/admin/academic"
+const academicPath = "/admin/academic"
 
 type Supabase = Awaited<ReturnType<typeof createServerSupabaseClient>>
 
@@ -51,7 +51,7 @@ type Checked<T> = { ok: T } | { refused: ActionResult }
 /** Pickers on these pages read the catalog, so they refresh with it. */
 function refreshCatalogViews() {
   for (const path of [
-    ACADEMIC_PATH,
+    academicPath,
     "/admin/students",
     "/admin/teachers",
     "/admin/schedules/subject-schedules",
@@ -174,7 +174,7 @@ export async function updateProgramAction(
     // The pilot lock and the schedule RPCs match BSIT by code and need it active.
     if (isPilotProgramCode(existing.program_code)) {
       if (!isPilotProgramCode(values.programCode)) {
-        const message = `The pilot lock matches ${PILOT_PROGRAM_CODE} by code, so it cannot change while the pilot runs.`
+        const message = `The pilot lock matches ${pilotProgramCode} by code, so it cannot change while the pilot runs.`
         return failure(message, { programCode: message })
       }
 

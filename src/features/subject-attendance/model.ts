@@ -1,4 +1,4 @@
-import type { AccountStatus } from "@/features/teachers/directory"
+import type { AccountStatus } from "@/features/teachers/Directory"
 
 /** `day_of_week` is stored 0-6 with Sunday first, matching Postgres `dow`. */
 export const weekdays = [

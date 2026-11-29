@@ -1,12 +1,12 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
 import { revalidatePath } from "next/cache"
 
-import { assertActiveAssignments } from "@/features/academic/validation"
-import { changeManagedLoginEmail, cleanupFailedProfileCreation } from "@/features/shared/management"
-import { requireRole } from "@/features/auth/server"
+import { assertActiveAssignments } from "@/features/academic/Validation"
+import { changeManagedLoginEmail, cleanupFailedProfileCreation } from "@/features/shared/Management"
+import { requireRole } from "@/features/auth/Server"
 import {
   describeError as describeDatabaseError,
   failure,
@@ -15,7 +15,7 @@ import {
   success,
   validationFailureMessage,
   type ActionResult,
-} from "@/features/shared/actions"
+} from "@/features/shared/Actions"
 import {
   accountStatuses,
   createTeacherSchema,
@@ -23,11 +23,11 @@ import {
   updateTeacherSchema,
   type CreateTeacherInput,
   type UpdateTeacherInput,
-} from "@/features/teachers/schema"
-import { createAdminSupabaseClient } from "@/services/supabase/admin"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/features/teachers/Schema"
+import { createAdminSupabaseClient } from "@/services/supabase/Admin"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
-const TEACHERS_PATH = "/admin/teachers"
+const teachersPath = "/admin/teachers"
 
 function describeError(error: { message: string; code?: string }) {
   return describeDatabaseError(
@@ -139,7 +139,7 @@ export async function createTeacherAction(
       return failure(describeError(teacherError) + cleanup)
     }
 
-    revalidatePath(TEACHERS_PATH)
+    revalidatePath(teachersPath)
     revalidatePath("/admin/archives")
 
     return success(`${values.fullName} was added.`)
@@ -200,7 +200,7 @@ export async function updateTeacherAction(
     if (updateError) return failure(describeError(updateError))
 
     const emailResult = admin ? await changeManagedLoginEmail(admin, existing.user_id, values.email) : null
-    revalidatePath(TEACHERS_PATH)
+    revalidatePath(teachersPath)
     revalidatePath("/admin/archives")
     revalidatePath("/admin/schedules")
     if (emailResult) return emailResult
@@ -241,7 +241,7 @@ export async function setTeacherStatusAction(
 
     if (teacherError) return failure(describeError(teacherError))
 
-    revalidatePath(TEACHERS_PATH)
+    revalidatePath(teachersPath)
     revalidatePath("/admin/archives")
 
     return success(

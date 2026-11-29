@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import type { AttendanceSearchParams } from "@/features/attendance/teacher-attendance"
+import type { AttendanceSearchParams } from "@/features/attendance/TeacherAttendance"
 
 export default async function TeacherAttendancePage({ searchParams }: { searchParams: Promise<AttendanceSearchParams> }) {
   const params = new URLSearchParams()

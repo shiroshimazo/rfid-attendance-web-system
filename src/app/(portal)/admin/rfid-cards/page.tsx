@@ -1,12 +1,12 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
-import { getRfidCardDirectory } from "@/features/rfid/cards"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { getRfidCardDirectory } from "@/features/rfid/Cards"
 
-import { RfidCardsDirectory } from "./components/rfid-cards-directory"
-import { RfidCardsSkeleton } from "./components/rfid-cards-skeleton"
+import { RfidCardsDirectory } from "./components/RfidCardsDirectory"
+import { RfidCardsSkeleton } from "./components/RfidCardsSkeleton"
 
 export const metadata: Metadata = {
   title: "Manage RFID Cards",

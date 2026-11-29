@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-import { optionalText } from "@/features/shared/schema"
-import { schoolDateKey } from "@/lib/school-time"
+import { optionalText } from "@/features/shared/Schema"
+import { schoolDateKey } from "@/lib/SchoolTime"
 
 export const calendarTags = [
   "event", "no_classes", "online_class", "holiday",

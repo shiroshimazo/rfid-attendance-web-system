@@ -1,4 +1,4 @@
-import { schoolDateKey } from "@/lib/school-time"
+import { schoolDateKey } from "@/lib/SchoolTime"
 
 export const smsStatuses = ["Pending", "Sent", "Failed"] as const
 export type SmsStatus = typeof smsStatuses[number]

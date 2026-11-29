@@ -1,4 +1,4 @@
-import { PanelSkeleton } from "./components/panel-skeleton"
+import { PanelSkeleton } from "./components/PanelSkeleton"
 
 export default function AdminAttendanceLoading() {
   return (

@@ -1,8 +1,8 @@
 import { after } from "next/server"
 import { revalidatePath } from "next/cache"
-import { renderCalendarEmail, type CalendarEmailType } from "@/features/calendar/email"
-import type { CalendarEntryRow } from "@/services/calendar/query"
-import { storeCalendarDeliveries, sendCalendarDeliveries, failedCalendarDeliveries } from "@/services/calendar/email"
+import { renderCalendarEmail, type CalendarEmailType } from "@/features/calendar/Email"
+import type { CalendarEntryRow } from "@/services/calendar/Query"
+import { storeCalendarDeliveries, sendCalendarDeliveries, failedCalendarDeliveries } from "@/services/calendar/Email"
 
 export interface CalendarNotification {
   batch_id: string

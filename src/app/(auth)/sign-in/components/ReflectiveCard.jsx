@@ -6,7 +6,7 @@ import { CheckmarkBadge01Icon, FingerPrintIcon } from '@hugeicons/core-free-icon
 
 import './ReflectiveCard.css';
 
-const THEMES = {
+const cardThemes = {
   dark: {
     '--rc-base': '#1d1c22',
     '--rc-shadow': '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
@@ -33,12 +33,12 @@ const THEMES = {
   }
 };
 
-const VIEW_DISTANCE = 900;
-const OVERSCAN = 1.2;
-const INTRO_MS = 1400;
-const FADE_SECONDS = 0.35;
+const viewDistance = 900;
+const overscanFactor = 1.2;
+const introDurationMs = 1400;
+const fadeDurationSeconds = 0.35;
 
-const VERTEX = `#version 300 es
+const vertexShaderSource = `#version 300 es
 in vec2 aPosition;
 out vec2 vUv;
 void main() {
@@ -46,7 +46,7 @@ void main() {
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }`;
 
-const CAPTURE = `#version 300 es
+const captureShaderSource = `#version 300 es
 precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
@@ -74,7 +74,7 @@ void main() {
   fragColor = vec4(color, mean);
 }`;
 
-const BLUR = `#version 300 es
+const blurShaderSource = `#version 300 es
 precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
@@ -100,7 +100,7 @@ void main() {
   fragColor = sum / total;
 }`;
 
-const PLATE = `#version 300 es
+const plateShaderSource = `#version 300 es
 precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
@@ -125,8 +125,8 @@ uniform float uGlare;
 uniform vec2 uPointer;
 uniform float uTheme;
 
-const float VIEW = ${VIEW_DISTANCE.toFixed(1)};
-const float OVERSCAN = ${OVERSCAN.toFixed(2)};
+const float VIEW = ${viewDistance.toFixed(1)};
+const float overscanFactor = ${overscanFactor.toFixed(2)};
 const float CONTENT = 46.0;
 
 float hash(vec2 p) {
@@ -270,7 +270,7 @@ void main() {
   sigma += vec2(0.004, 0.05) * uRough;
 
   vec2 shift = clamp((q - p / VIEW) * CONTENT + ripple * 10.0, -uSize, uSize);
-  vec2 cp = (p + shift) / (uSize * OVERSCAN);
+  vec2 cp = (p + shift) / (uSize * overscanFactor);
   vec4 reflected = uCapture > 0.0 ? sampleEnv(vec2(0.5 + cp.x, 0.5 - cp.y)) : vec4(0.0, 0.0, 0.0, 1.0);
   vec3 captured = toLinear(reflected.rgb) * (0.5 / max(pow(reflected.a, 2.2), 0.02));
   captured = mix(vec3(dot(captured, LUMA)), captured, 1.0 - uGray);
@@ -330,7 +330,7 @@ const compile = (gl, type, source) => {
 };
 
 const link = (gl, fragmentSource) => {
-  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
+  const vertex = compile(gl, gl.VERTEX_SHADER, vertexShaderSource);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = vertex && fragment ? gl.createProgram() : null;
   if (!vertex || !fragment || !program) {
@@ -382,9 +382,9 @@ const createRenderer = canvas => {
     powerPreference: 'default'
   });
   if (!gl) return null;
-  const captureProgram = link(gl, CAPTURE);
-  const blurProgram = link(gl, BLUR);
-  const plateProgram = link(gl, PLATE);
+  const captureProgram = link(gl, captureShaderSource);
+  const blurProgram = link(gl, blurShaderSource);
+  const plateProgram = link(gl, plateShaderSource);
   if (!captureProgram || !blurProgram || !plateProgram) {
     for (const item of [captureProgram, blurProgram, plateProgram]) {
       if (item) gl.deleteProgram(item.program);
@@ -463,8 +463,8 @@ const createRenderer = canvas => {
 
   const renderEnv = ({ width, height, scale, blur, roughness, video, cam }) => {
     const envScale = clamp(2.5 / Math.max(blur, 0.01), 0.12, scale);
-    const envWidth = Math.max(8, Math.ceil(width * OVERSCAN * envScale));
-    const envHeight = Math.max(8, Math.ceil(height * OVERSCAN * envScale));
+    const envWidth = Math.max(8, Math.ceil(width * overscanFactor * envScale));
+    const envHeight = Math.max(8, Math.ceil(height * overscanFactor * envScale));
     allocate(capture, envWidth, envHeight);
     allocate(blurX, envWidth, envHeight);
     allocate(blurY, envWidth, envHeight);
@@ -706,7 +706,7 @@ const ReflectiveCard = ({
     const fade = (source, dt) => {
       const target = source.ready && !source.failed && source.src ? 1 : 0;
       const before = source.mix;
-      source.mix += (target - source.mix) * (1 - Math.exp(-dt / FADE_SECONDS));
+      source.mix += (target - source.mix) * (1 - Math.exp(-dt / fadeDurationSeconds));
       if (Math.abs(target - source.mix) < 0.002) source.mix = target;
       return source.mix !== before;
     };
@@ -917,7 +917,7 @@ const ReflectiveCard = ({
       pointer.y = -0.55 * size.height * 0.5;
       presence = 0;
       presenceStart = performance.now();
-      slowUntil = performance.now() + INTRO_MS;
+      slowUntil = performance.now() + introDurationMs;
     }
     write();
     wake();
@@ -993,7 +993,7 @@ const ReflectiveCard = ({
 
   const corner = Math.max(0, radius);
   const cardStyle = {
-    ...THEMES[palette],
+    ...cardThemes[palette],
     '--rc-width': toPx(width),
     '--rc-height': toPx(height),
     '--rc-radius': `${corner}px`,

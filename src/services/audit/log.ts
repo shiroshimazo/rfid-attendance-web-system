@@ -1,5 +1,5 @@
-import { getCurrentAccount } from "@/features/auth/server"
-import { createAdminSupabaseClient } from "@/services/supabase/admin"
+import { getCurrentAccount } from "@/features/auth/Server"
+import { createAdminSupabaseClient } from "@/services/supabase/Admin"
 
 type Outcome = "success" | "failed" | "denied"
 

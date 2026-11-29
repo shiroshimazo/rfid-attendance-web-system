@@ -1,15 +1,15 @@
 import { format, isValid, parseISO } from "date-fns"
 
-import { schoolDateKey } from "@/lib/school-time"
-import { searchTagsFromParams } from "@/lib/search-tags"
-import type { AttendanceRecordStatus } from "@/features/attendance/status"
-export { isAttendanceStatus, recordStatus } from "@/features/attendance/status"
-export type { AttendanceRecordStatus } from "@/features/attendance/status"
+import { schoolDateKey } from "@/lib/SchoolTime"
+import { searchTagsFromParams } from "@/lib/SearchTags"
+import type { AttendanceRecordStatus } from "@/features/attendance/Status"
+export { isAttendanceStatus, recordStatus } from "@/features/attendance/Status"
+export type { AttendanceRecordStatus } from "@/features/attendance/Status"
 import type {
   AttendanceFilterStatus,
   AttendancePanelQuery,
   AttendanceStatus,
-} from "@/services/attendance/panel"
+} from "@/services/attendance/Panel"
 
 export type { AttendanceFilterStatus, AttendancePanelQuery, AttendanceStatus }
 
@@ -35,7 +35,7 @@ export const attendanceRowStatuses = [
 ] as const satisfies readonly AttendanceRowStatus[]
 export const attendanceDisplayStatuses = [...attendanceRowStatuses, "NoClasses", "OnlineManual"] as const
 
-export const NO_RECORD_LABEL = "No tap recorded yet"
+export const noRecordLabel = "No tap recorded yet"
 
 /**
  * Spells "NoRecord" out for people; every other status reads as itself. Takes a
@@ -46,7 +46,7 @@ export function attendanceStatusLabel(status: string) {
   if (status === "OnlineManual") return "Online / manual"
   if (status === "Attended") return "Present and late"
   if (status === "LegacyRecord") return "Historical record"
-  return status === "NoRecord" ? NO_RECORD_LABEL : status
+  return status === "NoRecord" ? noRecordLabel : status
 }
 
 export type AttendanceSearchParams = Record<
@@ -54,7 +54,7 @@ export type AttendanceSearchParams = Record<
   string | string[] | undefined
 >
 
-const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const dateKeyPattern = /^\d{4}-\d{2}-\d{2}$/
 
 export function toDateKey(value: Date) {
   return format(value, "yyyy-MM-dd")
@@ -69,7 +69,7 @@ function firstValue(value: string | string[] | undefined) {
 function readDate(value: string, now: Date) {
   const candidate = value.trim()
 
-  if (DATE_KEY_PATTERN.test(candidate) && isValid(parseISO(candidate))) {
+  if (dateKeyPattern.test(candidate) && isValid(parseISO(candidate))) {
     return candidate
   }
 

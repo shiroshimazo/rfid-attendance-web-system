@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { unstable_rethrow } from "next/navigation"
-import { LiveRefresh } from "@/components/live-refresh"
-import { DataErrorCard } from "@/components/data-error-card"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { getCurrentEnrollment } from "@/features/subject-attendance/current-enrollment"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card"
+import { getCurrentEnrollment } from "@/features/subject-attendance/CurrentEnrollment"
 
 import { EnrolledSubjectsTable } from "./EnrolledSubjectsTable"
 

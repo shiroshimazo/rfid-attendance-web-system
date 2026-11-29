@@ -1,19 +1,19 @@
 import Link from "next/link"
 import { unstable_rethrow } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { parseAttendancePanelQuery, attendanceStatusLabel, type AttendanceSearchParams } from "@/features/attendance/schema"
-import { SubjectHistoryPanel } from "@/features/subject-attendance/server-panels"
+import { Button } from "@/components/ui/Button"
+import { parseAttendancePanelQuery, attendanceStatusLabel, type AttendanceSearchParams } from "@/features/attendance/Schema"
+import { SubjectHistoryPanel } from "@/features/subject-attendance/ServerPanels"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
-import { getStudentAttendanceData } from "@/features/attendance/student-attendance"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { getStudentAttendanceData } from "@/features/attendance/StudentAttendance"
 
-import { AttendanceHistoryTable } from "./components/attendance-history-table"
-import { KpiCards } from "./components/kpi-cards"
-import { PanelSkeleton } from "./components/panel-skeleton"
-import { StatusChart } from "./components/status-chart"
+import { AttendanceHistoryTable } from "./components/AttendanceHistoryTable"
+import { KpiCards } from "./components/KpiCards"
+import { PanelSkeleton } from "./components/PanelSkeleton"
+import { StatusChart } from "./components/StatusChart"
 
 export const metadata: Metadata = {
   title: "Attendance",

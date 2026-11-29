@@ -1,6 +1,6 @@
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import type { AccountStatus, ProgramRow } from "@/services/teachers/directory"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import type { AccountStatus, ProgramRow } from "@/services/teachers/Directory"
 
 export type { AccountStatus, ProgramRow }
 

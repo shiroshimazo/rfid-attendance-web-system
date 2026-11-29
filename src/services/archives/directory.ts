@@ -1,8 +1,8 @@
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { archiveCategories, type ArchiveCategory, type ArchiveDirectory, type ArchiveRecord } from "@/features/archives/model"
-import { weekdayLabel } from "@/features/subject-attendance/model"
-import { formatClockTime } from "@/lib/format"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { archiveCategories, type ArchiveCategory, type ArchiveDirectory, type ArchiveRecord } from "@/features/archives/Model"
+import { weekdayLabel } from "@/features/subject-attendance/Model"
+import { formatClockTime } from "@/lib/Format"
 
 interface ArchivedRow {
   id: number

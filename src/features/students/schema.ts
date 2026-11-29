@@ -15,7 +15,7 @@ import {
   requiredText,
   rfidCardStatuses,
   selectedId,
-} from "@/features/shared/schema"
+} from "@/features/shared/Schema"
 
 export { accountStatuses, genderOptions, rfidCardStatuses }
 

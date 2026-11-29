@@ -1,14 +1,14 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { requireRole } from "@/features/auth/server"
-import { getAdminProfile } from "@/features/profiles/admin-profile"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { requireRole } from "@/features/auth/Server"
+import { getAdminProfile } from "@/features/profiles/AdminProfile"
 
-import { PasswordForm } from "./components/password-form"
-import { ProfileForm } from "./components/profile-form"
-import { SessionCard } from "./components/session-card"
-import { SettingsSkeleton } from "./components/settings-skeleton"
+import { PasswordForm } from "./components/PasswordForm"
+import { ProfileForm } from "./components/ProfileForm"
+import { SessionCard } from "./components/SessionCard"
+import { SettingsSkeleton } from "./components/SettingsSkeleton"
 
 export const metadata: Metadata = {
   title: "Settings",

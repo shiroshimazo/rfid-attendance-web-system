@@ -1,5 +1,5 @@
-import type { CalendarEntryRow } from "@/services/calendar/query"
-import { calendarEmailAppUrl } from "@/services/email/smtp"
+import type { CalendarEntryRow } from "@/services/calendar/Query"
+import { calendarEmailAppUrl } from "@/services/email/Smtp"
 
 export type CalendarEmailType = "published" | "updated" | "cancelled"
 export interface RenderedEmail {
@@ -36,7 +36,7 @@ function tagLabels(tags: string[]): string {
   return tags.map((tag) => `[${tag.replace("_", " ")}]`).join(" ")
 }
 
-const SCHOOL_NAME = "RFID Attendance System"
+const schoolName = "RFID Attendance System"
 
 export function renderCalendarEmail(
   entry: CalendarEntryRow,
@@ -75,11 +75,11 @@ export function renderCalendarEmail(
   const headerHtml = `
     <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
       <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 24px; margin-bottom: 24px;">
-        <h1 style="margin: 0; font-size: 18px; color: #111;">${SCHOOL_NAME}</h1>
+        <h1 style="margin: 0; font-size: 18px; color: #111;">${schoolName}</h1>
       </div>
   `
 
-  const headerText = `${SCHOOL_NAME}\n${"=".repeat(SCHOOL_NAME.length)}`
+  const headerText = `${schoolName}\n${"=".repeat(schoolName.length)}`
 
   const commonBody = `
       <div style="margin-bottom: 16px;">
@@ -160,12 +160,12 @@ ${entry.location ? `Location: ${entry.location}\n` : ""}${entry.reason ? `Reason
   const footerHtml = `
       <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
       <p style="margin: 0; font-size: 12px; color: #6b7280; text-align: center;">
-        This is an automated message from ${SCHOOL_NAME}. Please do not reply.
+        This is an automated message from ${schoolName}. Please do not reply.
       </p>
     </div>
   `
 
-  const footerText = `\n---\nThis is an automated message from ${SCHOOL_NAME}. Please do not reply.\n`
+  const footerText = `\n---\nThis is an automated message from ${schoolName}. Please do not reply.\n`
 
   const html = headerHtml + commonBody + specificHtml + ctaHtml + footerHtml
   const text = headerText + "\n\n" + commonBodyText + specificText + ctaText + footerText

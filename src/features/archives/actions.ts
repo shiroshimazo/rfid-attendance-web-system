@@ -1,12 +1,12 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { requireRole } from "@/features/auth/server"
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import { failure, success, type ActionResult } from "@/features/shared/actions"
+import { requireRole } from "@/features/auth/Server"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import { failure, success, type ActionResult } from "@/features/shared/Actions"
 
 const restoreSchema = z.object({
   category: z.enum(["students", "teachers", "subject_schedules", "class_schedules"]),

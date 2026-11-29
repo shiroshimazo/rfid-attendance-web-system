@@ -1,7 +1,7 @@
-import { requireRole } from "@/features/auth/server"
-import { auditActivity } from "@/services/audit/log"
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import { calendarDateSchema } from "@/features/calendar/schema"
+import { requireRole } from "@/features/auth/Server"
+import { auditActivity } from "@/services/audit/Log"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import { calendarDateSchema } from "@/features/calendar/Schema"
 
 /** Admin report/export reconciliation; no revalidation during server rendering. */
 export async function syncReportCalendar(from: string, to: string) {

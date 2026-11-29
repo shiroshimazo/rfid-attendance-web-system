@@ -1,14 +1,14 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
-import { requireRole } from "@/features/auth/server"
+import { requireRole } from "@/features/auth/Server"
 import {
   editRfidCardSchema, registerRfidCardSchema, rfidCardStatusSchema,
   type EditRfidCardInput, type RegisterRfidCardInput, type RfidCardStatusInput,
-} from "@/features/rfid/schema"
-import { writeRfidCard } from "@/features/rfid/write"
-import { failure, flattenIssues, validationFailureMessage, type ActionResult } from "@/features/shared/actions"
+} from "@/features/rfid/Schema"
+import { writeRfidCard } from "@/features/rfid/Write"
+import { failure, flattenIssues, validationFailureMessage, type ActionResult } from "@/features/shared/Actions"
 
 /** Stores a card. Manage Students gives it to a student afterwards. */
 export async function registerRfidCardAction(input: RegisterRfidCardInput): Promise<ActionResult> {

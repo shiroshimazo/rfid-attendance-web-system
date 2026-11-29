@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { normalizeRfidUid, rfidUidMessage } from "@/lib/rfid-uid"
+import { normalizeRfidUid, rfidUidMessage } from "@/lib/RfidUid"
 
 export const accountStatuses = ["active", "inactive", "archived"] as const
 

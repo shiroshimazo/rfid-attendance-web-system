@@ -10,9 +10,9 @@
  * use them as dropdown sources.
  */
 
-export const PILOT_PROGRAM_CODE = "BSIT" as const
-export const PILOT_PROGRAM_NAME = "BS Information Technology" as const
-export const PILOT_YEAR_LEVEL = "2nd Year" as const
+export const pilotProgramCode = "BSIT" as const
+export const pilotProgramName = "BS Information Technology" as const
+export const pilotYearLevel = "2nd Year" as const
 
 export type PilotSession = "morning" | "afternoon"
 
@@ -24,17 +24,17 @@ export interface PilotSection {
   timeEnd: string
 }
 
-const MORNING_SECTIONS = ["21001", "21002", "21003", "21004", "21005"]
-const AFTERNOON_SECTIONS = ["21006", "21007", "21008", "21009", "21010"]
+const morningSections = ["21001", "21002", "21003", "21004", "21005"]
+const afternoonSections = ["21006", "21007", "21008", "21009", "21010"]
 
-export const PILOT_SECTIONS: readonly PilotSection[] = [
-  ...MORNING_SECTIONS.map((code) => ({
+export const pilotSections: readonly PilotSection[] = [
+  ...morningSections.map((code) => ({
     code,
     session: "morning" as const,
     timeStart: "06:00",
     timeEnd: "12:30",
   })),
-  ...AFTERNOON_SECTIONS.map((code) => ({
+  ...afternoonSections.map((code) => ({
     code,
     session: "afternoon" as const,
     timeStart: "13:00",
@@ -42,26 +42,26 @@ export const PILOT_SECTIONS: readonly PilotSection[] = [
   })),
 ]
 
-export const PILOT_SECTION_CODES: readonly string[] = PILOT_SECTIONS.map(
+export const pilotSectionCodes: readonly string[] = pilotSections.map(
   (section) => section.code
 )
 
 /** Fixed classroom assignment for the pilot sections, shared across campuses. */
 export function roomForSection(section: string): string | null {
   const code = section.trim()
-  return PILOT_SECTION_CODES.includes(code) ? `ROOM ${Number(code) - 20800}` : null
+  return pilotSectionCodes.includes(code) ? `ROOM ${Number(code) - 20800}` : null
 }
 
-export const PILOT_CAMPUSES = [
+export const pilotCampuses = [
   "Main Campus",
   "MV Campus",
   "Bulacan Campus",
 ] as const
 
-export type PilotCampus = (typeof PILOT_CAMPUSES)[number]
+export type PilotCampus = (typeof pilotCampuses)[number]
 
 /** Canonical course codes of the eight pilot subjects. */
-export const PILOT_COURSE_CODES = [
+export const pilotCourseCodes = [
   "CCS2207",
   "CCS1204",
   "CCS1201",
@@ -73,9 +73,9 @@ export const PILOT_COURSE_CODES = [
 ] as const
 
 export function isPilotSection(value: string): boolean {
-  return (PILOT_SECTION_CODES as readonly string[]).includes(value)
+  return (pilotSectionCodes as readonly string[]).includes(value)
 }
 
 export function isPilotCampus(value: string): value is PilotCampus {
-  return (PILOT_CAMPUSES as readonly string[]).includes(value)
+  return (pilotCampuses as readonly string[]).includes(value)
 }

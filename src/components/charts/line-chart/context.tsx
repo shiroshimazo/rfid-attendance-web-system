@@ -2,11 +2,11 @@
 
 import { useReducedMotion } from "motion/react";
 import { type ComponentProps, createContext, type ReactNode, useContext, useMemo, useState } from "react";
-import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
-import { normalizeXY, type XYSeries } from "../xy/model";
-import type { XYCurve } from "../xy/path";
-import { niceDomain } from "../xy/scale";
-import { useControllable, useInspection } from "../xy/use-inspection";
+import { useHoverCapable } from "@/lib/hooks/UseHoverCapable";
+import { normalizeXY, type XYSeries } from "../xy/Model";
+import type { XYCurve } from "../xy/Path";
+import { niceDomain } from "../xy/Scale";
+import { useControllable, useInspection } from "../xy/UseInspection";
 
 export interface LineChartProps extends Omit<ComponentProps<"section">, "children"> {
   series: readonly XYSeries[];
@@ -42,7 +42,7 @@ export interface LineChartProps extends Omit<ComponentProps<"section">, "childre
 
 const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const NONE: readonly string[] = [];
+const none: readonly string[] = [];
 
 export function useLineChartModel({
   series,
@@ -54,7 +54,7 @@ export function useLineChartModel({
   defaultActiveId,
   onActiveChange,
   hiddenSeries,
-  defaultHiddenSeries = NONE,
+  defaultHiddenSeries = none,
   onHiddenSeriesChange,
   formatValue = (value) => number.format(value),
   formatTick = (value) => compact.format(value),

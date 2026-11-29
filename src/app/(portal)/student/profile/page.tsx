@@ -2,14 +2,14 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import { unstable_rethrow } from "next/navigation"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { requireRole } from "@/features/auth/server"
-import { getStudentProfile } from "@/features/profiles/student-profile"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { requireRole } from "@/features/auth/Server"
+import { getStudentProfile } from "@/features/profiles/StudentProfile"
 
-import { PasswordForm } from "./components/password-form"
-import { ProfileInfoCard } from "./components/profile-info-card"
-import { ProfileSkeleton } from "./components/profile-skeleton"
-import { SessionCard } from "./components/session-card"
+import { PasswordForm } from "./components/PasswordForm"
+import { ProfileInfoCard } from "./components/ProfileInfoCard"
+import { ProfileSkeleton } from "./components/ProfileSkeleton"
+import { SessionCard } from "./components/SessionCard"
 
 export const metadata: Metadata = {
   title: "Profile",

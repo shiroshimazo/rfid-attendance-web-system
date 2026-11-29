@@ -1,14 +1,14 @@
 import {
   toClassGroupingOptions,
   type ClassGroupingOption,
-} from "@/features/academic/schema"
+} from "@/features/academic/Schema"
 import {
   fetchStudentDirectorySnapshot,
   type AccountStatus,
   type RfidCardStatus,
   type StudentDirectorySnapshot,
-} from "@/services/students/directory"
-import type { ProgramOption } from "@/features/teachers/directory"
+} from "@/services/students/Directory"
+import type { ProgramOption } from "@/features/teachers/Directory"
 
 export type { AccountStatus, ClassGroupingOption, ProgramOption, RfidCardStatus }
 

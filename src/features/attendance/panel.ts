@@ -1,15 +1,15 @@
-import { createCalendarAttendanceResolver, type CalendarAttendanceInputs } from "@/features/calendar/attendance-state"
-import { fetchCalendarAttendanceState } from "@/services/calendar/attendance-state"
-import type { AttendanceDisplayStatus } from "@/features/attendance/status"
-import { recordStatus } from "@/features/attendance/schema"
-import type { ProgramOption } from "@/features/teachers/directory"
+import { createCalendarAttendanceResolver, type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
+import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
+import type { AttendanceDisplayStatus } from "@/features/attendance/Status"
+import { recordStatus } from "@/features/attendance/Schema"
+import type { ProgramOption } from "@/features/teachers/Directory"
 import {
   fetchAttendancePanelSnapshot,
   type AttendancePanelQuery,
   type AttendancePanelSnapshot,
-} from "@/services/attendance/panel"
+} from "@/services/attendance/Panel"
 
-export * from "@/features/attendance/schema"
+export * from "@/features/attendance/Schema"
 export type { AttendancePanelSnapshot, ProgramOption }
 
 export interface AttendancePanelKpis {

@@ -14,7 +14,7 @@ import {
   passwordsMatch,
   requiredText,
   selectedId,
-} from "@/features/shared/schema"
+} from "@/features/shared/Schema"
 
 export { accountStatuses, civilStatusOptions, genderOptions }
 

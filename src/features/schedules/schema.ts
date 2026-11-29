@@ -1,8 +1,8 @@
 import { z } from "zod"
 
-import { isPilotCampus, isPilotSection, PILOT_YEAR_LEVEL } from "@/features/academic/pilot"
-import { databaseIdSchema, requiredText } from "@/features/shared/schema"
-import { searchTagsFromParams } from "@/lib/search-tags"
+import { isPilotCampus, isPilotSection, pilotYearLevel } from "@/features/academic/Pilot"
+import { databaseIdSchema, requiredText } from "@/features/shared/Schema"
+import { searchTagsFromParams } from "@/lib/SearchTags"
 
 /**
  * Schedule rows are never deleted: a row that disappears would silently mean
@@ -120,8 +120,8 @@ export const scheduleDialogSchema = z.object({
 export const scheduleIdentitySchema = z.object({
   programId: databaseIdSchema,
   yearLevel: requiredText(40, "Year level is required").refine(
-    (value) => value === PILOT_YEAR_LEVEL,
-    { message: `Only ${PILOT_YEAR_LEVEL} is supported in the pilot` }
+    (value) => value === pilotYearLevel,
+    { message: `Only ${pilotYearLevel} is supported in the pilot` }
   ),
   section: requiredText(40, "Section is required").refine(isPilotSection, {
     message: "Section must be a pilot section (21001-21010)",
@@ -148,11 +148,11 @@ export type ScheduleDialogValues = z.infer<typeof scheduleDialogSchema>
 export type UpdateScheduleInput = z.input<typeof updateScheduleSchema>
 export type ScheduleStatusInput = z.input<typeof scheduleStatusSchema>
 
-const TIME_PATTERN = /^(\d{1,2}):(\d{2})/
+const timePattern = /^(\d{1,2}):(\d{2})/
 
 /** Trims a PostgreSQL `time` (`06:00:00`) down to an `HH:mm` input value. */
 export function toTimeInput(value: string) {
-  const match = TIME_PATTERN.exec(value)
+  const match = timePattern.exec(value)
 
   if (!match) return "00:00"
 
@@ -161,7 +161,7 @@ export function toTimeInput(value: string) {
 
 /** Late cutoff arithmetic: class start plus the grace window. */
 export function addMinutesToTime(time: string, minutes: number) {
-  const match = TIME_PATTERN.exec(time)
+  const match = timePattern.exec(time)
 
   if (!match) return time
 

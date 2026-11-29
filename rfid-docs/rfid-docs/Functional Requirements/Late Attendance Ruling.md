@@ -105,8 +105,8 @@ aliases, not one row per alias.
 - Student Add/Edit (admin): Program auto-set to BSIT and read-only, Year
   Level read-only 2nd Year, Section dropdown of the 10 pilot sections with
   Morning/Afternoon labels, Campus dropdown of the 3 campuses. Zod refine
-  enforces the same values server-side (`src/features/students/schema.ts`,
-  options from `src/features/academic/pilot.ts`).
+  enforces the same values server-side (`src/features/students/Schema.ts`,
+  options from `src/features/academic/Pilot.ts`).
 - Teacher Add/Edit assignments (admin): Program auto-set to BSIT and
   read-only, Course/Subject dropdown lists the seeded BSIT catalog,
   Year/Section/Campus dropdowns limited to pilot values, new assignment rows

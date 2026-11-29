@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { normalizeRfidUid } from "@/lib/rfid-uid"
+import { normalizeRfidUid } from "@/lib/RfidUid"
 
 export const rfidTapSchema = z.object({
   requestId: z.uuid(),

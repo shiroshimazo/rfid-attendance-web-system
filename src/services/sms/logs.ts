@@ -1,6 +1,6 @@
-import { requireRole } from "@/features/auth/server"
-import type { SmsLogQuery, SmsStatus } from "@/features/sms-logs/query"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+import { requireRole } from "@/features/auth/Server"
+import type { SmsLogQuery, SmsStatus } from "@/features/sms-logs/Query"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 export interface SmsLogRow {
   id: number
@@ -22,7 +22,7 @@ export interface SmsLogRow {
   } | null
 }
 
-export const SMS_LOG_PAGE_SIZE = 25
+export const smsLogPageSize = 25
 
 export async function fetchSmsLogs(query: SmsLogQuery) {
   await requireRole("admin")
@@ -35,8 +35,8 @@ export async function fetchSmsLogs(query: SmsLogQuery) {
   if (query.status !== "all") request = request.eq("sms_status", query.status)
   const { data, count, error } = await request.order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .range((query.page - 1) * SMS_LOG_PAGE_SIZE, query.page * SMS_LOG_PAGE_SIZE - 1)
+    .range((query.page - 1) * smsLogPageSize, query.page * smsLogPageSize - 1)
     .returns<SmsLogRow[]>()
   if (error) throw new Error(error.message)
-  return { rows: data ?? [], count: count ?? 0, pageCount: Math.max(1, Math.ceil((count ?? 0) / SMS_LOG_PAGE_SIZE)) }
+  return { rows: data ?? [], count: count ?? 0, pageCount: Math.max(1, Math.ceil((count ?? 0) / smsLogPageSize)) }
 }

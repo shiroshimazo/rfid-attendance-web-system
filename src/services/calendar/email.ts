@@ -1,8 +1,8 @@
 import { z } from "zod"
-import { createAdminSupabaseClient } from "@/services/supabase/admin"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { sendSmtpBatch } from "@/services/email/smtp"
-import type { CalendarEmailDeliveryRow } from "@/services/calendar/query"
+import { createAdminSupabaseClient } from "@/services/supabase/Admin"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { sendSmtpBatch } from "@/services/email/Smtp"
+import type { CalendarEmailDeliveryRow } from "@/services/calendar/Query"
 
 export type Delivery = CalendarEmailDeliveryRow
 export type NewDelivery = Pick<Delivery, "calendar_entry_id" | "batch_id" | "notification_type" |

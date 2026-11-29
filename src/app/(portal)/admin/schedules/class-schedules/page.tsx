@@ -1,23 +1,23 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
 import {
-  PILOT_PROGRAM_CODE,
-  PILOT_YEAR_LEVEL,
-} from "@/features/academic/pilot"
+  pilotProgramCode,
+  pilotYearLevel,
+} from "@/features/academic/Pilot"
 import {
   getScheduleDirectory,
   parseSchedulePanelQuery,
   type ScheduleSearchParams,
   type SchedulePanelQuery,
-} from "@/features/schedules/directory"
+} from "@/features/schedules/Directory"
 
-import { FiltersBar } from "../components/filters-bar"
-import { KpiCards } from "../components/kpi-cards"
-import { PanelSkeleton } from "../components/panel-skeleton"
-import { SchedulesTable } from "../components/schedules-table"
+import { FiltersBar } from "../components/FiltersBar"
+import { KpiCards } from "../components/KpiCards"
+import { PanelSkeleton } from "../components/PanelSkeleton"
+import { SchedulesTable } from "../components/SchedulesTable"
 
 export const metadata: Metadata = {
   title: "Class Schedules",
@@ -71,7 +71,7 @@ export default async function AdminSchedulesPage({
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
             Class start times and grace windows that decide when a tap counts
-            as Late. Locked to {PILOT_PROGRAM_CODE} {PILOT_YEAR_LEVEL} while
+            as Late. Locked to {pilotProgramCode} {pilotYearLevel} while
             the pilot runs.
           </p>
         </div>

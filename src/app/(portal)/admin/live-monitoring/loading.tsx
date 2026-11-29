@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/ui/Skeleton"
 
 export default function Loading() {
   return <div aria-label="Loading live monitoring" className="space-y-6 p-4 md:p-6">

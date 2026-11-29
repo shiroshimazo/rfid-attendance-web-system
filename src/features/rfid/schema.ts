@@ -5,7 +5,7 @@ import {
   requiredDate,
   rfidCardStatuses,
   rfidNumberField,
-} from "@/features/shared/schema"
+} from "@/features/shared/Schema"
 
 export { rfidCardStatuses }
 

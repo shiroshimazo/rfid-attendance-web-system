@@ -1,6 +1,6 @@
-import { buildDashboardCalendar, type DashboardAttendanceStatus, type CampusAttendanceState } from "@/features/attendance/calendar-dashboard"
-import { summarizeCalendarAttendance, type CalendarAttendanceInputs } from "@/features/calendar/attendance-state"
-import { fetchCalendarAttendanceState } from "@/services/calendar/attendance-state"
+import { buildDashboardCalendar, type DashboardAttendanceStatus, type CampusAttendanceState } from "@/features/attendance/CalendarDashboard"
+import { summarizeCalendarAttendance, type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
+import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
 import {
   format,
   parseISO,
@@ -10,8 +10,8 @@ import {
   subWeeks,
 } from "date-fns"
 
-import { isAttendanceStatus, recordStatus } from "@/features/attendance/schema"
-import { schoolDateKey } from "@/lib/school-time"
+import { isAttendanceStatus, recordStatus } from "@/features/attendance/Schema"
+import { schoolDateKey } from "@/lib/SchoolTime"
 import {
   fetchAdminDashboardSnapshot,
   type AttendanceRow,
@@ -19,9 +19,9 @@ import {
   type DashboardSnapshot,
   type RfidCardStatus,
   type StudentRow,
-} from "@/services/attendance/dashboard"
+} from "@/services/attendance/Dashboard"
 
-export type { AttendanceRowStatus } from "@/features/attendance/schema"
+export type { AttendanceRowStatus } from "@/features/attendance/Schema"
 export type { AttendanceStatus, RfidCardStatus }
 
 /** A student with no card row at all, as opposed to one with an inactive card. */
@@ -92,17 +92,17 @@ export interface AdminDashboardData {
   hasAttendanceHistory: boolean
 }
 
-const WEEKLY_POINTS = 12
-const MONTHLY_POINTS = 6
-const WEEK_OPTIONS = { weekStartsOn: 1 } as const
+const weeklyPoints = 12
+const monthlyPoints = 6
+const weekOptions = { weekStartsOn: 1 } as const
 
 function toDateKey(value: Date) {
   return format(value, "yyyy-MM-dd")
 }
 
 function historyStart(now: Date) {
-  const monthStart = startOfMonth(subMonths(now, MONTHLY_POINTS - 1))
-  const weekStart = startOfWeek(subWeeks(now, WEEKLY_POINTS - 1), WEEK_OPTIONS)
+  const monthStart = startOfMonth(subMonths(now, monthlyPoints - 1))
+  const weekStart = startOfWeek(subWeeks(now, weeklyPoints - 1), weekOptions)
 
   return monthStart < weekStart ? monthStart : weekStart
 }

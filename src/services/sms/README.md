@@ -1,6 +1,6 @@
 # Guardian arrival SMS (P06)
 
-PhilSMS delivery is implemented in `philsms.ts`. See
+PhilSMS delivery is implemented in `Philsms.ts`. See
 [PHILSMS-SETUP.md](../../../PHILSMS-SETUP.md) for configuration, migration order,
 status meanings and live testing.
 

@@ -1,19 +1,19 @@
 import { z } from "zod"
 
 import {
-  PILOT_CAMPUSES,
-  PILOT_PROGRAM_CODE,
-  PILOT_SECTION_CODES,
-  PILOT_SECTIONS,
-  PILOT_YEAR_LEVEL,
-} from "@/features/academic/pilot"
+  pilotCampuses,
+  pilotProgramCode,
+  pilotSectionCodes,
+  pilotSections,
+  pilotYearLevel,
+} from "@/features/academic/Pilot"
 import {
   accountStatuses,
   databaseIdSchema,
   optionalText,
   selectedId,
-} from "@/features/shared/schema"
-import { formatNumber } from "@/lib/format"
+} from "@/features/shared/Schema"
+import { formatNumber } from "@/lib/Format"
 
 type AccountStatus = (typeof accountStatuses)[number]
 
@@ -49,9 +49,9 @@ function listPhrase(items: readonly string[]) {
 }
 
 /** The groupings the pilot accepts, for dialogs that may create catalog-only entries. */
-export const pilotGroupingScope = `${PILOT_PROGRAM_CODE} ${PILOT_YEAR_LEVEL} sections ${
-  PILOT_SECTION_CODES[0]
-}–${PILOT_SECTION_CODES[PILOT_SECTION_CODES.length - 1]} at ${listPhrase(PILOT_CAMPUSES)}`
+export const pilotGroupingScope = `${pilotProgramCode} ${pilotYearLevel} sections ${
+  pilotSectionCodes[0]
+}–${pilotSectionCodes[pilotSectionCodes.length - 1]} at ${listPhrase(pilotCampuses)}`
 
 function collapseSpaces(value: string) {
   return value.replace(/\s+/g, " ")
@@ -162,7 +162,7 @@ export type UpdateSectionInput = z.input<typeof updateSectionSchema>
 export type CatalogStatusInput = z.input<typeof catalogStatusSchema>
 
 export function isPilotProgramCode(code: string) {
-  return code.trim().toUpperCase() === PILOT_PROGRAM_CODE
+  return code.trim().toUpperCase() === pilotProgramCode
 }
 
 /** A complete grouping; callers also check the program and grouping status. */
@@ -378,7 +378,7 @@ interface GroupingScope {
 const sessionLabels = { morning: "Morning", afternoon: "Afternoon" } as const
 
 const pilotSessions = new Map(
-  PILOT_SECTIONS.map((section) => [section.code, section.session])
+  pilotSections.map((section) => [section.code, section.session])
 )
 
 const collator = new Intl.Collator(undefined, { numeric: true })

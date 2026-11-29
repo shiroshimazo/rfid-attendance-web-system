@@ -1,5 +1,5 @@
-import { ForgotPasswordForm1 } from "./components/forgot-password-form-1"
-import { Logo } from "@/components/logo"
+import { ForgotPasswordForm } from "./components/ForgotPasswordForm"
+import { Logo } from "@/components/Logo"
 import Link from "next/link"
 
 export default function ForgotPasswordPage() {
@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
           </div>
           RFID Attendance System
         </Link>
-        <ForgotPasswordForm1 />
+        <ForgotPasswordForm />
       </div>
     </main>
   )

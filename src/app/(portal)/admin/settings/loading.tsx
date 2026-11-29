@@ -1,4 +1,4 @@
-import { SettingsSkeleton } from "./components/settings-skeleton"
+import { SettingsSkeleton } from "./components/SettingsSkeleton"
 
 export default function AdminSettingsLoading() {
   return (

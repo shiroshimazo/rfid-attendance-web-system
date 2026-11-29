@@ -1,9 +1,9 @@
 import type { PostgrestError } from "@supabase/supabase-js"
 
 /** PostgREST caps a single response at 1000 rows, so reads are paginated. */
-export const PAGE_SIZE = 1000
+export const pageSize = 1000
 
-const MAX_PAGES = 1000
+const maxPages = 1000
 
 type PageResponse<T> = { data: T[] | null; error: PostgrestError | null }
 
@@ -17,9 +17,9 @@ export async function fetchAllRows<T>(
 ): Promise<T[]> {
   const rows: T[] = []
 
-  for (let page = 0; page < MAX_PAGES; page += 1) {
+  for (let page = 0; page < maxPages; page += 1) {
     const from = rows.length
-    const { data, error } = await loadPage(from, from + PAGE_SIZE - 1)
+    const { data, error } = await loadPage(from, from + pageSize - 1)
 
     if (error) throw new Error(error.message)
     if (!data || data.length === 0) return rows

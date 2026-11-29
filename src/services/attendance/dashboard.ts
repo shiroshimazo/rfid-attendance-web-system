@@ -1,7 +1,7 @@
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
-export type { AttendanceStatus } from "@/features/attendance/status"
+export type { AttendanceStatus } from "@/features/attendance/Status"
 
 export type RfidCardStatus = "Active" | "Inactive" | "Lost" | "Deactivated"
 

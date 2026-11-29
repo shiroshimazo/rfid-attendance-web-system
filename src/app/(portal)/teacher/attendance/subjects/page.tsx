@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { requireRole } from "@/features/auth/server"
-import { LiveRefresh } from "@/components/live-refresh"
-import { SubjectHistoryPanel } from "@/features/subject-attendance/server-panels"
-import { PanelSkeleton } from "../components/panel-skeleton"
+import { requireRole } from "@/features/auth/Server"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { SubjectHistoryPanel } from "@/features/subject-attendance/ServerPanels"
+import { PanelSkeleton } from "../components/PanelSkeleton"
 
 export const metadata: Metadata = { title: "Subject Attendance" }
 export const dynamic = "force-dynamic"

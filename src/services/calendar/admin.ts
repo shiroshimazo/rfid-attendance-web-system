@@ -1,6 +1,6 @@
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import type { CalendarEntryRow } from "./query"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import type { CalendarEntryRow } from "./Query"
 
 export async function fetchAdminCalendarOverview(monthStart: string, monthEnd: string, nextMonth: string, today: string, upcomingEnd: string) {
   const client = await createServerSupabaseClient()

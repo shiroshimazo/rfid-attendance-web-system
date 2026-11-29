@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache"
-import { failure, success, type ActionResult } from "@/features/shared/actions"
-import type { RfidCardStatus } from "@/services/rfid/cards"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+import { failure, success, type ActionResult } from "@/features/shared/Actions"
+import type { RfidCardStatus } from "@/services/rfid/Cards"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 type CardWrite = {
   operation: "save" | "assign" | "release" | "status"

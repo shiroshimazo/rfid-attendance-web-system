@@ -1,28 +1,28 @@
-import { ReportBox } from "@/features/reports/report-box"
-import { KpiCardSkeleton, TableCardSkeleton, ChartCardSkeleton, CalendarExceptionsSkeleton, SmsRecordsSkeleton } from "@/features/reports/panel-skeleton"
-import { Skeleton } from "@/components/ui/skeleton"
-import { CalendarExceptions } from "@/features/reports/calendar-exceptions"
+import { ReportBox } from "@/features/reports/ReportBox"
+import { KpiCardSkeleton, TableCardSkeleton, ChartCardSkeleton, CalendarExceptionsSkeleton, SmsRecordsSkeleton } from "@/features/reports/PanelSkeleton"
+import { Skeleton } from "@/components/ui/Skeleton"
+import { CalendarExceptions } from "@/features/reports/CalendarExceptions"
 import type { Metadata } from "next"
 
-import { LiveRefresh } from "@/components/live-refresh"
+import { LiveRefresh } from "@/components/LiveRefresh"
 import {
   formatRangeLabel,
   getAdminReportsData,
   parseReportsRange,
   type ReportsRange,
   type ReportsSearchParams,
-} from "@/features/reports/panel"
+} from "@/features/reports/Panel"
 
-import { AttendanceBySectionTable } from "./components/attendance-by-section-table"
-import { AttendanceBySubjectTable } from "./components/attendance-by-subject-table"
-import { DateRangePicker } from "./components/date-range-picker"
-import { ExportPdfButton } from "./components/export-pdf-button"
-import { GroupBreakdownChart } from "./components/group-breakdown-chart"
-import { ReportKpiCard } from "./components/kpi-cards"
-import { SmsReportRecords } from "@/features/reports/sms-report-records"
-import { RecentLogsTable } from "./components/recent-logs-table"
-import { StatusChart } from "./components/status-chart"
-import { SummaryChart } from "./components/summary-chart"
+import { AttendanceBySectionTable } from "./components/AttendanceBySectionTable"
+import { AttendanceBySubjectTable } from "./components/AttendanceBySubjectTable"
+import { DateRangePicker } from "./components/DateRangePicker"
+import { ExportPdfButton } from "./components/ExportPdfButton"
+import { GroupBreakdownChart } from "./components/GroupBreakdownChart"
+import { ReportKpiCard } from "./components/KpiCards"
+import { SmsReportRecords } from "@/features/reports/SmsReportRecords"
+import { RecentLogsTable } from "./components/RecentLogsTable"
+import { StatusChart } from "./components/StatusChart"
+import { SummaryChart } from "./components/SummaryChart"
 
 export const metadata: Metadata = {
   title: "Reports",

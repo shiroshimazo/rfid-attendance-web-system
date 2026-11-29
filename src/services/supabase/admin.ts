@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
 
-import { supabaseUrl } from "@/services/supabase/config"
+import { supabaseUrl } from "@/services/supabase/Config"
 
 /**
  * Deliberately not prefixed with NEXT_PUBLIC_, so the key never reaches the

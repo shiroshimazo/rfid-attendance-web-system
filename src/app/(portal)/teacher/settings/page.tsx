@@ -1,15 +1,15 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { requireRole } from "@/features/auth/server"
-import { getTeacherProfile } from "@/features/profiles/teacher-profile"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { requireRole } from "@/features/auth/Server"
+import { getTeacherProfile } from "@/features/profiles/TeacherProfile"
 
-import { SessionCard } from "@/app/(portal)/admin/settings/components/session-card"
-import { AssignmentsCard } from "./components/assignments-card"
-import { PasswordForm } from "./components/password-form"
-import { SettingsSkeleton } from "./components/settings-skeleton"
-import { TeacherInfoCard } from "./components/teacher-info-card"
+import { SessionCard } from "@/app/(portal)/admin/settings/components/SessionCard"
+import { AssignmentsCard } from "./components/AssignmentsCard"
+import { PasswordForm } from "./components/PasswordForm"
+import { SettingsSkeleton } from "./components/SettingsSkeleton"
+import { TeacherInfoCard } from "./components/TeacherInfoCard"
 
 export const metadata: Metadata = {
   title: "Teacher Settings",

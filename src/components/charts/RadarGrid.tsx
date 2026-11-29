@@ -1,0 +1,162 @@
+"use client";
+
+import { lineRadial } from "d3-shape";
+import { m } from "motion/react";
+import {
+  gridRingSpring,
+  gridRingStaggerS,
+  gridValueLabelStaggerS,
+  gridLabelDelay,
+} from "./Animation";
+import { transitionWithDelay } from "./MotionUtils";
+import { radarCssVars, useRadarStable } from "./RadarContext";
+
+export interface RadarGridProps {
+  /** Show level value labels. Default: true */
+  showLabels?: boolean;
+  /** Grid line stroke color. Default: var(--border) */
+  stroke?: string;
+  /** Grid line stroke opacity. Default: 0.6 */
+  strokeOpacity?: number;
+  /** Additional class name */
+  className?: string;
+}
+
+export interface RadarGridRingProps {
+  /** One point per metric, plus a closing point back at the first angle */
+  data: { angle: number }[];
+  /** Maps a datum to its angle in radians */
+  angle: (d: { angle: number }) => number;
+  /** Ring radius (constant for every point) */
+  radius: number;
+  stroke: string;
+  strokeOpacity: number;
+}
+
+/**
+ * One polygon ring of the grid. Renders the same `<path>` visx `LineRadial`
+ * did (minus its `visx-line-radial` class): d3 `lineRadial` with the default
+ * linear curve and `d` / `fill` emitted before the stroke props.
+ */
+export function RadarGridRing({
+  data,
+  angle,
+  radius,
+  stroke,
+  strokeOpacity,
+}: RadarGridRingProps) {
+  const path = lineRadial<{ angle: number }>().angle(angle);
+  // visx only applied `radius` when truthy; a 0 radius kept d3's default
+  // accessor (`d[1]` -> NaN). Mirror that so the output is byte-identical.
+  if (radius) {
+    path.radius(radius);
+  }
+  return (
+    <path
+      d={path(data) || ""}
+      fill="none"
+      stroke={stroke}
+      strokeLinecap="round"
+      strokeOpacity={strokeOpacity}
+      strokeWidth={1}
+    />
+  );
+}
+
+export function RadarGrid({
+  showLabels = true,
+  stroke = radarCssVars.border,
+  strokeOpacity = 0.6,
+  className = "",
+}: RadarGridProps) {
+  const {
+    metrics,
+    radius,
+    levels,
+    animate,
+    enterTransition,
+    staggerScale,
+    enterDurationMs,
+    motionReplayKey,
+  } = useRadarStable();
+
+  const durationFactor = enterDurationMs / 1100;
+  const gridStagger = gridRingStaggerS * staggerScale * durationFactor;
+
+  const angles = Array.from({ length: metrics.length + 1 }, (_, i) => ({
+    angle: (i * Math.PI * 2) / metrics.length,
+  }));
+
+  const labelDelay = gridLabelDelay(levels, gridStagger);
+
+  return (
+    <g className={className}>
+      {/* Concentric grid circles */}
+      {[...new Array(levels)].map((_, i) => {
+        const targetRadius = ((i + 1) * radius) / levels;
+        return (
+          <m.g
+            animate={{ scale: 1, opacity: 1 }}
+            initial={
+              animate ? { scale: 0, opacity: 0 } : { scale: 1, opacity: 1 }
+            }
+            // biome-ignore lint/suspicious/noArrayIndexKey: Static grid levels
+            key={`grid-${i}-${motionReplayKey}`}
+            style={{ transformOrigin: "0px 0px" }}
+            transition={
+              animate
+                ? transitionWithDelay(
+                    enterTransition,
+                    i * gridStagger,
+                    gridRingSpring
+                  )
+                : undefined
+            }
+          >
+            <RadarGridRing
+              angle={(d) => d.angle}
+              data={angles}
+              radius={targetRadius}
+              stroke={stroke}
+              strokeOpacity={strokeOpacity}
+            />
+          </m.g>
+        );
+      })}
+
+      {/* Grid level labels */}
+      {showLabels &&
+        [...new Array(levels)].map((_, i) => (
+          <m.g
+            animate={{ opacity: 1 }}
+            initial={animate ? { opacity: 0 } : { opacity: 1 }}
+            // biome-ignore lint/suspicious/noArrayIndexKey: Static grid levels
+            key={`level-label-${i}-${motionReplayKey}`}
+            transition={
+              animate
+                ? transitionWithDelay(
+                    enterTransition,
+                    labelDelay + i * gridValueLabelStaggerS * durationFactor
+                  )
+                : undefined
+            }
+          >
+            <text
+              dominantBaseline="middle"
+              fill={radarCssVars.foregroundMuted}
+              fontSize={9}
+              textAnchor="start"
+              x={4}
+              y={-((i + 1) * radius) / levels}
+            >
+              {((i + 1) * 100) / levels}
+            </text>
+          </m.g>
+        ))}
+    </g>
+  );
+}
+
+RadarGrid.displayName = "RadarGrid";
+
+export default RadarGrid;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import { ReaderCalendarPage } from "@/components/calendar/reader-page"
-import type { CalendarSearchParams } from "@/features/calendar/admin-view"
+import { ReaderCalendarPage } from "@/components/calendar/ReaderPage"
+import type { CalendarSearchParams } from "@/features/calendar/AdminView"
 
 export const metadata: Metadata = { title: "Calendar" }
 export const dynamic = "force-dynamic"

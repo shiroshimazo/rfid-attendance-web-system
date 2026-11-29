@@ -14,7 +14,7 @@
 #if __has_include("config.h")
 #include "config.h"
 #else
-#error "Copy config.example.h to config.h and configure registration or HTTPS attendance mode."
+#error "Copy Config.example.h to config.h and configure registration or HTTPS attendance mode."
 #endif
 
 // USB is the default transport. Set to 0 in config.h to restore WiFi.

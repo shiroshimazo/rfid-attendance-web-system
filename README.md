@@ -214,10 +214,10 @@ rfid-attendance-web-system/
 ├── supabase/
 │   ├── migrations/           Versioned, ordered schema migrations
 │   ├── seed.sql              Local demo accounts and sample attendance flow
-│   ├── verify_*.sql          Read-only installation/verification checks
-│   └── rollback_*.sql        Optional, non-setup rollback scripts
+│   ├── Verify*.sql          Read-only installation/verification checks
+│   └── Rollback*.sql        Optional, non-setup rollback scripts
 ├── firmware/
-│   ├── RfidAttendance/       ESP32 Arduino sketch (RfidAttendance.ino, config.example.h)
+│   ├── RfidAttendance/       ESP32 Arduino sketch (RfidAttendance.ino, Config.example.h)
 │   └── README.md             Wiring, USB/Wi-Fi transport, physical acceptance checklist
 ├── scripts/                  Device setup and tap-test helpers
 ├── tests/                    Node test-runner suites and Chromium browser tests
@@ -280,7 +280,7 @@ SQL file in `supabase/` as a setup sequence.
 supabase db reset
 ```
 
-After installing a feature, run its read-only `supabase/verify_*.sql` check and
+After installing a feature, run its read-only `supabase/Verify*.sql` check and
 confirm the expected PASS rows.
 
 ### 4. Run the app
@@ -391,9 +391,9 @@ scripts are optional and are never a setup step.
 
 Repository helpers:
 
-- [scripts/setup-rfid-device.mjs](scripts/setup-rfid-device.mjs) — generate a
+- [scripts/SetupRfidDevice.mjs](scripts/SetupRfidDevice.mjs) — generate a
   device key, write the ignored firmware `config.h`, and select the transport.
-- [scripts/test-rfid-tap.ps1](scripts/test-rfid-tap.ps1) — post a test tap to
+- [scripts/TestRfidTap.ps1](scripts/TestRfidTap.ps1) — post a test tap to
   `/api/rfid/tap`; reuse a printed `-RequestId` to prove retry safety.
 
 ## Testing
@@ -404,7 +404,7 @@ Fast, database-independent suites use the Node.js test runner and PGlite:
 node --test --test-concurrency=2 tests/*.test.mjs
 ```
 
-[tests/helpers/load-typescript.mjs](tests/helpers/load-typescript.mjs) runs the
+[tests/helpers/LoadTypescript.mjs](tests/helpers/LoadTypescript.mjs) runs the
 real TypeScript modules through the installed compiler with explicit
 server-boundary mocks, so no extra dependencies are needed.
 Limiting file concurrency reduces PGlite memory pressure. The suite covers calendar
@@ -416,7 +416,7 @@ Browser suites (`tests/*.browser.mjs`) render real components in headless
 Chromium with local fixtures:
 
 ```sh
-node tests/subject-attendance.browser.mjs
+node tests/SubjectAttendance.browser.mjs
 # point at an existing tool install if Playwright/esbuild are not in your temp dir:
 #   $env:RFID_BROWSER_TOOLS = "C:\\path\\to\\browser-tools"
 ```

@@ -1,13 +1,13 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
 import { revalidatePath } from "next/cache"
 
-import { assertActiveProgram } from "@/features/academic/validation"
-import { changeManagedLoginEmail, cleanupFailedProfileCreation } from "@/features/shared/management"
-import { requireRole } from "@/features/auth/server"
-import { writeRfidCard } from "@/features/rfid/write"
+import { assertActiveProgram } from "@/features/academic/Validation"
+import { changeManagedLoginEmail, cleanupFailedProfileCreation } from "@/features/shared/Management"
+import { requireRole } from "@/features/auth/Server"
+import { writeRfidCard } from "@/features/rfid/Write"
 import {
   describeError as describeDatabaseError,
   failure,
@@ -16,8 +16,8 @@ import {
   success,
   validationFailureMessage,
   type ActionResult,
-} from "@/features/shared/actions"
-import { accountStatuses } from "@/features/shared/schema"
+} from "@/features/shared/Actions"
+import { accountStatuses } from "@/features/shared/Schema"
 import {
   cardAssignmentSchema,
   cardReleaseSchema,
@@ -28,11 +28,11 @@ import {
   type CardReleaseInput,
   type CreateStudentInput,
   type UpdateStudentInput,
-} from "@/features/students/schema"
-import { createAdminSupabaseClient } from "@/services/supabase/admin"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/features/students/Schema"
+import { createAdminSupabaseClient } from "@/services/supabase/Admin"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
-const STUDENTS_PATH = "/admin/students"
+const studentsPath = "/admin/students"
 
 function describeError(error: { message: string; code?: string }) {
   return describeDatabaseError(
@@ -139,7 +139,7 @@ export async function createStudentAction(
       return failure(describeError(studentError) + cleanup)
     }
 
-    revalidatePath(STUDENTS_PATH)
+    revalidatePath(studentsPath)
     revalidatePath("/admin/archives")
     revalidatePath("/admin/rfid-cards")
 
@@ -189,7 +189,7 @@ export async function updateStudentAction(
 
     // Non-email edits commit together. Email remains Auth-owned even if its API fails.
     const emailResult = admin ? await changeManagedLoginEmail(admin, existing.user_id, values.email) : null
-    revalidatePath(STUDENTS_PATH)
+    revalidatePath(studentsPath)
     revalidatePath("/admin/archives")
     revalidatePath("/admin/rfid-cards")
     if (emailResult) return emailResult
@@ -231,7 +231,7 @@ export async function setStudentStatusAction(
 
     if (studentError) return failure(describeError(studentError))
 
-    revalidatePath(STUDENTS_PATH)
+    revalidatePath(studentsPath)
     revalidatePath("/admin/archives")
     revalidatePath("/admin/rfid-cards")
 

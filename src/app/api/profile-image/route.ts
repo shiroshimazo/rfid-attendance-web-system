@@ -1,6 +1,6 @@
-import { auditRoute } from "@/services/audit/log"
-import { getCurrentAccount } from "@/features/auth/server"
-import { createAdminSupabaseClient } from "@/services/supabase/admin"
+import { auditRoute } from "@/services/audit/Log"
+import { getCurrentAccount } from "@/features/auth/Server"
+import { createAdminSupabaseClient } from "@/services/supabase/Admin"
 
 // Reuse the existing bucket so saved teacher pictures keep working.
 const bucket = "teacher-profile-images"

@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
 
-import { supabasePublishableKey, supabaseUrl } from "@/services/supabase/config"
+import { supabasePublishableKey, supabaseUrl } from "@/services/supabase/Config"
 
 /**
  * Publishable-key client that keeps no session. It proves a password without

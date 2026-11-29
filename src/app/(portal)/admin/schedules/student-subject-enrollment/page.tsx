@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { LiveRefresh } from "@/components/live-refresh"
-import { AdminSubjectEnrollmentPanel } from "@/features/subject-attendance/server-panels"
-import { PanelSkeleton } from "../components/panel-skeleton"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { AdminSubjectEnrollmentPanel } from "@/features/subject-attendance/ServerPanels"
+import { PanelSkeleton } from "../components/PanelSkeleton"
 
 export const metadata: Metadata = { title: "Student Subject Enrollment" }
 export const dynamic = "force-dynamic"

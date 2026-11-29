@@ -1,12 +1,12 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
-import { getTeacherStudentsData } from "@/features/students/teacher-directory"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { getTeacherStudentsData } from "@/features/students/TeacherDirectory"
 
-import { PanelSkeleton } from "./components/panel-skeleton"
-import { StudentsTable } from "./components/students-table"
+import { PanelSkeleton } from "./components/PanelSkeleton"
+import { StudentsTable } from "./components/StudentsTable"
 
 export const metadata: Metadata = {
   title: "Students",

@@ -1,8 +1,8 @@
 import {
-  PILOT_PROGRAM_CODE,
-  PILOT_SECTIONS,
-  PILOT_YEAR_LEVEL,
-} from "@/features/academic/pilot"
+  pilotProgramCode,
+  pilotSections,
+  pilotYearLevel,
+} from "@/features/academic/Pilot"
 import {
   addMinutesToTime,
   isSchedulePanelFiltered,
@@ -11,19 +11,19 @@ import {
   type ScheduleDirectory,
   type SchedulePanelQuery,
   type ScheduleView,
-} from "@/features/schedules/schema"
+} from "@/features/schedules/Schema"
 import {
   fetchScheduleDirectorySnapshot,
   type ClassScheduleRow,
   type ScheduleDirectorySnapshot,
-} from "@/services/schedules/directory"
-import { matchesAnySearchTag } from "@/lib/search-tags"
+} from "@/services/schedules/Directory"
+import { matchesAnySearchTag } from "@/lib/SearchTags"
 
-export * from "@/features/schedules/schema"
+export * from "@/features/schedules/Schema"
 export type { ScheduleDirectorySnapshot }
 
 const endTimeBySection = new Map(
-  PILOT_SECTIONS.map((section) => [section.code, section.timeEnd])
+  pilotSections.map((section) => [section.code, section.timeEnd])
 )
 
 function keyOf(row: ClassScheduleRow) {
@@ -133,7 +133,7 @@ export function buildScheduleDirectory(
           ? Math.round((graceTotal / scheduled.length) * 10) / 10
           : 0,
     },
-    unscheduledSections: PILOT_SECTIONS.map((section) => section.code).filter(
+    unscheduledSections: pilotSections.map((section) => section.code).filter(
       (code) => !scheduledSections.has(code)
     ),
     totalSections: views.length,
@@ -148,4 +148,4 @@ export async function getScheduleDirectory(
   return buildScheduleDirectory(await fetchScheduleDirectorySnapshot(), query)
 }
 
-export { PILOT_PROGRAM_CODE, PILOT_YEAR_LEVEL }
+export { pilotProgramCode as PILOT_PROGRAM_CODE, pilotYearLevel as PILOT_YEAR_LEVEL }

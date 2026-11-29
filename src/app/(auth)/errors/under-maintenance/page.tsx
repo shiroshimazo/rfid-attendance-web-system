@@ -1,4 +1,4 @@
-import { ErrorState } from "@/components/error-state"
+import { ErrorState } from "@/components/ErrorState"
 
 export default function UnderMaintenancePage() {
   return (

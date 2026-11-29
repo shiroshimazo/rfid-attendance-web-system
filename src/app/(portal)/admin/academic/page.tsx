@@ -1,18 +1,18 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { getAcademicCatalog } from "@/features/academic/catalog"
-import { parseAcademicTab, type AcademicTab } from "@/features/academic/schema"
-import { formatNumber } from "@/lib/format"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs"
+import { getAcademicCatalog } from "@/features/academic/Catalog"
+import { parseAcademicTab, type AcademicTab } from "@/features/academic/Schema"
+import { formatNumber } from "@/lib/Format"
 
-import { KpiCards } from "./components/kpi-cards"
-import { PanelSkeleton } from "./components/panel-skeleton"
-import { ProgramsTable } from "./components/programs-table"
-import { SectionsTable } from "./components/sections-table"
-import { SubjectsTable } from "./components/subjects-table"
+import { KpiCards } from "./components/KpiCards"
+import { PanelSkeleton } from "./components/PanelSkeleton"
+import { ProgramsTable } from "./components/ProgramsTable"
+import { SectionsTable } from "./components/SectionsTable"
+import { SubjectsTable } from "./components/SubjectsTable"
 
 export const metadata: Metadata = {
   title: "Academic Setup",

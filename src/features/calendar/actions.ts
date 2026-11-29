@@ -1,15 +1,15 @@
 "use server"
 
-import { queueCalendarNotification, queueCalendarEmailRetry, type CalendarNotification } from "@/features/calendar/notifications"
-import { auditActivity } from "@/services/audit/log"
+import { queueCalendarNotification, queueCalendarEmailRetry, type CalendarNotification } from "@/features/calendar/Notifications"
+import { auditActivity } from "@/services/audit/Log"
 import { revalidatePath } from "next/cache"
-import { requireCurrentAccount, requireRole } from "@/features/auth/server"
-import { isCalendarUnread } from "@/features/calendar/query"
+import { requireCurrentAccount, requireRole } from "@/features/auth/Server"
+import { isCalendarUnread } from "@/features/calendar/Query"
 import {
   calendarEntrySchema,
   calendarDateRangeSchema,
   type CalendarEntryValues,
-} from "@/features/calendar/schema"
+} from "@/features/calendar/Schema"
 import {
   describeError as describeDatabaseError,
   failure,
@@ -17,15 +17,15 @@ import {
   success,
   validationFailureMessage,
   type ActionResult,
-} from "@/features/shared/actions"
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import { fetchCalendarEntryRecipientCount, type RecipientCountRow, fetchVisibleCalendarEntries } from "@/services/calendar/query"
+} from "@/features/shared/Actions"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import { fetchCalendarEntryRecipientCount, type RecipientCountRow, fetchVisibleCalendarEntries } from "@/services/calendar/Query"
 
-const CALENDAR_ADMIN_PATH = "/admin/schedules/calendar"
+const calendarAdminPath = "/admin/schedules/calendar"
 
 function refreshCalendarViews() {
   for (const path of [
-    CALENDAR_ADMIN_PATH,
+    calendarAdminPath,
     "/admin/dashboard",
     "/teacher/dashboard",
     "/student/dashboard",
@@ -257,10 +257,10 @@ export async function syncAttendanceMarksAction(
   })
 }
 
-const RECEIPT_REVALIDATE_PATHS = ["/teacher", "/student"] as const
+const receiptRevalidatePaths = ["/teacher", "/student"] as const
 
 function refreshReceiptViews() {
-  for (const path of RECEIPT_REVALIDATE_PATHS) {
+  for (const path of receiptRevalidatePaths) {
     revalidatePath(path, "layout")
   }
 }

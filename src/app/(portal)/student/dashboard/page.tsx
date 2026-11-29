@@ -2,16 +2,16 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import { format, parseISO } from "date-fns"
 
-import { LiveRefresh } from "@/components/live-refresh"
-import { DashboardAnnouncements } from "@/components/calendar/dashboard-announcements"
-import { getStudentDashboardData } from "@/features/attendance/student-dashboard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { DashboardAnnouncements } from "@/components/calendar/DashboardAnnouncements"
+import { getStudentDashboardData } from "@/features/attendance/StudentDashboard"
 
-import { DashboardSkeleton } from "./components/dashboard-skeleton"
-import { KpiCards } from "./components/kpi-cards"
-import { RfidStatusCard } from "./components/rfid-status-card"
-import { SmsStatusCard } from "./components/sms-status-card"
-import { StudentIdentityCard } from "./components/student-identity-card"
-import { TodayAttendanceCard } from "./components/today-attendance-card"
+import { DashboardSkeleton } from "./components/DashboardSkeleton"
+import { KpiCards } from "./components/KpiCards"
+import { RfidStatusCard } from "./components/RfidStatusCard"
+import { SmsStatusCard } from "./components/SmsStatusCard"
+import { StudentIdentityCard } from "./components/StudentIdentityCard"
+import { TodayAttendanceCard } from "./components/TodayAttendanceCard"
 
 export const metadata: Metadata = {
   title: "Student Dashboard",

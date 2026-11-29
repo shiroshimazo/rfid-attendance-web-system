@@ -11,7 +11,7 @@ separate check from a successful compile.
 
 1. Open `RfidAttendance/RfidAttendance.ino` in Arduino IDE. Use the existing private
    `config.h`; do not overwrite its settings. For a new checkout, copy
-   `config.example.h` to `config.h`.
+   `Config.example.h` to `config.h`.
 2. Set `REGISTRATION_ONLY = false`. USB is the default, even if an older
    `config.h` has no transport setting. If present, set `RFID_USB_ATTENDANCE` to
    `1`. Wi-Fi credentials, TLS time, and a device API key are not used in USB mode.
@@ -100,7 +100,7 @@ Use `http://192.168.1.9:3000/api/rfid/tap`, never `localhost`, in firmware.
 Run this once if `config.h` does not yet exist:
 
 ```powershell
-node scripts/setup-rfid-device.mjs 192.168.1.9
+node scripts/SetupRfidDevice.mjs 192.168.1.9
 ```
 
 The setup creates a separate device key in `.env` only if missing, copies the
@@ -133,7 +133,7 @@ private IPv4 literal. Use verified HTTPS for deployment beyond this LAN.
    the local setup above or a deployed HTTPS website with `/api/rfid/tap`; the
    device must reach that route without a login page or redirect.
 2. Apply the existing migrations in the repository's documented order. Run
-   `supabase/verify_rfid_tap.sql` and confirm seven PASS results. See the
+   `supabase/VerifyRfidTap.sql` and confirm seven PASS results. See the
    [endpoint rollout](../src/app/api/rfid/tap/README.md).
 3. Keep `SUPABASE_SERVICE_ROLE_KEY` on the server only. Configure a separate
    `RFID_DEVICE_API_KEY` of at least 32 characters **only for Wi-Fi transport** in `.env` or the hosting environment.
@@ -157,7 +157,7 @@ Espressif Systems**, select **ESP32 Dev Module**, and install these libraries:
 - Adafruit GFX Library and Adafruit BusIO
 - ArduinoJson **7.x**
 
-Copy `RfidAttendance/config.example.h` to `RfidAttendance/config.h` and edit the
+Copy `RfidAttendance/Config.example.h` to `RfidAttendance/config.h` and edit the
 private copy, or use the local setup script above. It is ignored by Git.
 For USB, only the registration/transport settings matter. For Wi-Fi, supply
 the 2.4 GHz Wi-Fi name/password and matching device API key. For HTTPS, also

@@ -1,12 +1,12 @@
 import {
   toClassGroupingOptions,
   type ClassGroupingOption,
-} from "@/features/academic/schema"
+} from "@/features/academic/Schema"
 import {
   fetchTeacherDirectorySnapshot,
   type AccountStatus,
   type TeacherDirectorySnapshot,
-} from "@/services/teachers/directory"
+} from "@/services/teachers/Directory"
 
 export type { AccountStatus, ClassGroupingOption }
 

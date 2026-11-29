@@ -97,7 +97,7 @@ firmware mode for USB enrollment so registering a card does not record attendanc
    `supabase/migrations/202609140002_teacher_confirmed_late.sql`, after the existing
    migrations. These add the writer/receipts and teacher Late support; they do not
    create test students, seed taps, send messages or rewrite attendance history.
-2. Run read-only `supabase/verify_rfid_tap.sql`: expect **seven PASS** rows.
+2. Run read-only `supabase/VerifyRfidTap.sql`: expect **seven PASS** rows.
 3. Keep `SUPABASE_SERVICE_ROLE_KEY` on the server. Generate a separate device secret
    locally with `node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"`.
    Add the generated value as `RFID_DEVICE_API_KEY` to your server `.env` (and hosting
@@ -107,7 +107,7 @@ firmware mode for USB enrollment so registering a card does not record attendanc
    PowerShell session. From the project root run:
 
    ```powershell
-   .\scripts\test-rfid-tap.ps1 -Uid '00:00:00:11'
+   .\scripts\TestRfidTap.ps1 -Uid '00:00:00:11'
    ```
 
    The UID must be assigned to an active student/account. This writes real test
@@ -116,7 +116,7 @@ firmware mode for USB enrollment so registering a card does not record attendanc
    is added by a retry:
 
    ```powershell
-   .\scripts\test-rfid-tap.ps1 -Uid '00:00:00:11' -RequestId '<the printed UUID>'
+   .\scripts\TestRfidTap.ps1 -Uid '00:00:00:11' -RequestId '<the printed UUID>'
    ```
 
 5. Run with no `-RequestId` for the second distinct test tap: Time Out is saved.
@@ -126,9 +126,9 @@ firmware mode for USB enrollment so registering a card does not record attendanc
    verified physical card identities. Avoid a student/day with existing tap data
    when checking the first-tap flow.
 
-Optional rollback: `supabase/rollback_rfid_tap.sql` revokes the service-role writer
+Optional rollback: `supabase/RollbackRfidTap.sql` revokes the service-role writer
 and preserves all rows/receipts; reapplying the migration restores it.
-`supabase/rollback_teacher_confirmed_late.sql` disables subject confirmation writes
+`supabase/RollbackTeacherConfirmedLate.sql` disables subject confirmation writes
 without removing any Late history. Neither rollback script is a setup step.
 
 Local proof uses PGlite migrations/transactions, actual route code with boundary

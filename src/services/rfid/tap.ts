@@ -1,5 +1,5 @@
-import { deliverArrivalSms } from "@/services/sms/philsms"
-import { createAdminSupabaseClient, isSupabaseAdminConfigured } from "@/services/supabase/admin"
+import { deliverArrivalSms } from "@/services/sms/Philsms"
+import { createAdminSupabaseClient, isSupabaseAdminConfigured } from "@/services/supabase/Admin"
 
 export function tapFailure(status: number, code: string, message: string) {
   return { status, body: { ok: false, code, message, feedback: { led: "red", buzzer: "warning" } } }

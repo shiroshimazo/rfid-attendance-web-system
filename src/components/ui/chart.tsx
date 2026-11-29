@@ -4,13 +4,13 @@ import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 import type { TooltipValueType } from "recharts"
 
-import { useContentReady } from "@/hooks/use-content-ready"
-import { cn } from "@/lib/utils"
+import { useContentReady } from "@/hooks/UseContentReady"
+import { cn } from "@/lib/Utils"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: "", dark: ".dark" } as const
+const themes = { light: "", dark: ".dark" } as const
 
-const INITIAL_DIMENSION = { width: 320, height: 200 } as const
+const defaultChartDimensions = { width: 320, height: 200 } as const
 type TooltipNameType = number | string
 
 export type ChartConfig = Record<
@@ -20,7 +20,7 @@ export type ChartConfig = Record<
     icon?: React.ComponentType
   } & (
     | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
+    | { color?: never; theme: Record<keyof typeof themes, string> }
   )
 >
 
@@ -45,7 +45,7 @@ function ChartContainer({
   className,
   children,
   config,
-  initialDimension = INITIAL_DIMENSION,
+  initialDimension = defaultChartDimensions,
   ...props
 }: React.ComponentProps<"div"> & {
   config: ChartConfig
@@ -100,7 +100,7 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
+        __html: Object.entries(themes)
           .map(
             ([theme, prefix]) => `
 ${prefix} [data-chart=${id}] {

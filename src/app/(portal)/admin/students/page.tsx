@@ -1,13 +1,13 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
-import { getStudentDirectory } from "@/features/students/directory"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { getStudentDirectory } from "@/features/students/Directory"
 
-import { StudentsDirectory } from "./components/students-directory"
-import { KpiCards } from "./components/kpi-cards"
-import { StudentsSkeleton } from "./components/students-skeleton"
+import { StudentsDirectory } from "./components/StudentsDirectory"
+import { KpiCards } from "./components/KpiCards"
+import { StudentsSkeleton } from "./components/StudentsSkeleton"
 
 export const metadata: Metadata = {
   title: "Manage Students",

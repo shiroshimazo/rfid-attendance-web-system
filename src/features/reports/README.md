@@ -39,7 +39,7 @@ never become confirmations or scans. Teacher exports exclude guardian/SMS data.
 The shared UI sync action's argument names were corrected to the SQL contract,
 p_from and p_to; no migration change was required.
 
-`tests/calendar-reports.test.mjs` covers historical and archived exceptions,
+`tests/CalendarReports.test.mjs` covers historical and archived exceptions,
 missing-snapshot preservation, mixed denominators, raw evidence, role scope,
 admin-only sync/order/failure, and real PDF text/layout. Access tests also verify
 admin export synchronization and that a forged admin role cannot make teacher

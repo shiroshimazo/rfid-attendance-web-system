@@ -1,0 +1,45 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar"
+import { Badge } from "@/components/ui/Badge"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/Card"
+import type { StudentIdentity } from "@/features/attendance/StudentDashboard"
+import { initialsOf } from "@/lib/Format"
+
+export function StudentIdentityCard({ student }: { student: StudentIdentity }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Student details</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="flex flex-wrap items-center gap-4">
+          <Avatar className="size-14">
+            {student.profilePicture ? (
+              <AvatarImage src={student.profilePicture} alt="" />
+            ) : null}
+            <AvatarFallback className="text-base">
+              {initialsOf(student.fullName)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold text-balance">
+              {student.fullName}
+            </p>
+            <p className="font-mono text-sm text-muted-foreground tabular-nums">
+              {student.studentId}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          <Badge variant="secondary">{student.yearLevel}</Badge>
+          <Badge variant="outline">{student.section}</Badge>
+          <Badge variant="outline">{student.campus}</Badge>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

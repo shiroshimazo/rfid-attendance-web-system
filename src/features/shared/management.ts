@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { failure, type ActionResult } from "@/features/shared/actions"
+import { failure, type ActionResult } from "@/features/shared/Actions"
 
 /** Only called after the profile RPC commits. Auth's email trigger updates all
  * email fields in the Auth transaction, including on older application clients. */

@@ -5,7 +5,7 @@ import {
   isSupabaseConfigured,
   supabasePublishableKey,
   supabaseUrl,
-} from "@/services/supabase/config"
+} from "@/services/supabase/Config"
 
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) return NextResponse.next({ request })

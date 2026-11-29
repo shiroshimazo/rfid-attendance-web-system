@@ -1,17 +1,17 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
 import { revalidatePath } from "next/cache"
 
-import { requireRole } from "@/features/auth/server"
-import { verifyAccountPassword } from "@/features/auth/verify-password"
+import { requireRole } from "@/features/auth/Server"
+import { verifyAccountPassword } from "@/features/auth/VerifyPassword"
 import {
   adminProfileSchema,
   changeOwnPasswordSchema,
   type AdminProfileInput,
   type ChangeOwnPasswordInput,
-} from "@/features/profiles/schema"
+} from "@/features/profiles/Schema"
 import {
   failure,
   flattenIssues,
@@ -19,12 +19,12 @@ import {
   success,
   validationFailureMessage,
   type ActionResult,
-} from "@/features/shared/actions"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/features/shared/Actions"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
-const SETTINGS_PATH = "/admin/settings"
-const STUDENT_PROFILE_PATH = "/student/profile"
-const TEACHER_SETTINGS_PATH = "/teacher/settings"
+const settingsPath = "/admin/settings"
+const studentProfilePath = "/student/profile"
+const teacherSettingsPath = "/teacher/settings"
 
 /** Supabase Auth errors are technical, so the common ones are reworded. */
 function describeAuthError(error: { message: string; code?: string }) {
@@ -140,7 +140,7 @@ export async function updateAdminProfileAction(
       }
     }
 
-    revalidatePath(SETTINGS_PATH)
+    revalidatePath(settingsPath)
     // The sidebar reads the name and email from the same account.
     revalidatePath("/admin", "layout")
 
@@ -194,7 +194,7 @@ export async function changeAdminPasswordAction(
       return failure(message, { password: message })
     }
 
-    revalidatePath(SETTINGS_PATH)
+    revalidatePath(settingsPath)
 
     return success("Your password was changed.")
   })
@@ -240,7 +240,7 @@ export async function changeStudentPasswordAction(
       return failure(message, { password: message })
     }
 
-    revalidatePath(STUDENT_PROFILE_PATH)
+    revalidatePath(studentProfilePath)
 
     return success("Your password was changed.")
   })
@@ -286,7 +286,7 @@ export async function changeTeacherPasswordAction(
       return failure(message, { password: message })
     }
 
-    revalidatePath(TEACHER_SETTINGS_PATH)
+    revalidatePath(teacherSettingsPath)
 
     return success("Your password was changed.")
   })

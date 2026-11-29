@@ -1,4 +1,4 @@
-import { ProfileSkeleton } from "./components/profile-skeleton"
+import { ProfileSkeleton } from "./components/ProfileSkeleton"
 
 export default function StudentProfileLoading() {
   return (

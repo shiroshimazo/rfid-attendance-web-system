@@ -1,4 +1,4 @@
-import { RfidCardsSkeleton } from "./components/rfid-cards-skeleton"
+import { RfidCardsSkeleton } from "./components/RfidCardsSkeleton"
 
 export default function AdminRfidCardsLoading() {
   return (

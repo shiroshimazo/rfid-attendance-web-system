@@ -1,26 +1,26 @@
-import { ReportBox } from "@/features/reports/report-box"
-import { KpiCardSkeleton, TableCardSkeleton, ChartCardSkeleton, SubjectSummarySkeleton, CalendarExceptionsSkeleton } from "@/features/reports/panel-skeleton"
-import { Skeleton } from "@/components/ui/skeleton"
-import { CalendarExceptions } from "@/features/reports/calendar-exceptions"
-import { StudentSubjectHistory } from "@/features/subject-attendance/student-history"
+import { ReportBox } from "@/features/reports/ReportBox"
+import { KpiCardSkeleton, TableCardSkeleton, ChartCardSkeleton, SubjectSummarySkeleton, CalendarExceptionsSkeleton } from "@/features/reports/PanelSkeleton"
+import { Skeleton } from "@/components/ui/Skeleton"
+import { CalendarExceptions } from "@/features/reports/CalendarExceptions"
+import { StudentSubjectHistory } from "@/features/subject-attendance/StudentSubjectHistory"
 import type { Metadata } from "next"
 
-import { LiveRefresh } from "@/components/live-refresh"
+import { LiveRefresh } from "@/components/LiveRefresh"
 import {
   formatRangeLabel,
   getTeacherReportsData,
   parseReportsRange,
   type ReportsRange,
   type ReportsSearchParams,
-} from "@/features/reports/teacher-panel"
+} from "@/features/reports/TeacherPanel"
 
-import { RecentLogsTable } from "../../admin/reports/components/recent-logs-table"
-import { DateRangePicker } from "./components/date-range-picker"
-import { ExportPdfButton } from "./components/export-pdf-button"
-import { ReportKpiCard } from "./components/kpi-cards"
-import { SectionAttendanceTable } from "./components/section-attendance-table"
-import { StatusChart } from "./components/status-chart"
-import { SummaryChart } from "./components/summary-chart"
+import { RecentLogsTable } from "../../admin/reports/components/RecentLogsTable"
+import { DateRangePicker } from "./components/DateRangePicker"
+import { ExportPdfButton } from "./components/ExportPdfButton"
+import { ReportKpiCard } from "./components/KpiCards"
+import { SectionAttendanceTable } from "./components/SectionAttendanceTable"
+import { StatusChart } from "./components/StatusChart"
+import { SummaryChart } from "./components/SummaryChart"
 
 export const metadata: Metadata = {
   title: "Reports",

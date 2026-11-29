@@ -1,14 +1,14 @@
 import { Suspense } from "react"
-import { LiveRefresh } from "@/components/live-refresh"
+import { LiveRefresh } from "@/components/LiveRefresh"
 import type { Metadata } from "next"
-import { requireRole } from "@/features/auth/server"
-import { DataErrorCard } from "@/components/data-error-card"
-import { getAdminCalendarPanel } from "@/features/calendar/admin"
-import { parseAdminCalendarQuery, type CalendarSearchParams, type AdminCalendarQuery } from "@/features/calendar/admin-view"
-import { CalendarPanel } from "./components/calendar-panel"
+import { requireRole } from "@/features/auth/Server"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { getAdminCalendarPanel } from "@/features/calendar/Admin"
+import { parseAdminCalendarQuery, type CalendarSearchParams, type AdminCalendarQuery } from "@/features/calendar/AdminView"
+import { CalendarPanel } from "./components/CalendarPanel"
 import CalendarLoading from "./loading"
-import { getCalendarDeliveryPanel } from "@/features/calendar/delivery"
-import { DeliveryTable } from "./components/delivery-table"
+import { getCalendarDeliveryPanel } from "@/features/calendar/Delivery"
+import { DeliveryTable } from "./components/DeliveryTable"
 
 async function Deliveries({ params, today }: { params: CalendarSearchParams; today: string }) {
   let panel

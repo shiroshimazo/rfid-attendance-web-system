@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease";
+import { easeOut, springLayout } from "@/lib/Ease";
 
-const FADE = { duration: 0.16, ease: EASE_OUT } as const;
-const EXIT = { opacity: 0, transition: { duration: 0.1, ease: EASE_OUT } } as const;
+const fade = { duration: 0.16, ease: easeOut } as const;
+const exit = { opacity: 0, transition: { duration: 0.1, ease: easeOut } } as const;
 
 /**
  * Value gridlines keyed by tick value: a tick that survives a rescale glides to
@@ -40,8 +40,8 @@ export function XYGridLines({
             className="text-muted-foreground"
             initial={{ opacity: 0, ...at }}
             animate={{ opacity: 1, ...at }}
-            exit={EXIT}
-            transition={{ opacity: FADE, default: reduce ? { duration: 0 } : SPRING_LAYOUT }}
+            exit={exit}
+            transition={{ opacity: fade, default: reduce ? { duration: 0 } : springLayout }}
           />
         );
       })}
@@ -78,8 +78,8 @@ export function XYTickLabels({
             style={axis === "y" ? { width: offset - 8 } : { top: offset }}
             initial={{ opacity: 0, ...at }}
             animate={{ opacity: 1, ...at }}
-            exit={EXIT}
-            transition={{ opacity: FADE, default: reduce ? { duration: 0 } : SPRING_LAYOUT }}
+            exit={exit}
+            transition={{ opacity: fade, default: reduce ? { duration: 0 } : springLayout }}
           >
             <span
               className={

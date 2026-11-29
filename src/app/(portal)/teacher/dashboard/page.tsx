@@ -2,17 +2,17 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import { format, parseISO } from "date-fns"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { CampusStatusStrip } from "@/components/calendar/campus-status-strip"
-import { LiveRefresh } from "@/components/live-refresh"
-import { DashboardAnnouncements } from "@/components/calendar/dashboard-announcements"
-import { getTeacherDashboardData } from "@/features/attendance/teacher-dashboard"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { CampusStatusStrip } from "@/components/calendar/CampusStatusStrip"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { DashboardAnnouncements } from "@/components/calendar/DashboardAnnouncements"
+import { getTeacherDashboardData } from "@/features/attendance/TeacherDashboard"
 
-import { AssignedAttendanceTable } from "./components/assigned-attendance-table"
-import { AttendanceDistributionChart } from "./components/attendance-distribution-chart"
-import { AttendanceTrendChart } from "./components/attendance-trend-chart"
-import { DashboardSkeleton } from "./components/dashboard-skeleton"
-import { KpiCards } from "./components/kpi-cards"
+import { AssignedAttendanceTable } from "./components/AssignedAttendanceTable"
+import { AttendanceDistributionChart } from "./components/AttendanceDistributionChart"
+import { AttendanceTrendChart } from "./components/AttendanceTrendChart"
+import { DashboardSkeleton } from "./components/DashboardSkeleton"
+import { KpiCards } from "./components/KpiCards"
 
 export const metadata: Metadata = {
   title: "Teacher Dashboard",

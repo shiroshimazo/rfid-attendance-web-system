@@ -2,19 +2,19 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import { format, parseISO } from "date-fns"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
 import {
   getTeacherAttendancePanelData,
   parseAttendancePanelQuery,
   type AttendancePanelQuery,
   type AttendanceSearchParams,
-} from "@/features/attendance/teacher-attendance"
+} from "@/features/attendance/TeacherAttendance"
 
-import { AttendanceTable } from "../components/attendance-table"
-import { FiltersBar } from "../components/filters-bar"
-import { KpiCards } from "../components/kpi-cards"
-import { PanelSkeleton } from "../components/panel-skeleton"
+import { AttendanceTable } from "../components/AttendanceTable"
+import { FiltersBar } from "../components/FiltersBar"
+import { KpiCards } from "../components/KpiCards"
+import { PanelSkeleton } from "../components/PanelSkeleton"
 
 export const metadata: Metadata = {
   title: "Daily RFID Attendance",

@@ -1,12 +1,12 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react"
-import { CalendarNotifications } from "@/components/calendar/notifications"
-import { LiveRefresh } from "@/components/live-refresh"
+import { CalendarNotifications } from "@/components/calendar/CalendarNotifications"
+import { LiveRefresh } from "@/components/LiveRefresh"
 
-import { AppSidebar } from "@/components/app-sidebar"
-import { SiteHeader } from "@/components/site-header"
+import { AppSidebar } from "@/components/AppSidebar"
+import { SiteHeader } from "@/components/SiteHeader"
 
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { requireCurrentAccount } from "@/features/auth/server"
+import { SidebarInset, SidebarProvider } from "@/components/ui/Sidebar"
+import { requireCurrentAccount } from "@/features/auth/Server"
 
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const account = await requireCurrentAccount()

@@ -15,7 +15,7 @@ import {
   UsersIcon,
 } from "@hugeicons/core-free-icons"
 
-import type { UserRole } from "@/features/auth/roles"
+import type { UserRole } from "@/features/auth/Roles"
 
 function makeIcon(icon: typeof Home04Icon) {
   return function NavIcon({ className }: { className?: string }) {

@@ -1,4 +1,4 @@
-import { StudentsSkeleton } from "./components/students-skeleton"
+import { StudentsSkeleton } from "./components/StudentsSkeleton"
 
 export default function AdminStudentsLoading() {
   return (

@@ -1,5 +1,5 @@
-import { schoolDateKey } from "@/lib/school-time"
-export { isCalendarUnread } from "@/features/calendar/notification-view"
+import { schoolDateKey } from "@/lib/SchoolTime"
+export { isCalendarUnread } from "@/features/calendar/NotificationView"
 import type {
   CalendarEntryRow,
   CalendarMonthDayRow,
@@ -10,8 +10,8 @@ import type {
   CalendarEmailDeliveryRow,
   AdminListParams,
   AdminListResult,
-} from "@/services/calendar/query"
-import * as calendarService from "@/services/calendar/query"
+} from "@/services/calendar/Query"
+import * as calendarService from "@/services/calendar/Query"
 
 export type {
   CalendarEntryRow,

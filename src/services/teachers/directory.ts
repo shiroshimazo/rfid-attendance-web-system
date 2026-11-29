@@ -1,9 +1,9 @@
 import {
   fetchAcademicSections,
   type AcademicSectionRow,
-} from "@/services/academic/directory"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/services/academic/Directory"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 export type { AcademicSectionRow }
 

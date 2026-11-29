@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import { requireRole } from "@/features/auth/server"
-import { fetchArchiveDirectory } from "@/services/archives/directory"
-import { ArchivesPanel } from "@/features/archives/panel"
-import { LiveRefresh } from "@/components/live-refresh"
+import { requireRole } from "@/features/auth/Server"
+import { fetchArchiveDirectory } from "@/services/archives/Directory"
+import { ArchivesPanel } from "@/features/archives/ArchivesPanel"
+import { LiveRefresh } from "@/components/LiveRefresh"
 
 export const metadata: Metadata = { title: "Archives" }
 export const dynamic = "force-dynamic"

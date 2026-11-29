@@ -1,6 +1,6 @@
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
-import { schoolDateKey } from "@/lib/school-time"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
+import { schoolDateKey } from "@/lib/SchoolTime"
 
 export interface CalendarEntryRow {
   id: number
@@ -301,13 +301,13 @@ export async function fetchCalendarEntryRecipientCount(
 
   if (error) throw new Error(error.message)
 
-  let teacher_count = 0
-  let student_count = 0
+  let teacherCount = 0
+  let studentCount = 0
   for (const row of data ?? []) {
-    if (row.role === "teacher") teacher_count++
-    else if (row.role === "student") student_count++
+    if (row.role === "teacher") teacherCount++
+    else if (row.role === "student") studentCount++
   }
-  return { teacher_count, student_count, total: teacher_count + student_count }
+  return { teacher_count: teacherCount, student_count: studentCount, total: teacherCount + studentCount }
 }
 
 /**

@@ -1,7 +1,7 @@
 # SMS
 
 P06 uses the existing guardian arrival messages and Pending/Sent/Failed displays.
-The sender is `src/services/sms/philsms.ts`; installation and acceptance are in
+The sender is `src/services/sms/Philsms.ts`; installation and acceptance are in
 `PHILSMS-SETUP.md`. Sent means provider API acceptance, not handset delivery.
 
 Student status/history and admin report permissions remain unchanged. There is

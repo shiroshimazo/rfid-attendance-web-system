@@ -30,8 +30,8 @@ additions would discard collected metadata and is deliberately not part of this 
 
 ## Verification
 
-- `node --test tests/profile-lifecycle.test.mjs`
-- `node tests/archives.browser.mjs` (uses the existing optional browser tools directory)
+- `node --test tests/ProfileLifecycle.test.mjs`
+- `node tests/Archives.browser.mjs` (uses the existing optional browser tools directory)
 - `npx tsc --noEmit`
 
 The browser fixture exercises the real component with mocked server actions; database

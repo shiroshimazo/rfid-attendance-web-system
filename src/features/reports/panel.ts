@@ -1,27 +1,27 @@
-import { fetchSubjectAttendance } from "@/services/attendance/subject-attendance"
-import type { SubjectAttendanceRow } from "@/features/subject-attendance/model"
+import { fetchSubjectAttendance } from "@/services/attendance/SubjectAttendance"
+import type { SubjectAttendanceRow } from "@/features/subject-attendance/Model"
 import { format, parseISO, subDays } from "date-fns"
-import { calendarDateSchema } from "@/features/calendar/schema"
-import { type CalendarAttendanceInputs } from "@/features/calendar/attendance-state"
-import { fetchCalendarAttendanceState } from "@/services/calendar/attendance-state"
-import { buildReportCalendar, type ReportCalendarException } from "@/features/reports/calendar-model"
-import { syncReportCalendar } from "@/features/reports/calendar"
+import { calendarDateSchema } from "@/features/calendar/Schema"
+import { type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
+import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
+import { buildReportCalendar, type ReportCalendarException } from "@/features/reports/CalendarModel"
+import { syncReportCalendar } from "@/features/reports/Calendar"
 
-import { schoolDateKey } from "@/lib/school-time"
-import { requireRole } from "@/features/auth/server"
-import type { StudentRfidStatus } from "@/features/attendance/dashboard"
+import { schoolDateKey } from "@/lib/SchoolTime"
+import { requireRole } from "@/features/auth/Server"
+import type { StudentRfidStatus } from "@/features/attendance/Dashboard"
 import {
   isAttendanceStatus,
   recordStatus,
   type AttendanceRecordStatus, type AttendanceDisplayStatus,
-} from "@/features/attendance/status"
+} from "@/features/attendance/Status"
 import {
   fetchReportsSnapshot,
   type AttendanceStatus,
   type ReportStudentRow,
   type ReportSmsRow,
   type ReportsSnapshot,
-} from "@/services/reports/snapshot"
+} from "@/services/reports/Snapshot"
 
 export type { AttendanceStatus, StudentRfidStatus }
 
@@ -128,8 +128,8 @@ export type ReportsSearchParams = Record<
   string | string[] | undefined
 >
 
-const DEFAULT_RANGE_DAYS = 7
-const RECENT_LOG_LIMIT = 50
+const defaultRangeDays = 7
+const recentLogLimit = 50
 
 export function toDateKey(value: Date) {
   return format(value, "yyyy-MM-dd")
@@ -155,7 +155,7 @@ export function parseReportsRange(
   const to = readDateKey(firstValue(params.to)) ?? schoolDateKey(now)
   const from =
     readDateKey(firstValue(params.from)) ??
-    toDateKey(subDays(parseISO(to), DEFAULT_RANGE_DAYS - 1))
+    toDateKey(subDays(parseISO(to), defaultRangeDays - 1))
 
   return from > to ? { from: to, to: from } : { from, to }
 }
@@ -427,7 +427,7 @@ export function buildReportsData(
     ],
     bySection,
     attendanceLogs,
-    recentLogs: attendanceLogs.slice(0, RECENT_LOG_LIMIT),
+    recentLogs: attendanceLogs.slice(0, recentLogLimit),
     smsLogs: (snapshot.sms ?? []).flatMap(sms => {
       const record = recordsById.get(sms.attendance_id)
       if (!record || record.student_id !== sms.student_id) return []

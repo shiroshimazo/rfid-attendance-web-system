@@ -1,9 +1,9 @@
 import type {
   AttendanceStatus,
   RfidCardStatus,
-} from "@/services/attendance/dashboard"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/services/attendance/Dashboard"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 export type { AttendanceStatus, RfidCardStatus }
 

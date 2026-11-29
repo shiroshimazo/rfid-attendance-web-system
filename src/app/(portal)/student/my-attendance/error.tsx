@@ -1,6 +1,6 @@
 "use client"
 
-import { DataErrorCard } from "@/components/data-error-card"
+import { DataErrorCard } from "@/components/DataErrorCard"
 
 export default function StudentAttendanceError() {
   return (

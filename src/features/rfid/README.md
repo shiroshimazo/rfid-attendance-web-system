@@ -18,7 +18,7 @@ read timeout. Closing the dialog cancels the scan. Unsupported browsers retain
 manual entry. Hardware scanning still requires validation on the physical reader.
 
 Registration, UID correction, status changes, assignment, and release all route
-through `write.ts` and the `save_rfid_card` RPC. A stored card has no holder and
+through `Write.ts` and the `save_rfid_card` RPC. A stored card has no holder and
 cannot be active until Manage Students assigns it; editing here never changes the
 holder. Replacement, holder validation, and card history checks run in the same
 transaction. Registering the same UID again updates that stored card, and a UID
@@ -26,7 +26,7 @@ another student holds is refused. Cards with attendance cannot move to another
 student, change UID, or be released; see the
 [card inventory rollout](../../../supabase/migrations/README.md#rfid-card-inventory-and-student-assignment).
 
-`src/lib/rfid-uid.ts` is the shared UID parser: full hexadecimal bytes, uppercase,
+`src/lib/RfidUid.ts` is the shared UID parser: full hexadecimal bytes, uppercase,
 no separators, leading zeros intact. Existing valid stored formats are matched
 using `public.normalize_rfid_uid`; malformed legacy records stay readable.
 Apply the [P03 rollout](../../../supabase/migrations/README.md#p03-uid-registration-and-assignment-rollout)

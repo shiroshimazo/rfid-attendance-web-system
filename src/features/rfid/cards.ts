@@ -4,8 +4,8 @@ import {
   type CardHolderRow,
   type RfidCardDirectorySnapshot,
   type RfidCardStatus,
-} from "@/services/rfid/cards"
-import type { ProgramOption } from "@/features/teachers/directory"
+} from "@/services/rfid/Cards"
+import type { ProgramOption } from "@/features/teachers/Directory"
 
 export type { AccountStatus, ProgramOption, RfidCardStatus }
 

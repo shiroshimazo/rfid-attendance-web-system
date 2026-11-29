@@ -1,8 +1,8 @@
-import { auditRoute } from "@/services/audit/log"
+import { auditRoute } from "@/services/audit/Log"
 import { createHash, timingSafeEqual } from "node:crypto"
-import { rfidTapSchema } from "@/features/rfid-tap/schema"
-import { recordValidatedTap } from "@/services/rfid/tap"
-import { isSupabaseAdminConfigured } from "@/services/supabase/admin"
+import { rfidTapSchema } from "@/features/rfid-tap/Schema"
+import { recordValidatedTap } from "@/services/rfid/Tap"
+import { isSupabaseAdminConfigured } from "@/services/supabase/Admin"
 
 export const runtime = "nodejs"
 

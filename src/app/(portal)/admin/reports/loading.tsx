@@ -1,5 +1,5 @@
-import { ReportsPanelSkeleton } from "./components/panel-skeleton"
-import { ReportsHeaderSkeleton } from "@/features/reports/panel-skeleton"
+import { ReportsPanelSkeleton } from "./components/ReportsPanelSkeleton"
+import { ReportsHeaderSkeleton } from "@/features/reports/PanelSkeleton"
 
 export default function AdminReportsLoading() {
   return (

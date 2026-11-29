@@ -59,7 +59,7 @@ needed. Existing readers/writers remain compatible with the expanded schema.
 
 ## Checks
 
-- `node --test tests/profile-lifecycle.test.mjs tests/system-logs.test.mjs`
+- `node --test tests/ProfileLifecycle.test.mjs tests/SystemLogs.test.mjs`
 - Existing management, login, RFID, subject action, upload and report route tests
-- `node tests/system-logs.browser.mjs` (existing optional browser tooling)
+- `node tests/SystemLogs.browser.mjs` (existing optional browser tooling)
 - TypeScript, focused ESLint and production build

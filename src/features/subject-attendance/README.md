@@ -11,7 +11,7 @@ RFID scan or SMS. A daily campus tap does not confirm attendance in each subject
 
 Apply `supabase/migrations/202609190001_subject_enrollment.sql` after the earlier
 migrations, including `202609140002_teacher_confirmed_late.sql`, before deploying
-the enrollment UI. Run `supabase/verify_subject_enrollment.sql` afterward; all six
+the enrollment UI. Run `supabase/VerifySubjectEnrollment.sql` afterward; all six
 checks should return PASS.
 
 In **Admin > Schedules > Student Subject Enrollment**, select a subject session,
@@ -35,7 +35,7 @@ students and their daily RFID evidence only through an active teaching assignmen
 The database checks enrollment even for older application clients, which may
 still display their old placement-based roster during rollout.
 
-For rollback, run `supabase/rollback_subject_enrollment.sql` and revert the
+For rollback, run `supabase/RollbackSubjectEnrollment.sql` and revert the
 application release. This disables enrollment and confirmation writes while
 retaining all data and enrollment authorization. Reapply the enrollment migration
 to resume writes; reapplication does not restore removed students.
@@ -90,12 +90,12 @@ sessions are never inferred from today's roster/timetable.
 ### Overlap rule follow-up
 
 For an existing installation, run the read-only
-`supabase/check_subject_schedule_overlaps.sql` to identify conflicting entries.
+`supabase/CheckSubjectScheduleOverlaps.sql` to identify conflicting entries.
 In Admin > Schedules, retire the incorrect entries before applying
 `supabase/migrations/202609130001_prevent_subject_schedule_overlap.sql`, then add
 their correct times. The migration stops with conflicting schedule IDs if any
 overlaps remain; it never deletes or automatically retires records.
-Optional `supabase/rollback_subject_schedule_overlap.sql` removes only the guard
+Optional `supabase/RollbackSubjectScheduleOverlap.sql` removes only the guard
 and preserves data; do not run it during setup.
 
 ### Initial subject attendance installation
@@ -103,12 +103,12 @@ and preserves data; do not run it during setup.
 For time editing, apply `supabase/migrations/202609130002_edit_subject_schedule_time.sql`
 after the overlap guard migration. Only active admins may save; stale time values
 are rejected and the existing overlap constraint protects the update. Optional
-rollback `supabase/rollback_subject_schedule_time_edit.sql` removes only the new RPC.
+rollback `supabase/RollbackSubjectScheduleTimeEdit.sql` removes only the new RPC.
 
 1. Apply `supabase/migrations/202609120001_subject_attendance.sql` after the existing
    migrations and before using the updated app. It adds tables/functions/policies;
    no existing attendance, card, SMS or profile rows are changed or deleted.
-2. Optionally run the read-only `supabase/verify_subject_attendance.sql`: six PASS
+2. Optionally run the read-only `supabase/VerifySubjectAttendance.sql`: six PASS
    rows check installation, RLS, write restrictions and Realtime publication.
 3. Restart/deploy the app. Admin > Schedules > Subject Session Schedules: add real
    weekdays/times using existing assignments. Do not run rollback during setup.
@@ -117,13 +117,13 @@ rollback `supabase/rollback_subject_schedule_time_edit.sql` removes only the new
    teacher. An unconfirmed subject stays unconfirmed. Check student/admin views,
    PDFs, and unchanged daily RFID scan counts/timestamps.
 
-Optional rollback is `supabase/rollback_subject_attendance.sql`: it revokes write
+Optional rollback is `supabase/RollbackSubjectAttendance.sql`: it revokes write
 RPC access and preserves all new and old data. Revert P05 application code as well
 if withdrawing the feature. Reapplying the migration restores write access.
 
-Local checks: real migrations/RLS in `tests/subject-attendance.test.mjs`, actions
-and PDF in `tests/subject-attendance-actions.test.mjs`, Chromium controls in
-`tests/subject-attendance.browser.mjs`. No hosted credentials or SMS are used.
+Local checks: real migrations/RLS in `tests/SubjectAttendance.test.mjs`, actions
+and PDF in `tests/SubjectAttendanceActions.test.mjs`, Chromium controls in
+`tests/SubjectAttendance.browser.mjs`. No hosted credentials or SMS are used.
 
 ## School-confirmed Late follow-up (P04)
 

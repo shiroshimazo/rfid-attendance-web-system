@@ -5,9 +5,9 @@ import {
   dashboardPathByRole,
   isUserRole,
   type UserRole,
-} from "@/features/auth/roles"
-import { isSupabaseConfigured } from "@/services/supabase/config"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/features/auth/Roles"
+import { isSupabaseConfigured } from "@/services/supabase/Config"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 export interface CurrentAccount {
   id: string

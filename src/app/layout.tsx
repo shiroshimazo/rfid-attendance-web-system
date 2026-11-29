@@ -3,10 +3,10 @@ import Script from "next/script";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 
-import { ThemeProvider } from "@/components/theme-provider";
-import { SmoothScroll } from "@/components/smooth-scroll";
-import { GooeyToaster } from "@/components/ui/goey-toaster";
-import { inter } from "@/lib/fonts";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { GooeyToaster } from "@/components/ui/GoeyToaster";
+import { inter } from "@/lib/Fonts";
 
 export const metadata: Metadata = {
   title: "RFID Attendance System",

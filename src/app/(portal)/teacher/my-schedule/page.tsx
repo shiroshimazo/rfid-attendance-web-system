@@ -2,12 +2,12 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { unstable_rethrow } from "next/navigation"
 
-import { DataErrorCard } from "@/components/data-error-card"
-import { LiveRefresh } from "@/components/live-refresh"
-import { getTeacherSchedule } from "@/features/schedules/teacher-schedule"
+import { DataErrorCard } from "@/components/DataErrorCard"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { getTeacherSchedule } from "@/features/schedules/TeacherSchedule"
 
-import { ScheduleSkeleton } from "./components/schedule-skeleton"
-import { ScheduleTable } from "./components/schedule-table"
+import { ScheduleSkeleton } from "./components/ScheduleSkeleton"
+import { ScheduleTable } from "./components/ScheduleTable"
 
 export const metadata: Metadata = { title: "My Schedule" }
 export const dynamic = "force-dynamic"

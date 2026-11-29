@@ -1,7 +1,7 @@
-import { requireRole } from "@/features/auth/server"
-import { fetchAdminCalendarEntries, fetchCalendarCampuses } from "@/services/calendar/query"
-import { fetchAdminCalendarOverview, fetchCalendarDeliveryStatuses } from "@/services/calendar/admin"
-import { calendarDays, monthBounds, type AdminCalendarQuery } from "@/features/calendar/admin-view"
+import { requireRole } from "@/features/auth/Server"
+import { fetchAdminCalendarEntries, fetchCalendarCampuses } from "@/services/calendar/Query"
+import { fetchAdminCalendarOverview, fetchCalendarDeliveryStatuses } from "@/services/calendar/Admin"
+import { calendarDays, monthBounds, type AdminCalendarQuery } from "@/features/calendar/AdminView"
 
 export async function getAdminCalendarPanel(query: AdminCalendarQuery) {
   await requireRole("admin")

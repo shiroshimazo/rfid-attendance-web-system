@@ -1,11 +1,11 @@
 "use server"
 
-import { auditActivity } from "@/services/audit/log"
+import { auditActivity } from "@/services/audit/Log"
 
 import { revalidatePath } from "next/cache"
 
-import { assertActiveProgram } from "@/features/academic/validation"
-import { requireRole } from "@/features/auth/server"
+import { assertActiveProgram } from "@/features/academic/Validation"
+import { requireRole } from "@/features/auth/Server"
 import {
   describeError as describeDatabaseError,
   failure,
@@ -13,16 +13,16 @@ import {
   success,
   validationFailureMessage,
   type ActionResult,
-} from "@/features/shared/actions"
+} from "@/features/shared/Actions"
 import {
   scheduleStatusSchema,
   updateScheduleSchema,
   type ScheduleStatusInput,
   type UpdateScheduleInput,
-} from "@/features/schedules/schema"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+} from "@/features/schedules/Schema"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
-const SCHEDULES_PATH = "/admin/schedules/class-schedules"
+const schedulesPath = "/admin/schedules/class-schedules"
 
 function describeError(error: { message: string; code?: string }) {
   return describeDatabaseError(
@@ -67,7 +67,7 @@ export async function updateScheduleAction(
     })
     if (error) return failure(describeError(error))
 
-    revalidatePath(SCHEDULES_PATH)
+    revalidatePath(schedulesPath)
     revalidatePath("/admin/archives")
 
     return success(`Section ${values.section} was updated.`)
@@ -105,7 +105,7 @@ export async function setScheduleStatusAction(
     })
     if (error) return failure(describeError(error))
 
-    revalidatePath(SCHEDULES_PATH)
+    revalidatePath(schedulesPath)
     revalidatePath("/admin/archives")
 
     return success(

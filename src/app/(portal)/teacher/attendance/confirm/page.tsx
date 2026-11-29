@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { requireRole } from "@/features/auth/server"
-import { LiveRefresh } from "@/components/live-refresh"
-import { TeacherSubjectPanel } from "@/features/subject-attendance/server-panels"
-import { parseAttendancePanelQuery, type AttendanceSearchParams } from "@/features/attendance/teacher-attendance"
-import { PanelSkeleton } from "../components/panel-skeleton"
+import { requireRole } from "@/features/auth/Server"
+import { LiveRefresh } from "@/components/LiveRefresh"
+import { TeacherSubjectPanel } from "@/features/subject-attendance/ServerPanels"
+import { parseAttendancePanelQuery, type AttendanceSearchParams } from "@/features/attendance/TeacherAttendance"
+import { PanelSkeleton } from "../components/PanelSkeleton"
 
 export const metadata: Metadata = { title: "Confirm Attendance by Subject" }
 export const dynamic = "force-dynamic"

@@ -1,6 +1,6 @@
-import type { AttendanceStatus } from "@/services/attendance/dashboard"
-import { fetchAllRows } from "@/services/supabase/pagination"
-import { createServerSupabaseClient } from "@/services/supabase/server"
+import type { AttendanceStatus } from "@/services/attendance/Dashboard"
+import { fetchAllRows } from "@/services/supabase/Pagination"
+import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 export type { AttendanceStatus }
 
@@ -76,13 +76,13 @@ export interface AttendancePanelSnapshot {
 const studentColumns =
   "id, student_id, full_name, year_level, section, campus, program_id, program:programs(program_code, program_name)"
 
-const SEARCH_MAX_LENGTH = 80
+const searchMaxLength = 80
 
 function toSearchPattern(search: string) {
   const cleaned = search
     .replace(/[,()*\%"]/g, " ")
     .trim()
-    .slice(0, SEARCH_MAX_LENGTH)
+    .slice(0, searchMaxLength)
 
   return cleaned === "" ? null : `%${cleaned}%`
 }

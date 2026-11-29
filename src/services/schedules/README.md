@@ -7,5 +7,5 @@ sections only.
 
 The service returns raw rows. Grouping section rows into one editable
 schedule, deriving the session, and computing the late cutoff all happen in
-`src/features/schedules/directory.ts`, so the projection stays testable
+`src/features/schedules/Directory.ts`, so the projection stays testable
 without a database.

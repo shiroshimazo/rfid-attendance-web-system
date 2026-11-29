@@ -1,6 +1,6 @@
-import { requireRole } from "@/features/auth/server"
-import { parseAdminCalendarQuery, monthBounds, type CalendarSearchParams } from "@/features/calendar/admin-view"
-import { fetchReaderCalendarEntries, fetchUpcomingCalendarEntries } from "@/services/calendar/query"
+import { requireRole } from "@/features/auth/Server"
+import { parseAdminCalendarQuery, monthBounds, type CalendarSearchParams } from "@/features/calendar/AdminView"
+import { fetchReaderCalendarEntries, fetchUpcomingCalendarEntries } from "@/services/calendar/Query"
 
 export async function getReaderCalendarPanel(role: "teacher" | "student", params: CalendarSearchParams) {
   await requireRole(role)

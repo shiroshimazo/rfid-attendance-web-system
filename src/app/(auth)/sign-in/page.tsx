@@ -1,8 +1,8 @@
-import { LoginForm1 } from "./components/login-form-1"
+import { LoginForm } from "./components/LoginForm"
 import ReflectiveCard from "./components/ReflectiveCard"
-import { Logo } from "@/components/logo"
-import { dashboardPathByRole } from "@/features/auth/roles"
-import { getCurrentAccount } from "@/features/auth/server"
+import { Logo } from "@/components/Logo"
+import { dashboardPathByRole } from "@/features/auth/Roles"
+import { getCurrentAccount } from "@/features/auth/Server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 
@@ -42,7 +42,7 @@ export default async function Page() {
             </div>
             RFID Attendance System
           </Link>
-          <LoginForm1 />
+          <LoginForm />
         </div>
       </div>
     </main>
