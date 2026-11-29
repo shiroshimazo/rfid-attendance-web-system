@@ -4,7 +4,7 @@ import { LiveRefresh } from "@/components/live-refresh"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
-import { StudentBottomNav } from "@/components/student-bottom-nav"
+
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { requireCurrentAccount } from "@/features/auth/server"
 
@@ -22,19 +22,18 @@ export default async function PortalLayout({ children }: { children: ReactNode }
         } as CSSProperties
       }
     >
-      {account.role !== "student" && <AppSidebar
+      <AppSidebar
         side="left"
         variant="floating"
         collapsible="icon"
         role={account.role}
         user={{ name: account.name, email: account.email, avatar: "" }}
-      />}
+      />
       <SidebarInset className="min-w-0">
         {account.role !== "admin" && <LiveRefresh channel={`calendar-notifications-${account.id}`} tables={["calendar_entries", "calendar_entry_reads", "attendance_day_marks"]} />}
-        <SiteHeader showSidebarTrigger={account.role !== "student"} notifications={account.role !== "admin" ? <Suspense fallback={null}><CalendarNotifications account={account} /></Suspense> : null} />
-        <div className={account.role === "student" ? "student-portal-content flex flex-1 flex-col pb-[calc(6rem+env(safe-area-inset-bottom))]" : "flex flex-1 flex-col"}>{children}</div>
+        <SiteHeader showMobileSidebarTrigger={account.role !== "student"} notifications={account.role !== "admin" ? <Suspense fallback={null}><CalendarNotifications account={account} /></Suspense> : null} />
+        <div className={account.role === "student" ? "student-portal-content flex flex-1 flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0" : "flex flex-1 flex-col"}>{children}</div>
       </SidebarInset>
-      {account.role === "student" && <StudentBottomNav user={{ name: account.name, email: account.email }} />}
     </SidebarProvider>
   )
 }

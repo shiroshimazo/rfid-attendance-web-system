@@ -5,6 +5,7 @@ import { PortalLink as Link } from "@/components/portal-link"
 import { Logo } from "@/components/logo"
 
 import { NavMain } from "@/components/nav-main"
+import { StudentBottomNav } from "@/components/student-bottom-nav"
 import { NavUser } from "@/components/nav-user"
 import {
   navigationByRole,
@@ -34,6 +35,8 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({ role, user, ...props }: AppSidebarProps) {
   const meta = roleMeta[role]
   const { isMobile, setOpenMobile } = useSidebar()
+
+  if (role === "student" && isMobile) return <StudentBottomNav user={user} />
 
   return (
     <Sidebar {...props}>
