@@ -25,9 +25,9 @@ export function ProfileInfoCard({ profile }: { profile: StudentProfile }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Student information</CardTitle>
+        <CardTitle>Student details</CardTitle>
         <CardDescription className="text-pretty">
-          Contact an administrator to update your student details.
+          Contact an administrator for changes.
         </CardDescription>
       </CardHeader>
 
@@ -61,9 +61,9 @@ export function ProfileInfoCard({ profile }: { profile: StudentProfile }) {
 
         <dl className="grid gap-4 sm:grid-cols-2">
           <DetailRow label="Student ID" value={profile.studentId} />
-          <DetailRow label="Email address" value={profile.email} />
+          <DetailRow label="Email" value={profile.email} />
           <DetailRow
-            label="Contact number"
+            label="Phone"
             value={profile.contactNumber ?? "—"}
           />
           <DetailRow label="Campus" value={profile.campus} />

@@ -18,14 +18,14 @@ async function Content({ role, params }: { role: "teacher" | "student"; params: 
     unstable_rethrow(error)
     return <DataErrorCard title="Calendar could not be loaded" message="Try again. If the problem persists, contact your administrator." />
   }
-  return <ReaderCalendar panel={panel} />
+  return <ReaderCalendar panel={panel} studentView={role === "student"} />
 }
 
 export async function ReaderCalendarPage({ role, searchParams }: { role: "teacher" | "student"; searchParams: Promise<CalendarSearchParams> }) {
   await requireRole(role)
   const params = await searchParams
   return <div className="@container/main flex min-w-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-    <header className="space-y-1"><h1 className="text-2xl font-semibold tracking-tight">Calendar</h1><p className="text-sm text-muted-foreground">{role === "student" ? "Your school events, no-class days, and online-class announcements." : "School events and attendance announcements for your teaching campuses."}</p></header>
+    <header className="space-y-1"><h1 className="text-2xl font-semibold tracking-tight">Calendar</h1><p className="text-sm text-muted-foreground">{role === "student" ? "School events and announcements." : "School events and attendance announcements for your teaching campuses."}</p></header>
     <Suspense key={JSON.stringify(params)} fallback={<ReaderCalendarLoading />}><Content role={role} params={params} /></Suspense>
   </div>
 }

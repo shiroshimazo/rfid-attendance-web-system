@@ -2,15 +2,12 @@
 
 import { DataErrorCard } from "@/components/data-error-card"
 
-export default function StudentProfileError({ error }: { error: Error }) {
+export default function StudentProfileError() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <DataErrorCard
-        title="Your profile could not be loaded"
-        message={
-          error.message ||
-          "The profile failed to render. Try again, and check the Supabase connection if the problem persists."
-        }
+        title="Could not load profile"
+        message="Try again."
       />
     </div>
   )

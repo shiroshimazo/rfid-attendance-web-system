@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
+import { unstable_rethrow } from "next/navigation"
 
 import { DataErrorCard } from "@/components/data-error-card"
 import { requireRole } from "@/features/auth/server"
@@ -11,7 +12,7 @@ import { ProfileSkeleton } from "./components/profile-skeleton"
 import { SessionCard } from "./components/session-card"
 
 export const metadata: Metadata = {
-  title: "Student Profile",
+  title: "Profile",
 }
 
 // The page reads the very account it belongs to, so nothing is cached.
@@ -25,14 +26,11 @@ async function ProfileContent() {
   try {
     profile = await getStudentProfile()
   } catch (error) {
+    unstable_rethrow(error)
     return (
       <DataErrorCard
-        title="Your profile could not be loaded"
-        message={
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred while reading your account."
-        }
+        title="Could not load profile"
+        message="Try again."
       />
     )
   }
@@ -56,11 +54,8 @@ export default function StudentProfilePage() {
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">
-          Student Profile
+          Profile
         </h1>
-        <p className="text-sm text-muted-foreground text-pretty">
-          View your student details or change your password.
-        </p>
       </div>
 
       <Suspense fallback={<ProfileSkeleton />}>

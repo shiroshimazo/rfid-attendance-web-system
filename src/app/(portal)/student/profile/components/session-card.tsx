@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -39,19 +38,16 @@ export function SessionCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Session details</CardTitle>
-        <CardDescription className="text-pretty">
-          You are signed in with this account.
-        </CardDescription>
+        <CardTitle>Account</CardTitle>
       </CardHeader>
 
       <CardContent>
         <dl className="divide-y">
-          <DetailRow label="Signed in as">{account.email}</DetailRow>
+          <DetailRow label="Email">{account.email}</DetailRow>
           <DetailRow label="Role">
             <Badge variant="secondary">Student</Badge>
           </DetailRow>
-          <DetailRow label="Account status">
+          <DetailRow label="Status">
             <AccountStatusBadge status={account.status} />
           </DetailRow>
           <DetailRow label="Last sign-in">
@@ -64,8 +60,7 @@ export function SessionCard({
         <Separator className="my-4" />
 
         <p className="text-sm text-muted-foreground text-pretty">
-          Sign out from the account menu in the sidebar when you are finished
-          on a shared computer.
+          On shared computers, sign out from the sidebar account menu.
         </p>
       </CardContent>
     </Card>

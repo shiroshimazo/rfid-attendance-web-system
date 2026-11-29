@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -73,9 +72,6 @@ export function PasswordForm() {
         <Card>
           <CardHeader>
             <CardTitle>Change password</CardTitle>
-            <CardDescription className="text-pretty">
-              Enter your current password to set a new one.
-            </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -90,6 +86,7 @@ export function PasswordForm() {
                       <Input
                         type={isCurrentVisible ? "text" : "password"}
                         autoComplete="current-password"
+                        placeholder="Enter current password"
                         {...field}
                       />
                     </FormControl>
@@ -112,9 +109,6 @@ export function PasswordForm() {
                       )}
                     </Button>
                   </div>
-                  <FormDescription>
-                    Enter the password you use to sign in.
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -131,6 +125,7 @@ export function PasswordForm() {
                       <Input
                         type={isVisible ? "text" : "password"}
                         autoComplete="new-password"
+                        placeholder="Enter new password"
                         {...field}
                       />
                     </FormControl>
@@ -164,11 +159,12 @@ export function PasswordForm() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm new password</FormLabel>
+                  <FormLabel>Confirm password</FormLabel>
                   <FormControl>
                     <Input
                       type={isVisible ? "text" : "password"}
                       autoComplete="new-password"
+                      placeholder="Repeat new password"
                       {...field}
                     />
                   </FormControl>
@@ -185,7 +181,7 @@ export function PasswordForm() {
               ) : (
                 <KeyRound aria-hidden />
               )}
-              Update password
+              Save password
             </Button>
           </CardFooter>
         </Card>
