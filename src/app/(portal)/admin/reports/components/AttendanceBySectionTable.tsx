@@ -157,7 +157,7 @@ export function AttendanceBySectionTable({
                   />
                   <SortableHeader
                     column="total"
-                    label="Total students"
+                    label="Students"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 md:table-cell"

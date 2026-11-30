@@ -105,7 +105,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
       <CardHeader>
         <CardTitle>Recent attendance</CardTitle>
         <CardDescription>
-          Latest {logs.length} of {total} records. Export PDF includes all records in this range. Card status shows its current state.
+          Latest {logs.length} of {total} records. The PDF includes all records for these dates. Card status is current.
         </CardDescription>
       </CardHeader>
 
@@ -114,7 +114,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
           <EmptyState
             icon={ScanLine}
             title="No taps recorded"
-            description="Records appear when RFID taps are recorded."
+            description="Choose another date range."
           />
         ) : (
           <div className="rounded-lg border">
@@ -165,7 +165,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
                   />
                   <SortableHeader
                     column="rfidStatus"
-                    label="RFID card / status"
+                    label="RFID card"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 sm:table-cell"
@@ -204,7 +204,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
                       {log.section}<br />{log.campus}
                     </TableCell>
                     <TableCell className="px-3">
-                      <AttendanceStatusBadge status={log.status} />{log.status !== log.recordedStatus && <p className="mt-1 text-xs text-muted-foreground">Recorded RFID: {attendanceStatusLabel(log.recordedStatus)}</p>}{log.calendarCampus && <p className="text-xs text-muted-foreground">Calendar: {log.calendarCampus}</p>}
+                      <AttendanceStatusBadge status={log.status} />{log.status !== log.recordedStatus && <p className="mt-1 text-xs text-muted-foreground">Tap status: {attendanceStatusLabel(log.recordedStatus)}</p>}{log.calendarCampus && <p className="text-xs text-muted-foreground">Calendar: {log.calendarCampus}</p>}
                     </TableCell>
                     <TableCell className="hidden px-3 sm:table-cell">
                       <p className="mb-1 font-mono text-xs">{log.rfidNumber}</p>

@@ -38,7 +38,7 @@ function ReportsHeader({ range }: { range: ReportsRange }) {
           Reports
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          School-wide RFID attendance for{" "}
+          School attendance for{" "}
           {formatRangeLabel(range.from, range.to)}.
         </p>
       </div>
@@ -56,7 +56,7 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
     <div className="flex flex-col gap-4 md:gap-6">
       <ReportBox data={data} fallback={<div aria-label="Loading report details" className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}>
         {data => <p className="text-sm text-muted-foreground tabular-nums">
-          Generated {data.generatedAtLabel}. Rates exclude No classes and Online / manual days for each affected student. Program, year level, and section use current profiles. Tap campuses use recorded attendance; past exceptions use saved campuses.
+          Generated {data.generatedAtLabel}. For each student, attendance rates exclude days marked No classes or Online / manual. Program, year level, and section come from current student profiles. Taps and past exceptions use the campus recorded at the time.
         </p>}
       </ReportBox>
       <h2 className="text-lg font-semibold">Attendance overview</h2>

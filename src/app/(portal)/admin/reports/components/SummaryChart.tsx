@@ -39,7 +39,7 @@ export function SummaryChart({
           <EmptyState
             icon={LineChartIcon}
             title="No attendance in this range"
-            description="Choose more dates or wait for RFID taps."
+            description="Choose another date range."
           />
         )}
       </CardContent>

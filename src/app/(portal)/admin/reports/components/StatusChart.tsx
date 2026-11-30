@@ -38,13 +38,13 @@ export function StatusChart({ distribution }: { distribution: StatusSlice[] }) {
             slices={distribution}
             config={chartConfig}
             headline={<SlidingNumber value={total} />}
-            caption="sessions"
+            caption="records"
             ariaLabel="Attendance status distribution for the selected range"
           />
         ) : (
           <EmptyState
             icon={GaugeIcon}
-            title="Nothing to chart yet"
+            title="No attendance records"
             description="Choose dates with recorded attendance."
           />
         )}

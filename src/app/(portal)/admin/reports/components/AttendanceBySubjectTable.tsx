@@ -20,7 +20,7 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
   const { data: rows, error } = useQuery(subjectReportQuery(range))
   const [subject, setSubject] = useState("all")
   const [page, setPage] = useState(1)
-  if (error) return <DataErrorCard title="Report data could not be loaded" message={error.message} />
+  if (error) return <DataErrorCard title="Could not load subject attendance" message="Try loading the report again." />
   if (!rows) return <TableCardSkeleton title="Attendance by subject" columns={Array<string>(6).fill("")} multiline />
   const subjects = [...new Map(rows.map(row => [subjectKey(row), `${row.course_code} — ${row.course_name}`])).entries()]
     .sort((a, b) => a[1].localeCompare(b[1]))
@@ -33,7 +33,7 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
   return <Card data-print="block">
     <CardHeader>
       <CardTitle>Attendance by subject</CardTitle>
-      <CardDescription>Subject attendance is teacher-confirmed as Present, Late or Absent.</CardDescription>
+      <CardDescription>Teachers confirm attendance for each class.</CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
       <Select value={selectedSubject} onValueChange={value => { setSubject(value); setPage(1) }}>
@@ -46,13 +46,13 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
       <div className="rounded-lg border">
         <Table>
           <TableHeader><TableRow>
-            <TableHead>Date / scheduled session</TableHead>
-            <TableHead>Subject / teacher</TableHead>
-            <TableHead>Section / campus</TableHead>
+            <TableHead>Date and time</TableHead>
+            <TableHead>Subject and teacher</TableHead>
+            <TableHead>Section and campus</TableHead>
             <TableHead>Present</TableHead><TableHead>Late</TableHead><TableHead>Absent</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {!visible.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No teacher confirmations in this range.</TableCell></TableRow>}
+            {!visible.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No confirmed attendance for these dates.</TableCell></TableRow>}
             {visible.map(row => <TableRow key={row.key}>
               <TableCell>{row.attendance_date}<br />{row.time_start}–{row.time_end} PHT</TableCell>
               <TableCell>{row.course_code} — {row.course_name}<br /><span className="text-muted-foreground">{row.teacher_name}</span></TableCell>

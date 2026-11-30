@@ -59,14 +59,14 @@ export function ReportKpiCard({ kpis, sessionDays, index }: {
       />,
       <KpiCard
         key="1"
-        label="Total present"
+        label="Present"
         value={<SlidingNumber value={kpis.totalPresent} />}
         icon={UserRoundCheck}
-        detail={`Time in recorded across ${dayLabel}, late arrivals included.`}
+        detail={`Check-ins across ${dayLabel}, including late arrivals.`}
       />,
       <KpiCard
         key="2"
-        label="Total absent"
+        label="Absent"
         value={<SlidingNumber value={kpis.totalAbsent} />}
         icon={UserRoundX}
         detail={`Recorded absences across ${dayLabel}.`}
@@ -76,7 +76,7 @@ export function ReportKpiCard({ kpis, sessionDays, index }: {
         label="RFID taps"
         value={<SlidingNumber value={kpis.rfidScans} />}
         icon={ScanLine}
-        detail="Time in and time out combined. Excludes historical attendance statuses."
+        detail="Counts check-in and check-out taps only."
       />
   ][index]
 }
