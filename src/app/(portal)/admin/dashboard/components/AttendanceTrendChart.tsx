@@ -52,9 +52,13 @@ export function AttendanceTrendChart({
   hasHistory: boolean
 }) {
   const [range, setRange] = React.useState<TrendRange>("monthly")
+  const sixMonthHeatmap = React.useMemo(
+    () => buildAttendanceHeatmap(trend.calendar, "monthly"),
+    [trend.calendar]
+  )
   const { columns, points } = React.useMemo(
-    () => buildAttendanceHeatmap(trend.calendar, range),
-    [trend.calendar, range]
+    () => range === "monthly" ? sixMonthHeatmap : buildAttendanceHeatmap(trend.calendar, range),
+    [trend.calendar, range, sixMonthHeatmap]
   )
   const byDate = React.useMemo(() => new Map(points.map(point => [point.key, point])), [points])
   const activeRange = ranges.find((item) => item.value === range) ?? ranges[0]
@@ -66,10 +70,10 @@ export function AttendanceTrendChart({
   }, [byDate])
 
   return (
-    <Card className="@container/chart h-full">
+    <Card className="@container/chart min-w-0">
       <CardHeader>
         <CardTitle>Attendance trend</CardTitle>
-        <CardDescription>Daily attendance rate. {activeRange.caption}. Excludes calendar exceptions.</CardDescription>
+        <CardDescription>{activeRange.caption}. Excludes calendar exceptions.</CardDescription>
         <CardAction>
           <Tabs
             value={range}
@@ -110,8 +114,12 @@ export function AttendanceTrendChart({
           <HeatmapInteractionProvider>
             <HeatmapInteractionBoundary className="space-y-4">
               <div className="overflow-x-auto" role="region" aria-label="Attendance rate calendar" tabIndex={0}>
-                <div className="mx-auto w-full" style={{ minWidth: columns.length * 18 + 56, maxWidth: columns.length * 28 + 56 }}>
-                  <HeatmapChart data={columns} layout="fluid" revealSignature={range}>
+                <div className="mx-auto" style={{
+                  width: `calc((100% - 56px) * ${columns.length / sixMonthHeatmap.columns.length} + 56px)`,
+                  minWidth: columns.length * 18 + 56,
+                  maxWidth: columns.length * 28 + 56,
+                }}>
+                  <HeatmapChart key={range} data={columns} layout="fluid" className="[--heatmap-enter-transform:none]">
                     <HeatmapCells />
                     <HeatmapXAxis />
                     <HeatmapYAxis />

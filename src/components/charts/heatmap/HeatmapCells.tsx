@@ -36,7 +36,7 @@ import {
 
 const HEATMAP_INACTIVE_OPACITY = 0.3;
 /** Where each cell starts its enter: slightly small and 3px low (no pop). */
-const HEATMAP_ENTER_FROM_TRANSFORM = "translateY(3px) scale(0.86)";
+const HEATMAP_ENTER_FROM_TRANSFORM = "var(--heatmap-enter-transform, translateY(3px) scale(0.86))";
 /** Smooth tween for inactive opacity + scale on hover. */
 const HEATMAP_INACTIVE_TRANSITION = {
   duration: 0.22,

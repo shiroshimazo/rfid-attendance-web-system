@@ -13,6 +13,7 @@ import { SlidingNumber } from "@/components/motion-primitives/SlidingNumber"
 import { EmptyState } from "@/components/EmptyState"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -53,16 +54,16 @@ export function AttendanceDistributionChart({
       <CardHeader>
         <CardTitle>Attendance status</CardTitle>
         <CardDescription>Students by status, including calendar exceptions and missing taps.</CardDescription>
+        {total > 0 && <CardAction className="text-xs text-muted-foreground"><SlidingNumber value={total} /> students</CardAction>}
       </CardHeader>
-      <CardContent className="flex-1">
+      <CardContent className="@container/status">
         {total > 0 ? (
-          <div className="flex flex-col gap-4">
-            <p className="text-xs text-muted-foreground"><SlidingNumber value={total} /> students</p>
-            <div role="img" aria-label="Attendance status distribution for today" className="mx-auto w-full max-w-80 [--chart-background:var(--card)] [--chart-foreground-muted:var(--muted-foreground)] [--chart-label:var(--muted-foreground)]">
-              <RadarChart data={radarData} metrics={radarMetrics} margin={56} animate={!reduceMotion}>
+          <div className="grid items-center gap-4 @md/status:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div role="img" aria-label="Attendance status distribution for today" className="mx-auto w-full max-w-56 @md/status:max-w-[17rem] [--chart-background:var(--card)] [--chart-foreground-muted:var(--muted-foreground)] [--chart-label:var(--muted-foreground)]">
+              <RadarChart data={radarData} metrics={radarMetrics} margin={20} animate={!reduceMotion}>
                 <RadarGrid />
                 <RadarAxis />
-                <RadarLabels offset={16} />
+                <RadarLabels offset={10} />
                 <RadarArea index={0} />
               </RadarChart>
             </div>
