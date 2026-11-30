@@ -45,9 +45,10 @@ export function buildTeacherReportsData(snapshot: TeacherReportsSnapshot, option
 export async function getTeacherReportsData({ from, to }: ReportsRange): Promise<TeacherReportsData> {
   const account = await requireRole("teacher")
   const now = new Date()
-  const [snapshot, calendar] = await Promise.all([
+  const [snapshot, calendar, subjectAttendance] = await Promise.all([
     fetchTeacherReportsSnapshot({ authUserId: account.id, fromDate: from, toDate: to }), fetchCalendarAttendanceState(from, to, now),
+    fetchSubjectAttendance({ from, to }),
   ])
   const report = buildTeacherReportsData(snapshot, { fromDate: from, toDate: to, generatedAt: now, calendar })
-  return { ...report, subjectAttendance: await fetchSubjectAttendance({ from, to }) }
+  return { ...report, subjectAttendance }
 }

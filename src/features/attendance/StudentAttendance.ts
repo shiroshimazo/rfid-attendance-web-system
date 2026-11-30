@@ -142,11 +142,10 @@ export async function getStudentAttendanceData(
   now: Date = new Date()
 ): Promise<StudentAttendanceData> {
   const account = await requireRole("student")
-  const snapshot = await fetchStudentAttendanceSnapshot({
-    authUserId: account.id,
-  })
-
   const today = schoolDateKey(now)
-  const calendar = await fetchCalendarAttendanceState("0001-01-01", today, now)
+  const [snapshot, calendar] = await Promise.all([
+    fetchStudentAttendanceSnapshot({ authUserId: account.id }),
+    fetchCalendarAttendanceState("0001-01-01", today, now),
+  ])
   return buildStudentAttendanceData(snapshot, today, calendar)
 }

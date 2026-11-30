@@ -1,7 +1,8 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { QueryClientContext } from "@tanstack/react-query"
+import { useContext, useEffect } from "react"
 import { schoolDateKey } from "@/lib/SchoolTime"
 
 import { isSupabaseConfigured } from "@/services/supabase/Config"
@@ -40,6 +41,7 @@ export function LiveRefresh({
   channel = "live-attendance",
   debounceMs = 800,
 }: LiveRefreshProps) {
+  const queryClient = useContext(QueryClientContext)
   const router = useRouter()
   // Equal table lists must not reconnect on every server refresh.
   const tableKey = [...new Set(tables)].sort().join(",")
@@ -65,6 +67,7 @@ export function LiveRefresh({
         if (document.visibilityState !== "visible" || document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return
         pending = false
         schoolDate = schoolDateKey(new Date())
+        if (channel === "live-admin-reports") void queryClient?.invalidateQueries({ queryKey: ["subject-report"] })
         router.refresh()
       }, debounceMs)
     }
@@ -100,7 +103,7 @@ export function LiveRefresh({
       document.removeEventListener("visibilitychange", recover)
       void supabase.removeChannel(builder)
     }
-  }, [router, channel, tableKey, debounceMs])
+  }, [queryClient, router, channel, tableKey, debounceMs])
 
   return null
 }

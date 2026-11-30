@@ -1,9 +1,12 @@
 "use client"
 
-import { startTransition, useOptimistic } from "react"
+import { useContext } from "react"
+import { QueryClientContext } from "@tanstack/react-query"
+import { parseReportsRange } from "@/features/reports/Range"
+import { subjectReportQuery } from "@/features/reports/SubjectReportQuery"
 import { ChevronRight, ChevronDown } from "lucide-react"
 import { PortalLink as Link } from "@/components/PortalLink"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import type { NavigationItem } from "@/config/Navigation"
 
 import {
@@ -42,22 +45,17 @@ export function NavMain({
   label: string
   items: NavigationItem[]
 }) {
+  const queryClient = useContext(QueryClientContext)
+  const prefetchSubjects = () => { void queryClient?.prefetchQuery(subjectReportQuery(parseReportsRange({}))) }
   const pathname = usePathname()
-  const router = useRouter()
-  const [activePath, setActivePath] = useOptimistic(pathname)
   const { isMobile, setOpenMobile } = useSidebar()
 
-  const navigate = (event: { preventDefault(): void }, url: string) => {
-    event.preventDefault()
-    startTransition(() => {
-      setActivePath(url)
-      router.push(url)
-    })
+  const closeMobile = () => {
     if (isMobile) setOpenMobile(false)
   }
 
   const isActivePath = (url: string) =>
-    activePath === url || activePath.startsWith(`${url}/`)
+    pathname === url || pathname.startsWith(`${url}/`)
 
   // Check if any subitem is active to determine if parent should be open
   const shouldBeOpen = (item: NavigationItem) =>
@@ -90,7 +88,7 @@ export function NavMain({
                       {item.items?.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title} className="before:absolute before:-left-3 before:top-0 before:h-1/2 before:w-3 before:rounded-bl-lg before:border-b before:border-l before:border-sidebar-border after:absolute after:-left-3 after:top-1/2 after:-bottom-1 after:border-l after:border-sidebar-border last:after:hidden">
                           <SidebarMenuSubButton asChild className={`${navigationHighlight} h-auto min-h-10 cursor-pointer py-2 pl-3 text-muted-foreground data-[active=true]:font-medium`} isActive={isActivePath(subItem.url)}>
-                            <Link href={subItem.url} onNavigate={event => navigate(event, subItem.url)} aria-current={pathname === subItem.url ? "page" : undefined}>
+                            <Link href={subItem.url} onNavigate={closeMobile} aria-current={pathname === subItem.url ? "page" : undefined}>
                               {isActivePath(subItem.url) && <NavigationHighlight />}
                               <span className="min-w-0 flex-1 whitespace-normal leading-snug">{subItem.title}</span>
                               {isActivePath(subItem.url) && <ChevronRight aria-hidden="true" />}
@@ -103,7 +101,7 @@ export function NavMain({
                 </>
               ) : (
                 <SidebarMenuButton asChild tooltip={item.title} className={`${navigationHighlight} h-10 cursor-pointer`} isActive={isActivePath(item.url)}>
-                  <Link href={item.url} onNavigate={event => navigate(event, item.url)} aria-current={pathname === item.url ? "page" : undefined}>
+                  <Link href={item.url} onMouseEnter={item.url === "/admin/reports" ? prefetchSubjects : undefined} onFocus={item.url === "/admin/reports" ? prefetchSubjects : undefined} onNavigate={closeMobile} aria-current={pathname === item.url ? "page" : undefined}>
                     {isActivePath(item.url) && <NavigationHighlight />}
                     {item.icon && <item.icon />}
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>

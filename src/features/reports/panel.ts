@@ -1,7 +1,8 @@
 import { fetchSubjectAttendance } from "@/services/attendance/SubjectAttendance"
 import type { SubjectAttendanceRow } from "@/features/subject-attendance/Model"
-import { format, parseISO, subDays } from "date-fns"
-import { calendarDateSchema } from "@/features/calendar/Schema"
+import { format, parseISO } from "date-fns"
+import type { ReportsRange } from "./Range"
+export { parseReportsRange, toDateKey, type ReportsSearchParams, type ReportsRange } from "./Range"
 import { type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
 import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
 import { buildReportCalendar, type ReportCalendarException } from "@/features/reports/CalendarModel"
@@ -25,10 +26,6 @@ import {
 
 export type { AttendanceStatus, StudentRfidStatus }
 
-export interface ReportsRange {
-  from: string
-  to: string
-}
 
 export interface ReportsBuildOptions {
   fromDate: string
@@ -123,42 +120,7 @@ export interface ReportsData {
   smsLogs: (ReportSmsRow & { studentName: string; studentId: string; attendanceDate: string })[]
 }
 
-export type ReportsSearchParams = Record<
-  string,
-  string | string[] | undefined
->
-
-const defaultRangeDays = 7
 const recentLogLimit = 50
-
-export function toDateKey(value: Date) {
-  return format(value, "yyyy-MM-dd")
-}
-
-function firstValue(value: string | string[] | undefined) {
-  if (Array.isArray(value)) return value[0] ?? ""
-
-  return value ?? ""
-}
-
-function readDateKey(value: string) {
-  const candidate = value.trim()
-
-  const parsed = calendarDateSchema.safeParse(candidate)
-  return parsed.success ? parsed.data : null
-}
-
-export function parseReportsRange(
-  params: ReportsSearchParams,
-  now: Date = new Date()
-): ReportsRange {
-  const to = readDateKey(firstValue(params.to)) ?? schoolDateKey(now)
-  const from =
-    readDateKey(firstValue(params.from)) ??
-    toDateKey(subDays(parseISO(to), defaultRangeDays - 1))
-
-  return from > to ? { from: to, to: from } : { from, to }
-}
 
 export function formatRangeLabel(from: string, to: string) {
   const start = parseISO(from)
@@ -437,7 +399,7 @@ export function buildReportsData(
   }
 }
 
-export async function getAdminReportsData({
+export async function getAdminReportSummary({
   from,
   to,
 }: ReportsRange): Promise<ReportsData> {
@@ -446,8 +408,12 @@ export async function getAdminReportsData({
   const now = new Date()
   const [snapshot, calendar] = await Promise.all([fetchReportsSnapshot({ fromDate: from, toDate: to }), fetchCalendarAttendanceState(from, to, now)])
 
-  const report = buildReportsData(snapshot, { fromDate: from, toDate: to, generatedAt: now, calendar })
-  return { ...report, subjectAttendance: await fetchSubjectAttendance({ from, to }) }
+  return buildReportsData(snapshot, { fromDate: from, toDate: to, generatedAt: now, calendar })
+}
+
+export async function getAdminReportsData(range: ReportsRange): Promise<ReportsData> {
+  const report = await getAdminReportSummary(range)
+  return { ...report, subjectAttendance: await fetchSubjectAttendance(range) }
 }
 
 /** School-zone timestamps; stored attendance clock times are already local. */

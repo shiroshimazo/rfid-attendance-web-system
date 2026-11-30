@@ -8,10 +8,12 @@ import { SiteHeader } from "@/components/SiteHeader"
 import { SidebarInset, SidebarProvider } from "@/components/ui/Sidebar"
 import { requireCurrentAccount } from "@/features/auth/Server"
 
+import { ReportQueryProvider } from "@/features/reports/ReportQueryProvider"
+
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const account = await requireCurrentAccount()
 
-  return (
+  const portal = (
     <SidebarProvider
       defaultOpen
       style={
@@ -36,4 +38,5 @@ export default async function PortalLayout({ children }: { children: ReactNode }
       </SidebarInset>
     </SidebarProvider>
   )
+  return account.role === "admin" ? <ReportQueryProvider key={account.id}>{portal}</ReportQueryProvider> : portal
 }

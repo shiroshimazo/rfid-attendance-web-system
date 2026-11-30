@@ -7,7 +7,7 @@ import type { Metadata } from "next"
 import { LiveRefresh } from "@/components/LiveRefresh"
 import {
   formatRangeLabel,
-  getAdminReportsData,
+  getAdminReportSummary,
   parseReportsRange,
   type ReportsRange,
   type ReportsSearchParams,
@@ -51,7 +51,7 @@ function ReportsHeader({ range }: { range: ReportsRange }) {
   )
 }
 
-function ReportsContent({ data }: { data: ReturnType<typeof getAdminReportsData> }) {
+function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType<typeof getAdminReportSummary> }) {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
       <ReportBox data={data} fallback={<div aria-label="Loading report details" className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}>
@@ -85,9 +85,7 @@ function ReportsContent({ data }: { data: ReturnType<typeof getAdminReportsData>
       <ReportBox data={data} fallback={<TableCardSkeleton title="Attendance by Section" columns={["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3"]} />}>
         {data => <AttendanceBySectionTable rows={data.bySection} rangeLabel={data.rangeLabel} />}
       </ReportBox>
-      <ReportBox data={data} fallback={<TableCardSkeleton title="Attendance by Subject" columns={Array<string>(6).fill("")} multiline />}>
-        {data => <AttendanceBySubjectTable rows={data.subjectAttendance} />}
-      </ReportBox>
+      <AttendanceBySubjectTable range={range} />
 
       <ReportBox data={data} fallback={<TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
         {data => <RecentLogsTable logs={data.recentLogs} total={data.attendanceLogs.length} />}
@@ -105,7 +103,7 @@ export default async function AdminReportsPage({
   searchParams: Promise<ReportsSearchParams>
 }) {
   const range = parseReportsRange(await searchParams)
-  const data = getAdminReportsData(range)
+  const data = getAdminReportSummary(range)
 
   return (
     <div
@@ -114,7 +112,7 @@ export default async function AdminReportsPage({
     >
       <LiveRefresh channel="live-admin-reports" />
       <ReportsHeader range={range} />
-      <ReportsContent key={`${range.from}|${range.to}`} data={data} />
+      <ReportsContent key={`${range.from}|${range.to}`} data={data} range={range} />
     </div>
   )
 }

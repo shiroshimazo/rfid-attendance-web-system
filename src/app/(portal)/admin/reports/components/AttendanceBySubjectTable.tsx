@@ -5,21 +5,27 @@ import { TablePagination } from "@/components/DataTable"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
-import { subjectBreakdown } from "@/features/reports/SubjectBreakdown"
-import type { SubjectAttendanceRow } from "@/features/subject-attendance/Model"
+import { useQuery } from "@tanstack/react-query"
+import { subjectReportQuery } from "@/features/reports/SubjectReportQuery"
+import type { SubjectSession } from "@/features/reports/SubjectBreakdown"
+import type { ReportsRange } from "@/features/reports/Range"
+import { TableCardSkeleton } from "@/features/reports/PanelSkeleton"
+import { DataErrorCard } from "@/components/DataErrorCard"
 
-function subjectKey(row: SubjectAttendanceRow) {
+function subjectKey(row: SubjectSession) {
   return JSON.stringify([row.course_code, row.course_name])
 }
 
-export function AttendanceBySubjectTable({ rows }: { rows: SubjectAttendanceRow[] }) {
+export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
+  const { data: rows, error } = useQuery(subjectReportQuery(range))
   const [subject, setSubject] = useState("all")
   const [page, setPage] = useState(1)
+  if (error) return <DataErrorCard title="Report data could not be loaded" message={error.message} />
+  if (!rows) return <TableCardSkeleton title="Attendance by Subject" columns={Array<string>(6).fill("")} multiline />
   const subjects = [...new Map(rows.map(row => [subjectKey(row), `${row.course_code} — ${row.course_name}`])).entries()]
     .sort((a, b) => a[1].localeCompare(b[1]))
   const selectedSubject = subjects.some(([key]) => key === subject) ? subject : "all"
-  const filtered = selectedSubject === "all" ? rows : rows.filter(row => subjectKey(row) === selectedSubject)
-  const sessions = subjectBreakdown(filtered)
+  const sessions = selectedSubject === "all" ? rows : rows.filter(row => subjectKey(row) === selectedSubject)
   const pageCount = Math.max(1, Math.ceil(sessions.length / 10))
   const currentPage = Math.min(page, pageCount)
   const visible = sessions.slice((currentPage - 1) * 10, currentPage * 10)
@@ -47,7 +53,7 @@ export function AttendanceBySubjectTable({ rows }: { rows: SubjectAttendanceRow[
           </TableRow></TableHeader>
           <TableBody>
             {!visible.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No teacher confirmations in this range.</TableCell></TableRow>}
-            {visible.map(row => <TableRow key={row.key}>
+            {visible.map(row => <TableRow key={row.id}>
               <TableCell>{row.attendance_date}<br />{row.time_start}–{row.time_end} PHT</TableCell>
               <TableCell>{row.course_code} — {row.course_name}<br /><span className="text-muted-foreground">{row.teacher_name}</span></TableCell>
               <TableCell>{row.program_code} {row.year_level}<br />{row.section} · {row.campus}</TableCell>

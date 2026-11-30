@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react"
+import Link from "next/link"
 import { Plus } from "lucide-react"
 
 import { cn } from "@/lib/Utils"
@@ -10,13 +11,14 @@ export type TabBarTab = {
   id: string
   label: string
   icon: ComponentType<{ className?: string }>
+  href?: string
   badge?: number
 }
 
 type TabBarProps = {
   tabs: TabBarTab[]
   activeId?: string
-  onChange: (id: string) => void
+  onChange?: (id: string) => void
   children?: ReactNode
   className?: string
   "aria-label"?: string
@@ -89,7 +91,7 @@ export function TabBar({
                 {!reduceMotion && actionCount > 0 && <motion.span key={actionCount} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border border-foreground" initial={{ scale: 0.95, opacity: 0.4 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.3 }} />}
               </motion.button>
             )}
-            <TabItem tab={tab} active={current === tab.id} variant={variant} onSelect={() => { setSelected(tab.id); onChange(tab.id) }} />
+            <TabItem tab={tab} active={current === tab.id} variant={variant} onSelect={() => { setSelected(tab.id); onChange?.(tab.id) }} />
           </motion.div>
         ))}
         {children}
@@ -97,6 +99,8 @@ export function TabBar({
     </LayoutGroup>
   )
 }
+
+const MotionLink = motion.create(Link)
 
 function TabItem({ tab, active, variant, onSelect }: {
   tab: TabBarTab
@@ -107,25 +111,25 @@ function TabItem({ tab, active, variant, onSelect }: {
   const reduceMotion = useReducedMotion()
   const [presses, setPresses] = useState(0)
   const Icon = tab.icon
+  const controlProps = {
+    "data-tab-bar-control": true,
+    "aria-label": tab.badge && tab.badge > 0 ? `${tab.label}, ${tab.badge} unread` : tab.label,
+    "aria-current": active ? "page" as const : undefined,
+    title: tab.label,
+    layout: reduceMotion ? false as const : "position" as const,
+    whileTap: reduceMotion ? undefined : { scale: 0.94 },
+    transition: spring,
+    onClick: () => { setPresses(count => count + 1); onSelect() },
+    className: cn(
+      "tab-bar-tab relative flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-offset-2 focus-visible:outline-2 focus-visible:outline-foreground",
+      active && "text-foreground",
+      variant === "pill" && "px-2.5",
+      variant === "labels" && "w-13 min-[480px]:w-20 flex-col gap-1 rounded-3xl pb-2 pt-1",
+    ),
+  }
 
-  return (
-    <motion.button
-      type="button"
-      data-tab-bar-control
-      aria-label={tab.badge && tab.badge > 0 ? `${tab.label}, ${tab.badge} unread` : tab.label}
-      aria-current={active ? "page" : undefined}
-      title={tab.label}
-      layout={reduceMotion ? false : "position"}
-      whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-      transition={spring}
-      onClick={() => { setPresses(count => count + 1); onSelect() }}
-      className={cn(
-        "tab-bar-tab relative flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-offset-2 focus-visible:outline-2 focus-visible:outline-foreground",
-        active && "text-foreground",
-        variant === "pill" && "px-2.5",
-        variant === "labels" && "w-13 min-[480px]:w-20 flex-col gap-1 rounded-3xl pb-2 pt-1",
-      )}
-    >
+  const content = (
+    <>
       {active && variant === "pill" && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "pill"} transition={spring} className="absolute inset-0 rounded-full bg-muted" />}
       <span className={cn("relative flex size-6 shrink-0 items-center justify-center", variant === "labels" && "size-10")}>
         {active && variant === "labels" && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "disc"} transition={spring} className="absolute inset-0 rounded-full bg-muted" />}
@@ -151,6 +155,9 @@ function TabItem({ tab, active, variant, onSelect }: {
         <span className="relative max-w-full px-0.5 text-center text-xs font-medium wrap-break-word">{tab.label}</span>
         {active && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "dot"} transition={spring} className="absolute bottom-0 size-1 rounded-full bg-foreground" />}
       </>}
-    </motion.button>
+    </>
   )
+  return tab.href
+    ? <MotionLink {...controlProps} href={tab.href} prefetch>{content}</MotionLink>
+    : <motion.button {...controlProps} type="button">{content}</motion.button>
 }

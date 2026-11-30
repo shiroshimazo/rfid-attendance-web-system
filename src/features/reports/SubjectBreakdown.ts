@@ -1,6 +1,6 @@
 import type { SubjectAttendanceRow } from "@/features/subject-attendance/Model"
 
-type SubjectSession = Pick<SubjectAttendanceRow,
+export type SubjectSession = Pick<SubjectAttendanceRow,
   "schedule_id" | "attendance_date" | "time_start" | "time_end" |
   "course_code" | "course_name" | "teacher_name" | "program_code" |
   "year_level" | "section" | "campus"
