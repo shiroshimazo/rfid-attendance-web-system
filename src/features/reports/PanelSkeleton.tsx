@@ -179,10 +179,8 @@ export function SmsRecordsSkeleton() {
   return (
 <Card aria-label="Loading SMS Notification Records" className="min-w-0">
         <CardHeader><Skeleton aria-hidden="true" className="h-4 w-52 max-w-full" /><div className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div></CardHeader>
-        <CardContent className="space-y-4">
-          {Array.from({ length: 3 }, (_, index) => <div key={index} className="space-y-1 rounded-lg border p-3">
-            <Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-4/5" /><Skeleton className="h-5 w-full" />
-          </div>)}
+        <CardContent>
+          <TableSkeleton columns={Array<string>(6).fill("")} multiline />
         </CardContent>
       </Card>
   )
