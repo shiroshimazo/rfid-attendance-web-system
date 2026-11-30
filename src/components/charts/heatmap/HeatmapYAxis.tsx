@@ -1,8 +1,9 @@
 "use client";
 
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/Utils";
+import { useChartPortalContainer } from "./ChartContext";
 import { useHeatmap } from "./HeatmapContext";
 import {
   formatHeatmapYAxisLabel,
@@ -32,11 +33,6 @@ export const HeatmapYAxis = memo(function HeatmapYAxis({
 }: HeatmapYAxisProps) {
   const { containerRef, margin, binHeight, gap, yScale, weekStartDay } =
     useHeatmap();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const labels = useMemo(
     () =>
@@ -50,8 +46,8 @@ export const HeatmapYAxis = memo(function HeatmapYAxis({
     [binHeight, gap, labelFormat, margin.top, tickFilter, weekStartDay, yScale]
   );
 
-  const container = containerRef.current;
-  if (!(mounted && container)) {
+  const container = useChartPortalContainer(containerRef);
+  if (!container) {
     return null;
   }
 

@@ -544,10 +544,8 @@ export function useChartStable(): ChartStableContextValue {
 /**
  * Resolves a chart container element to use as a `createPortal` target.
  *
- * The element is kept in state: it is seeded once from the ref (already
- * attached when the chart renders after its container measured), then
- * re-captured after mount. Returns `null` during SSR and when the ref is not
- * attached on the first render.
+ * The element is captured after mount. Returns `null` during SSR and before
+ * the container is attached.
  *
  * - Layout effect: when the container is a sibling or ancestor already
  *   attached, the synchronous re-render puts portalled axes and tooltips in
@@ -559,17 +557,13 @@ export function useChartStable(): ChartStableContextValue {
 export function useChartPortalContainer<T extends HTMLElement>(
   containerRef: RefObject<T | null> | undefined
 ): T | null {
-  // Seed from the ref when it is already attached (charts render after their
-  // container measured, so it usually is) — saves a mount re-render of every
-  // portalled axis / tooltip. The effects below stay as the fallback.
-  const [container, setContainer] = useState<T | null>(
-    () => containerRef?.current ?? null
-  );
+  const [container, setContainer] = useState<T | null>(null);
   useIsomorphicLayoutEffect(() => {
     setContainer(containerRef?.current ?? null);
   }, [containerRef]);
   useEffect(() => {
     const element = containerRef?.current ?? null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Capture the portal target after React attaches parent refs.
     setContainer((previous) => (previous === element ? previous : element));
   }, [containerRef]);
   return container;
