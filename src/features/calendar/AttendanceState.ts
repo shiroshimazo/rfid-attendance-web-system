@@ -129,6 +129,7 @@ export function buildCalendarAttendanceTrend(days: Iterable<CalendarStudentDay>,
   }
   const point = (key: string, label: string, counts: CalendarAttendanceCounts): CalendarAttendanceTrendPoint => ({ key, label, ...finish(counts) })
   return {
+    calendar: daily.map(([date, counts]) => point(date, format(parseISO(date), "MMM d"), counts)),
     daily: daily.slice(-14).map(([date, counts]) => point(date, format(parseISO(date), "MMM d"), counts)),
     weekly: [...weekly].slice(-12).map(([week, counts]) => point(week, `Wk ${format(parseISO(week), "MMM d")}`, counts)),
     monthly: [...monthly].slice(-6).map(([month, counts]) => point(month, format(parseISO(`${month}-01`), "MMM yyyy"), counts)),

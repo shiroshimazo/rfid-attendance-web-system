@@ -1,7 +1,6 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -16,13 +15,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card"
-import { Input } from "@/components/ui/Input"
+import { LabelInput } from "@/components/ui/LabelInput"
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/Form"
 import { beginEmailLogin } from "@/features/auth/EmailLoginActions"
@@ -44,7 +42,6 @@ export function LoginForm({
   const router = useRouter()
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null)
   const [showEntrance, setShowEntrance] = useState(true)
-  const [showPassword, setShowPassword] = useState(false)
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
@@ -103,24 +100,15 @@ export function LoginForm({
                     control={form.control}
                     name="email"
                     render={({ field }) => (
-                      <FormItem className="focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
-                        <FormLabel className={cn(entrance, "[--tw-animation-delay:135ms]")}>Email</FormLabel>
-                        <div className={cn("relative", entrance, "[--tw-animation-delay:185ms]")}>
-                          <Mail
-                            aria-hidden="true"
-                            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                            strokeWidth={1.5}
+                      <FormItem>
+                        <FormControl>
+                          <LabelInput
+                            field="Email"
+                            placeholder="name@school.edu"
+                            className={cn(entrance, "[--tw-animation-delay:135ms]")}
+                            {...field}
                           />
-                          <FormControl>
-                            <Input
-                              type="email"
-                              autoComplete="email"
-                              placeholder="name@school.edu"
-                              className="h-10 border-0 pl-10 shadow-none focus-visible:ring-0"
-                              {...field}
-                            />
-                          </FormControl>
-                        </div>
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -129,60 +117,21 @@ export function LoginForm({
                     control={form.control}
                     name="password"
                     render={({ field }) => (
-                      <FormItem className="focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
-                        <div className="flex items-center">
-                          <FormLabel className={cn(entrance, "[--tw-animation-delay:245ms]")}>Password</FormLabel>
-                          <a
-                            href="/forgot-password"
-                            className={cn("ml-auto text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:285ms]")}
-                          >
-                            Forgot your password?
-                          </a>
-                        </div>
-                        <div className={cn("relative", entrance, "[--tw-animation-delay:330ms]")}>
-                          <LockKeyhole
-                            aria-hidden="true"
-                            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                            strokeWidth={1.5}
+                      <FormItem>
+                        <FormControl>
+                          <LabelInput
+                            field="Password"
+                            className={cn(entrance, "[--tw-animation-delay:245ms]")}
+                            {...field}
                           />
-                          <FormControl>
-                            <Input
-                              type={showPassword ? "text" : "password"}
-                              autoComplete="current-password"
-                              className="h-10 border-0 pr-11 pl-10 shadow-none focus-visible:ring-0"
-                              {...field}
-                            />
-                          </FormControl>
-                          <button
-                            type="button"
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                            aria-pressed={showPassword}
-                            onClick={() => setShowPassword((visible) => !visible)}
-                            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-0 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2"
-                          >
-                            <Eye
-                              aria-hidden="true"
-                              strokeWidth={1.5}
-                              className={cn(
-                                "absolute size-4 transition-[opacity,scale,filter] duration-150 [transition-timing-function:cubic-bezier(0.2,0,0,1)]",
-                                showPassword
-                                  ? "scale-25 opacity-0 blur-[4px]"
-                                  : "scale-100 opacity-100 blur-none"
-                              )}
-                            />
-                            <EyeOff
-                              aria-hidden="true"
-                              strokeWidth={1.5}
-                              className={cn(
-                                "absolute size-4 transition-[opacity,scale,filter] duration-150 [transition-timing-function:cubic-bezier(0.2,0,0,1)]",
-                                showPassword
-                                  ? "scale-100 opacity-100 blur-none"
-                                  : "scale-25 opacity-0 blur-[4px]"
-                              )}
-                            />
-                          </button>
-                        </div>
+                        </FormControl>
                         <FormMessage />
+                        <a
+                          href="/forgot-password"
+                          className={cn("justify-self-end text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:330ms]")}
+                        >
+                          Forgot your password?
+                        </a>
                       </FormItem>
                     )}
                   />

@@ -50,7 +50,7 @@ export interface TrendPoint {
   rate: number | null
 }
 
-export type TrendSeries = Record<TrendRange, TrendPoint[]>
+export type TrendSeries = Record<TrendRange, TrendPoint[]> & { calendar: TrendPoint[] }
 
 export interface GroupBreakdown {
   group: string
