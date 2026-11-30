@@ -27,7 +27,7 @@ import { beginEmailLogin } from "@/features/auth/EmailLoginActions"
 import { EmailCodeForm } from "./EmailCodeForm"
 
 const loginFormSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().trim().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 })
 

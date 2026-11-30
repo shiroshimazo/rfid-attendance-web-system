@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import type { ComponentProps, CSSProperties } from "react"
 import { Eye, EyeOff } from "lucide-react"
+import { useLabelInputTyping } from "./UseLabelInputTyping"
 
 /* Adapted from https://bencho.dev/blocks/label-input
 
@@ -46,7 +47,7 @@ import { Eye, EyeOff } from "lucide-react"
    negative dash offset. */
 
 const defaultWidth = 280
-const height = 52
+const height = 40
 /* the lifted label's size, against its resting one */
 const labelScale = 0.78
 /* the stroke sits half a stroke inside the box so none of it
@@ -66,7 +67,7 @@ interface LabelInputProps extends Omit<ComponentProps<"input">, "type"> {
      its own input so an email left in a password box cannot be
      shown in the clear. */
   field?: "Email" | "Password"
-  /* the field's corner, px — at half the height it is a pill */
+  /* override the theme corner in px — at half the height it is a pill */
   corner?: number
   /* a showcase, not a form: on a touch screen, keep the device's
      keyboard down. Off by default — a real field wants its
@@ -76,7 +77,7 @@ interface LabelInputProps extends Omit<ComponentProps<"input">, "type"> {
 
 export function LabelInput({
   field = "Email",
-  corner = 20,
+  corner,
   showcase = false,
   id,
   className,
@@ -93,7 +94,9 @@ export function LabelInput({
   const isPassword = field === "Password"
   const [flip, setFlip] = useState(0)
   const showPassword = flip % 2 === 1
-  const type = isPassword && !showPassword ? "password" : isPassword ? "text" : "email"
+  const masked = isPassword && !showPassword
+  const typingViewport = useRef<HTMLSpanElement>(null)
+  useLabelInputTyping(typingViewport, props.value, masked, !isPassword || masked)
   const quiet = useSyncExternalStore(
     showcase ? subscribeToPointer : noSubscription,
     () => showcase && window.matchMedia(coarsePointerQuery).matches,
@@ -103,7 +106,11 @@ export function LabelInput({
   /* the notch is the label's own width, so it is measured */
   const box = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLLabelElement>(null)
-  const [{ width, labelWidth }, setSize] = useState({ width: defaultWidth, labelWidth: 40 })
+  const [{ width, labelWidth, themeRadius }, setSize] = useState({
+    width: defaultWidth,
+    labelWidth: 40,
+    themeRadius: 8,
+  })
 
   useLayoutEffect(() => {
     const boxElement = box.current
@@ -113,18 +120,20 @@ export function LabelInput({
     const observer = new ResizeObserver(() => {
       const width = boxElement.clientWidth
       const labelWidth = labelElement.offsetWidth
-      if (width > 0) setSize({ width, labelWidth })
+      // The SVG outline needs the same radius as rounded-md, resolved to pixels.
+      const themeRadius = parseFloat(getComputedStyle(boxElement).borderTopLeftRadius)
+      if (width > 0) setSize({ width, labelWidth, themeRadius })
     })
     observer.observe(boxElement)
     observer.observe(labelElement)
     return () => observer.disconnect()
-  }, [])
+  }, [corner])
 
   /* ── where the label sits, and the gap it leaves ─────────
      Never inside the corner's curve: the notch has to open on
      the straight part of the top edge, so a rounder field
      starts its label further in. */
-  const radius = Math.min(height / 2, Math.max(0, corner))
+  const radius = Math.min(height / 2, Math.max(0, corner ?? themeRadius))
   const labelX = Math.max(14, radius + 4)
   const gapStart = Math.max(radius, labelX - 5)
   const gapEnd = labelX + labelWidth * labelScale + 5
@@ -148,12 +157,13 @@ export function LabelInput({
   return (
     <div className={className ? `lbi ${className}` : "lbi"}>
       <div
-        className="lbi-box"
+        className="lbi-box rounded-md"
         ref={box}
         style={{
-          borderRadius: radius,
+          borderRadius: corner === undefined ? undefined : radius,
           "--lbi-height": `${height}px`,
           "--lbi-x": `${labelX}px`,
+          "--lbi-end": `${isPassword ? 48 : labelX}px`,
           "--lbi-label-scale": labelScale,
         } as CSSProperties}
       >
@@ -184,8 +194,11 @@ export function LabelInput({
              text field — a hidden password masked by the font
              rather than by the type — named so Safari takes it for
              a search, and marked off for the managers that read
-             their own attribute. A real use keeps the real types. */
-          type={showcase ? "text" : type}
+             their own attribute. A real form keeps native password
+             masking and allows autofill. */
+          /* Text inputs expose caret position. Form validation and
+             inputMode handle the email format and keyboard. */
+          type={masked && !showcase ? "password" : "text"}
           name={showcase ? "search-preview" : name}
           data-1p-ignore={showcase || undefined}
           data-lpignore={showcase ? "true" : undefined}
@@ -205,10 +218,9 @@ export function LabelInput({
              opening — and only tells the device not to raise its
              keyboard. A mouse and a hardware keyboard are
              untouched, and so is any real use of this field. */
-          inputMode={quiet ? "none" : inputMode}
+          inputMode={quiet ? "none" : inputMode ?? (isPassword ? undefined : "email")}
           style={{
-            paddingRight: isPassword ? 48 : labelX,
-            ...(showcase && isPassword && !showPassword ? { WebkitTextSecurity: "disc" } : {}),
+            ...(showcase && masked ? { WebkitTextSecurity: "disc" } : {}),
             ...style,
           } as CSSProperties}
           {...props}
@@ -219,6 +231,8 @@ export function LabelInput({
             <span key={index} style={{ "--i": index } as CSSProperties}>{character}</span>
           ))}
         </label>
+
+        <span className="lbi-typing" ref={typingViewport} aria-hidden="true" />
 
         {isPassword && (
           <button
