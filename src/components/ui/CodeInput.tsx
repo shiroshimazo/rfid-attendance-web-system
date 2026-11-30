@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/Utils"
+import { useCodeInputTyping } from "./UseCodeInputTyping"
 
 /** Verification codes carry six digits, one box per digit. */
 const codeLength = 6
@@ -33,6 +34,7 @@ interface CodeInputProps
   id?: string
   /** Name of the group of boxes, read by screen readers. */
   label?: string
+  animateTyping?: boolean
 }
 
 /**
@@ -47,6 +49,7 @@ function CodeInput({
   length = codeLength,
   id = "code",
   label = "Verification code",
+  animateTyping = false,
   disabled,
   autoFocus,
   "aria-invalid": ariaInvalid,
@@ -54,6 +57,7 @@ function CodeInput({
 }: CodeInputProps) {
   const digits = value.replace(/\D/g, "").slice(0, length)
   const boxes = React.useRef<Array<HTMLInputElement | null>>([])
+  const { caretRef, digitRef, animateDigit } = useCodeInputTyping(animateTyping, digits)
   const isInvalid = ariaInvalid === true || ariaInvalid === "true"
 
   const cells = React.useMemo(() => {
@@ -88,6 +92,8 @@ function CodeInput({
 
   const handleChange = (index: number, event: React.ChangeEvent<HTMLInputElement>) => {
     const typed = event.target.value.replace(/\D/g, "")
+    const isKeystroke = event.nativeEvent instanceof InputEvent &&
+      event.nativeEvent.inputType === "insertText" && !event.nativeEvent.isComposing
     if (!typed) {
       // Emptied box clears its own digits; a rejected non-digit is ignored.
       if (event.target.value === "") clearFrom(index)
@@ -100,6 +106,7 @@ function CodeInput({
         next[index] = typed[1]
         commit(next)
         if (index < length - 1) focusBox(index + 1)
+        if (isKeystroke) animateDigit.current?.(boxes.current[index + 1], typed[1])
         return
       }
       const next = cellsRef.current.slice()
@@ -116,6 +123,7 @@ function CodeInput({
     next[index] = typed
     commit(next)
     if (index < length - 1) focusBox(index + 1)
+    if (isKeystroke) animateDigit.current?.(boxes.current[index], typed)
   }
 
   const handleKeyDown = (index: number, event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -175,7 +183,7 @@ function CodeInput({
       data-slot="code-input"
       role="group"
       aria-label={label}
-      className={cn("flex items-center justify-center gap-2", className)}
+      className={cn("flex items-center justify-center gap-2", animateTyping && "relative", className)}
       {...props}
     >
       {Array.from({ length }, (_, index) => (
@@ -206,6 +214,12 @@ function CodeInput({
           )}
         />
       ))}
+      {animateTyping && (
+        <>
+          <span ref={digitRef} aria-hidden="true" className="pointer-events-none absolute grid place-items-center text-lg font-semibold tabular-nums" />
+          <span ref={caretRef} aria-hidden="true" className="code-input-typing-caret pointer-events-none text-lg font-semibold tabular-nums" />
+        </>
+      )}
     </div>
   )
 }

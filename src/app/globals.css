@@ -515,7 +515,8 @@ html body:has([data-slot="select-content"], [data-slot="combobox-content"]):not(
 
 .lbi-typing-character { display: inline-block; }
 
-.lbi-typing-caret {
+.lbi-typing-caret,
+.code-input-typing-caret {
   position: absolute;
   left: 0;
   display: none;
@@ -523,13 +524,19 @@ html body:has([data-slot="select-content"], [data-slot="combobox-content"]):not(
   height: 1.15em;
   border-radius: 1px;
   background: currentColor;
-  transition: transform 135ms cubic-bezier(0.22, 0.85, 0.35, 1.08);
+  transition: transform 75ms cubic-bezier(0.2, 0.85, 0.3, 1);
 }
 
-.lbi-field[data-animated-caret] { caret-color: transparent; }
+.code-input-typing-caret { top: 0; }
+.code-input-typing-caret[data-visible] { display: block; }
+[data-slot="code-input"]:has(> input:focus-visible) .code-input-typing-caret {
+  color: var(--code-input-focus-ink, currentColor);
+}
+
+input[data-animated-caret] { caret-color: transparent; }
 .lbi-field[data-animated-caret] ~ .lbi-typing .lbi-typing-caret { display: block; }
 
-.lbi-field[data-animated-typing]:not(:autofill) { -webkit-text-fill-color: transparent; }
+input[data-animated-typing]:not(:autofill) { -webkit-text-fill-color: transparent; }
 .lbi-field[data-animated-typing]:not(:autofill) ~ .lbi-typing .lbi-typing-line { visibility: visible; }
 
 /* the reveal: the text passes through a soft blur rather than

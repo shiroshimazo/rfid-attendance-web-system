@@ -67,6 +67,7 @@ interface LabelInputProps extends Omit<ComponentProps<"input">, "type"> {
      its own input so an email left in a password box cannot be
      shown in the clear. */
   field?: "Email" | "Password"
+  label?: string
   /* override the theme corner in px — at half the height it is a pill */
   corner?: number
   /* a showcase, not a form: on a touch screen, keep the device's
@@ -77,6 +78,7 @@ interface LabelInputProps extends Omit<ComponentProps<"input">, "type"> {
 
 export function LabelInput({
   field = "Email",
+  label: labelText = field,
   corner,
   showcase = false,
   id,
@@ -96,7 +98,7 @@ export function LabelInput({
   const showPassword = flip % 2 === 1
   const masked = isPassword && !showPassword
   const typingViewport = useRef<HTMLSpanElement>(null)
-  useLabelInputTyping(typingViewport, props.value, masked, !isPassword || masked)
+  useLabelInputTyping(typingViewport, props.value, masked, isPassword && !masked)
   const quiet = useSyncExternalStore(
     showcase ? subscribeToPointer : noSubscription,
     () => showcase && window.matchMedia(coarsePointerQuery).matches,
@@ -184,7 +186,7 @@ export function LabelInput({
         <input
           id={inputId}
           className="lbi-field"
-          aria-label={field}
+          aria-label={labelText}
           data-flip={flip > 0 ? flip % 2 : undefined}
           /* ── no autofill, when it is only being shown ───────
              An email or password box is an invitation: the browser
@@ -227,7 +229,7 @@ export function LabelInput({
         />
 
         <label className="lbi-label" htmlFor={inputId} ref={label}>
-          {[...field].map((character, index) => (
+          {[...labelText].map((character, index) => (
             <span key={index} style={{ "--i": index } as CSSProperties}>{character}</span>
           ))}
         </label>

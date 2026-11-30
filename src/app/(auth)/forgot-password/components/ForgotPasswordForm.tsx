@@ -12,8 +12,8 @@ import {
   CardTitle,
 } from "@/components/ui/Card"
 import { CodeInput } from "@/components/ui/CodeInput"
-import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
+import { LabelInput } from "@/components/ui/LabelInput"
 import {
   PasswordRecovery,
   recoveryErrorMessage,
@@ -124,36 +124,31 @@ export function ForgotPasswordForm({
             <fieldset disabled={busy} className="grid min-w-0 gap-4 [&_input]:border-0 [&_input]:shadow-none [&_input:focus-visible]:ring-0">
               <legend className="sr-only">{description}</legend>
               {state.step === "email" && (
-                <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
-                  <Label htmlFor="recovery-email">Email</Label>
-                  <Input ref={firstInput} id="recovery-email" type="email" autoComplete="email"
-                    placeholder="name@school.edu" required value={email}
-                    onChange={(event) => setEmail(event.target.value)} />
-                </div>
+                <LabelInput ref={firstInput} id="recovery-email" name="email"
+                  placeholder="name@school.edu" required value={email}
+                  onChange={(event) => setEmail(event.target.value)} />
               )}
               {state.step === "code" && (
                 <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
                   <Label htmlFor="recovery-code-0">Six-digit code</Label>
-                  <CodeInput id="recovery-code" label="Six-digit code" autoFocus
-                    className="[&_input:focus-visible]:bg-primary [&_input:focus-visible]:text-primary-foreground"
+                  <CodeInput id="recovery-code" label="Six-digit code" autoFocus animateTyping
+                    className="[--code-input-focus-ink:var(--primary-foreground)] [&_input:focus-visible]:bg-primary [&_input:focus-visible]:text-primary-foreground"
                     value={code} onChange={setCode} />
                 </div>
               )}
               {state.step === "password" && (
                 <>
-                  <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
-                    <Label htmlFor="recovery-password">New password</Label>
-                    <Input ref={firstInput} id="recovery-password" type="password" autoComplete="new-password"
+                  <div className="grid gap-3">
+                    <LabelInput ref={firstInput} id="recovery-password" name="password" field="Password"
+                      label="New password" autoComplete="new-password"
                       required minLength={8} maxLength={72} value={password} aria-describedby="password-help"
                       onChange={(event) => setPassword(event.target.value)} />
                     <p id="password-help" className="text-sm text-muted-foreground">Use 8–72 characters.</p>
                   </div>
-                  <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
-                    <Label htmlFor="recovery-confirm-password">Confirm new password</Label>
-                    <Input id="recovery-confirm-password" type="password" autoComplete="new-password"
-                      required minLength={8} maxLength={72} value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)} />
-                  </div>
+                  <LabelInput id="recovery-confirm-password" name="confirmPassword" field="Password"
+                    label="Confirm new password" autoComplete="new-password"
+                    required minLength={8} maxLength={72} value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)} />
                 </>
               )}
               {error && <p role="alert" className="text-sm text-destructive text-pretty">{error}</p>}

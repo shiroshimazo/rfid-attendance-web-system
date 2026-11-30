@@ -1,33 +1,22 @@
 import { useLayoutEffect, useRef, type RefObject } from "react"
-import { spring } from "motion"
+import { animateInputCharacter, blinkInputCaret, inputMotionQuery } from "./InputTypingMotion"
 
-const motionQuery = "(pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)"
 const printableAscii = /^[\x20-\x7e]*$/
-const characterDuration = 160
-const characterSampleInterval = 10
-const characterSpring = spring({ keyframes: [2, 0], duration: characterDuration, bounce: 0.4 })
-const characterKeyframes = Array.from({ length: characterDuration / characterSampleInterval + 1 }, (_, index) => {
-  const time = index * characterSampleInterval
-  return {
-    opacity: 0.35 + 0.65 * (time / characterDuration),
-    transform: `translateY(${characterSpring.next(time).value}px)`,
-  }
-})
 
 export function useLabelInputTyping(
   viewportRef: RefObject<HTMLSpanElement | null>,
   value: unknown,
   masked: boolean,
-  enabled: boolean,
+  revealedPassword: boolean,
 ) {
   const sync = useRef<() => void>(null)
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     const input = viewport?.parentElement?.querySelector("input")
-    if (!viewport || !input || !enabled) return
+    if (!viewport || !input) return
 
-    const media = window.matchMedia(motionQuery)
+    const media = window.matchMedia(inputMotionQuery)
     if (masked && !CSS.supports("-webkit-text-security", "disc")) return
 
     const line = document.createElement("span")
@@ -55,15 +44,19 @@ export function useLabelInputTyping(
       input.removeAttribute("data-animated-typing")
     }
 
+    const clearMirror = () => {
+      prefix.textContent = ""
+      character.textContent = ""
+      suffix.data = ""
+    }
+
     const reset = () => {
       if (previousText === undefined) return
       clearTyping()
       blink?.cancel()
       blink = undefined
       previousText = undefined
-      prefix.textContent = ""
-      character.textContent = ""
-      suffix.data = ""
+      clearMirror()
       input.removeAttribute("data-animated-caret")
     }
 
@@ -93,27 +86,30 @@ export function useLabelInputTyping(
 
         if (inserted) {
           input.setAttribute("data-animated-typing", "")
-          const animation = character.animate(characterKeyframes, characterDuration)
+          const animation = animateInputCharacter(character)
           typing = animation
           animation.onfinish = () => {
-            if (typing === animation) input.removeAttribute("data-animated-typing")
+            if (typing !== animation) return
+            typing = undefined
+            input.removeAttribute("data-animated-typing")
+            if (revealedPassword) clearMirror()
           }
         }
       }
 
       const scroll = input.scrollLeft
       line.style.transform = `translateX(${-scroll}px)`
+      // Measure the visible password without leaving it in the mirror between keystrokes.
+      if (revealedPassword && !typing) prefix.textContent = text.slice(0, index)
       const position = prefix.getBoundingClientRect().width + character.getBoundingClientRect().width - scroll
+      if (revealedPassword && !typing) clearMirror()
       const x = Math.max(0, Math.min(viewport.clientWidth - 2, position))
       const transform = `translateX(${x}px)`
       const moved = caret.style.transform !== transform
       caret.style.transform = transform
       input.setAttribute("data-animated-caret", "")
 
-      blink ??= caret.animate(
-        [{ opacity: 1, offset: 0, easing: "step-end" }, { opacity: 0, offset: 0.55 }, { opacity: 0, offset: 1 }],
-        { duration: 1000, iterations: Infinity },
-      )
+      blink ??= blinkInputCaret(caret)
       if (moved || event?.type === "input" || event?.type === "click") blink.currentTime = 0
     }
 
@@ -140,7 +136,7 @@ export function useLabelInputTyping(
       line.remove()
       caret.remove()
     }
-  }, [viewportRef, masked, enabled])
+  }, [viewportRef, masked, revealedPassword])
 
   useLayoutEffect(() => {
     sync.current?.()
