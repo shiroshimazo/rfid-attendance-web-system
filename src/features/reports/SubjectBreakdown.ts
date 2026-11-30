@@ -6,7 +6,9 @@ export type SubjectSession = Pick<SubjectAttendanceRow,
   "year_level" | "section" | "campus"
 >
 
-export function subjectBreakdown(rows: SubjectAttendanceRow[]) {
+export type SubjectReportRow = SubjectSession & Pick<SubjectAttendanceRow, "attendance_status">
+
+export function subjectBreakdown(rows: SubjectReportRow[]) {
   const groups = new Map<string, SubjectSession & { key: string; present: number; late: number; absent: number }>()
   for (const row of rows) {
     const session: SubjectSession = {

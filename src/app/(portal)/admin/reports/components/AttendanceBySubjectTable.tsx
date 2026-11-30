@@ -53,7 +53,7 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
           </TableRow></TableHeader>
           <TableBody>
             {!visible.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No teacher confirmations in this range.</TableCell></TableRow>}
-            {visible.map(row => <TableRow key={row.id}>
+            {visible.map(row => <TableRow key={row.key}>
               <TableCell>{row.attendance_date}<br />{row.time_start}–{row.time_end} PHT</TableCell>
               <TableCell>{row.course_code} — {row.course_name}<br /><span className="text-muted-foreground">{row.teacher_name}</span></TableCell>
               <TableCell>{row.program_code} {row.year_level}<br />{row.section} · {row.campus}</TableCell>

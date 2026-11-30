@@ -138,7 +138,7 @@ export function DateRangePicker({
       </PopoverTrigger>
 
       <PopoverContent
-        align="start"
+        align="end"
         className="max-h-[var(--radix-popover-content-available-height)] w-auto overflow-x-hidden overflow-y-auto rounded-xl p-0"
       >
         <div className="flex">
