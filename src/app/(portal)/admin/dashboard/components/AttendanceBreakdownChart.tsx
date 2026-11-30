@@ -92,7 +92,7 @@ export function AttendanceBreakdownChart({
         <CardDescription>
           {truncated
             ? `Largest ${maxGroups} of ${formatNumber(source.length)} groups today`
-            : `Present against absent students per ${groupLabel} today`}
+            : `Present and absent students by ${groupLabel} today`}
         </CardDescription>
         <CardAction>
           <Select
@@ -162,7 +162,7 @@ export function AttendanceBreakdownChart({
           <EmptyState
             icon={BarChart3}
             title="No student groups yet"
-            description="Add student class details to see attendance by group."
+            description="Add class details to group students."
           />
         )}
       </CardContent>

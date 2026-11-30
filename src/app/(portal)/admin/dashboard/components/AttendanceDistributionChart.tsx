@@ -53,7 +53,7 @@ export function AttendanceDistributionChart({
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle>Attendance status</CardTitle>
-        <CardDescription>Students by status, including calendar exceptions and missing taps.</CardDescription>
+        <CardDescription>Students by status today.</CardDescription>
         {total > 0 && <CardAction className="text-xs text-muted-foreground"><SlidingNumber value={total} /> students</CardAction>}
       </CardHeader>
       <CardContent className="@container/status">
@@ -80,8 +80,8 @@ export function AttendanceDistributionChart({
         ) : (
           <EmptyState
             icon={GaugeIcon}
-            title="No students to chart"
-            description="Add active students to see today's attendance statuses."
+            title="No active students"
+            description="Add students to see their attendance."
           />
         )}
       </CardContent>

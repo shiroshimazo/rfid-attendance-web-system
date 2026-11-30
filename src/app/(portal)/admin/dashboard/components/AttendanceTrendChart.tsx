@@ -65,7 +65,7 @@ export function AttendanceTrendChart({
   const tooltipLabel = React.useCallback((_level: number, date: Date) => {
     const point = byDate.get(format(date, "yyyy-MM-dd"))
     return point?.rate == null
-      ? "No recorded attendance rate"
+      ? "No attendance rate"
       : `${formatNumber(point.present)} present · ${formatNumber(point.absent)} absent`
   }, [byDate])
 
@@ -133,8 +133,8 @@ export function AttendanceTrendChart({
         ) : (
           <EmptyState
             icon={CalendarDaysIcon}
-            title={hasHistory ? "No recorded attendance rate" : "No attendance history yet"}
-            description={hasHistory ? "No rate (—) is available for calendar exceptions or students with no tap." : "Trends appear when RFID taps are recorded."}
+            title={hasHistory ? "No attendance rate" : "No attendance history"}
+            description={hasHistory ? "Calendar exceptions and missing taps are excluded." : "The trend starts with the first RFID tap."}
           />
         )}
       </CardContent>

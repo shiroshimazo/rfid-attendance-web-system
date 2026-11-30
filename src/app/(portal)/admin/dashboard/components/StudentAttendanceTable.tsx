@@ -124,7 +124,7 @@ export function StudentAttendanceTable({
           <EmptyState
             icon={Search}
             title="No matching students"
-            description="Change the search or status."
+            description="Try another search or status."
           />
         ) : (
           <div className="rounded-lg border">
@@ -139,7 +139,7 @@ export function StudentAttendanceTable({
                   <TableHead className="hidden px-3 lg:table-cell">
                     Section
                   </TableHead>
-                  <TableHead className="px-3">Attendance status</TableHead>
+                  <TableHead className="px-3">Status</TableHead>
                   <TableHead className="px-3 text-right">Time in</TableHead>
                   <TableHead className="px-3 text-right">Time out</TableHead>
                   <TableHead className="hidden px-3 sm:table-cell">

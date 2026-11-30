@@ -1,4 +1,3 @@
-import { Suspense } from "react"
 import type { Metadata } from "next"
 import { format, parseISO } from "date-fns"
 
@@ -10,7 +9,6 @@ import { getAdminDashboardData } from "@/features/attendance/Dashboard"
 import { AttendanceBreakdownChart } from "./components/AttendanceBreakdownChart"
 import { AttendanceDistributionChart } from "./components/AttendanceDistributionChart"
 import { AttendanceTrendChart } from "./components/AttendanceTrendChart"
-import { DashboardSkeleton } from "./components/DashboardSkeleton"
 import { KpiCards } from "./components/KpiCards"
 import { StudentAttendanceTable } from "./components/StudentAttendanceTable"
 
@@ -43,21 +41,7 @@ async function DashboardContent() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Dashboard
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            School-wide RFID attendance for {readableDate}.
-          </p>
-        </div>
-      </div>
-
       <CampusStatusStrip states={data.campusStates} />
-
-      <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
-      <p className="text-sm text-muted-foreground">RFID taps record campus attendance. Teachers confirm subject attendance separately.</p>
 
       <KpiCards data={data} />
 
@@ -86,9 +70,11 @@ export default function AdminDashboardPage() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-admin-dashboard" />
-      <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent />
-      </Suspense>
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">School-wide RFID attendance</p>
+      </header>
+      <DashboardContent />
     </div>
   )
 }

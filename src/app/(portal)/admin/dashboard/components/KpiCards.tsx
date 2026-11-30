@@ -30,7 +30,7 @@ interface KpiCardProps {
   label: string
   value: ReactNode
   icon: LucideIcon
-  headline: string
+  headline?: string
   detail: string
   trend?: { direction: "up" | "down" | "flat"; label: string }
 }
@@ -69,7 +69,7 @@ function KpiCard({
           ) : null}
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1 text-sm">
-          <p className="line-clamp-1 font-medium">{headline}</p>
+          {headline && <p className="line-clamp-1 font-medium">{headline}</p>}
           <p className="text-muted-foreground text-pretty">{detail}</p>
           <span className="mt-1 text-xs font-medium text-primary group-hover:underline">View details<span aria-hidden> &rarr;</span></span>
         </CardFooter>
@@ -101,16 +101,15 @@ export function KpiCards({ data }: { data: AdminDashboardData }) {
 
   return (
     <section
-      aria-label="Attendance key performance indicators"
+      aria-label="Attendance summary"
       className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-3 @7xl/main:grid-cols-6"
     >
       <KpiCard
         href="/admin/students"
-        label="Total students"
+        label="Active students"
         value={<SlidingNumber value={kpis.totalStudents} />}
         icon={UsersRound}
-        headline="Active enrollment"
-        detail="Students with active accounts."
+        detail="Students with an active account."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}&status=Attended`}
@@ -118,14 +117,13 @@ export function KpiCards({ data }: { data: AdminDashboardData }) {
         value={<SlidingNumber value={kpis.presentToday} />}
         icon={UserRoundCheck}
         headline={`${formatNumber(kpis.lateToday)} arrived late`}
-        detail="Includes late arrivals. Excludes students with calendar exceptions."
+        detail="Excludes students with calendar exceptions."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}&status=Late`}
         label="Late today"
         value={<SlidingNumber value={kpis.lateToday} />}
         icon={Clock4}
-        headline="After the late cutoff"
         detail="Late arrivals count as present."
       />
       <KpiCard
@@ -133,8 +131,7 @@ export function KpiCards({ data }: { data: AdminDashboardData }) {
         label="Absent today"
         value={<SlidingNumber value={kpis.absentToday} />}
         icon={UserRoundX}
-        headline="Recorded absences"
-        detail="Only recorded absences. No tap does not mean absent."
+        detail="Counts recorded absences only. A missing tap alone does not count."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}`}
@@ -142,7 +139,7 @@ export function KpiCards({ data }: { data: AdminDashboardData }) {
         value={kpis.attendanceRate === null ? "—" : <SlidingNumber value={kpis.attendanceRate} decimalPlaces={1} suffix="%" />}
         icon={TrendingUp}
         headline="Present / (present + absent)"
-        detail={`${formatNumber(kpis.expectedStudents)} eligible students; calendar exceptions excluded.`}
+        detail={`${formatNumber(kpis.expectedStudents)} eligible students after calendar exceptions.`}
         trend={trend}
       />
       <KpiCard
@@ -150,8 +147,7 @@ export function KpiCards({ data }: { data: AdminDashboardData }) {
         label="RFID taps today"
         value={<SlidingNumber value={kpis.rfidTapsToday} />}
         icon={ScanLine}
-        headline="Reader activity"
-        detail="Time in and time out combined."
+        detail="Includes time-in and time-out taps."
       />
     </section>
   )
