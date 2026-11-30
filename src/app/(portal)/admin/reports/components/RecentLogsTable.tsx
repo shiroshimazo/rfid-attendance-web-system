@@ -118,7 +118,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
           />
         ) : (
           <div className="rounded-lg border">
-            <Table>
+            <Table className="min-w-md table-fixed sm:min-w-xl md:min-w-2xl lg:min-w-4xl [&_td]:whitespace-normal [&_td]:wrap-anywhere">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader

@@ -33,7 +33,7 @@ export function ExportPdfButton({ range }: { range: ReportsRange }) {
       setPending(false)
     }
   }
-  return <Button variant="outline" size="sm" onClick={download} disabled={pending} aria-busy={pending}>
+  return <Button variant="outline" size="sm" className="h-11" onClick={download} disabled={pending} aria-busy={pending}>
     {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <FileDown className="size-4" aria-hidden />}
     {pending ? "Generating PDF…" : "Export PDF"}
   </Button>

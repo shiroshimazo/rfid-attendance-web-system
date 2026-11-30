@@ -13,7 +13,7 @@ export function ReportsHeaderSkeleton() {
       </div>
       <div aria-hidden="true" className="flex w-full max-w-full flex-wrap items-end gap-2 sm:w-auto">
         <Skeleton className="h-11 w-full rounded-lg sm:w-[19rem]" />
-        <Skeleton className="h-8 w-28" />
+        <Skeleton className="h-11 w-28" />
       </div>
     </div>
   )
@@ -141,9 +141,9 @@ export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
 
   return (
     <div aria-busy="true" aria-label="Loading reports" className="flex min-w-0 flex-col gap-4 md:gap-6">
-      <div aria-hidden="true" className="space-y-1">
+      {!admin && <div aria-hidden="true" className="space-y-1">
         <Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3 md:hidden" />
-      </div>
+      </div>}
       <Skeleton aria-hidden="true" className="h-7 w-full max-w-xl" />
       <div aria-hidden="true" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => <KpiCardSkeleton key={index} />)}

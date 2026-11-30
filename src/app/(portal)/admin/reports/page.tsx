@@ -1,6 +1,5 @@
 import { ReportBox } from "@/features/reports/ReportBox"
 import { KpiCardSkeleton, TableCardSkeleton, ChartCardSkeleton, CalendarExceptionsSkeleton, SmsRecordsSkeleton } from "@/features/reports/PanelSkeleton"
-import { Skeleton } from "@/components/ui/Skeleton"
 import { CalendarExceptions } from "@/features/reports/CalendarExceptions"
 import type { Metadata } from "next"
 
@@ -54,11 +53,6 @@ function ReportsHeader({ range }: { range: ReportsRange }) {
 function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType<typeof getAdminReportSummary> }) {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ReportBox data={data} fallback={<div aria-label="Loading report details" className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}>
-        {data => <p className="text-sm text-muted-foreground tabular-nums">
-          Generated {data.generatedAtLabel}. For each student, attendance rates exclude days marked No classes or Online / manual. Program, year level, and section come from current student profiles. Taps and past exceptions use the campus recorded at the time.
-        </p>}
-      </ReportBox>
       <h2 className="text-lg font-semibold">Attendance overview</h2>
       <section aria-label="Report key performance indicators" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {[0, 1, 2, 3].map(index => <ReportBox key={index} data={data} fallback={<KpiCardSkeleton />}>
