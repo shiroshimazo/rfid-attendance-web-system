@@ -120,17 +120,6 @@ export function AttendanceTrendChart({
                 </div>
               </div>
               <HeatmapLegend lessLabel="No rate" moreLabel="75–100%" />
-              <p className="text-xs text-muted-foreground">Each cell is one day. Rate bands: 0–&lt;25%, 25–&lt;50%, 50–&lt;75%, 75–100%. Empty cells have no rate.</p>
-              <details className="text-sm">
-                <summary className="cursor-pointer underline underline-offset-4">View daily values</summary>
-                <div className="mt-3 max-h-48 overflow-auto">
-                  <table className="w-full text-left text-xs tabular-nums">
-                    <caption className="sr-only">Daily attendance values for {activeRange.caption.toLowerCase()}</caption>
-                    <thead><tr><th scope="col" className="py-2">Date</th><th scope="col" className="text-right">Present</th><th scope="col" className="text-right">Absent</th><th scope="col" className="text-right">Rate</th></tr></thead>
-                    <tbody>{points.map(point => <tr key={point.key} className="border-t"><th scope="row" className="py-2 font-normal">{point.key}</th><td className="text-right">{formatNumber(point.present)}</td><td className="text-right">{formatNumber(point.absent)}</td><td className="text-right">{point.rate === null ? "—" : formatPercent(point.rate)}</td></tr>)}</tbody>
-                  </table>
-                </div>
-              </details>
             </HeatmapInteractionBoundary>
           </HeatmapInteractionProvider>
         ) : (
