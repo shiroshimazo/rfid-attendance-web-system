@@ -15,7 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card"
 import { buildAttendanceHeatmap } from "@/features/attendance/AttendanceHeatmap"
-import { formatNumber, formatPercent } from "@/lib/Format"
+import { formatNumber } from "@/lib/Format"
 import {
   Select,
   SelectContent,
@@ -62,7 +62,7 @@ export function AttendanceTrendChart({
     const point = byDate.get(format(date, "yyyy-MM-dd"))
     return point?.rate == null
       ? "No recorded attendance rate"
-      : `${formatPercent(point.rate)} attendance rate · ${formatNumber(point.present)} present · ${formatNumber(point.absent)} absent`
+      : `${formatNumber(point.present)} present · ${formatNumber(point.absent)} absent`
   }, [byDate])
 
   return (
@@ -119,7 +119,7 @@ export function AttendanceTrendChart({
                   </HeatmapChart>
                 </div>
               </div>
-              <HeatmapLegend lessLabel="No rate" moreLabel="75–100%" />
+              <HeatmapLegend lessLabel="No rate" moreLabel="High attendance" />
             </HeatmapInteractionBoundary>
           </HeatmapInteractionProvider>
         ) : (

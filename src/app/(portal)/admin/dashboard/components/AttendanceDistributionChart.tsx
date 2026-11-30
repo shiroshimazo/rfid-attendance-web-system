@@ -33,10 +33,8 @@ const radarMetrics = Object.entries(chartConfig).map(([key, { label }]) => ({ ke
 
 export function AttendanceDistributionChart({
   distribution,
-  attendanceRate,
 }: {
   distribution: StatusSlice[]
-  attendanceRate: number | null
 }) {
   const reduceMotion = useReducedMotion()
   const total = distribution.reduce((sum, slice) => sum + slice.count, 0)
@@ -54,21 +52,13 @@ export function AttendanceDistributionChart({
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle>Attendance status</CardTitle>
-        <CardDescription>Student share (%) by status, including calendar exceptions and missing taps.</CardDescription>
+        <CardDescription>Students by status, including calendar exceptions and missing taps.</CardDescription>
       </CardHeader>
       <CardContent className="flex-1">
         {total > 0 ? (
           <div className="flex flex-col gap-4">
-            <div className="flex items-end justify-between gap-3">
-              <dl>
-                <dt className="text-xs text-muted-foreground">Attendance rate</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">
-                  {attendanceRate === null ? "—" : <SlidingNumber value={attendanceRate} decimalPlaces={1} suffix="%" />}
-                </dd>
-              </dl>
-              <p className="text-xs text-muted-foreground"><SlidingNumber value={total} /> students</p>
-            </div>
-            <div role="img" aria-label="Attendance status distribution for today, as a percentage of students" className="mx-auto w-full max-w-80 [--chart-background:var(--card)] [--chart-foreground-muted:var(--muted-foreground)] [--chart-label:var(--muted-foreground)]">
+            <p className="text-xs text-muted-foreground"><SlidingNumber value={total} /> students</p>
+            <div role="img" aria-label="Attendance status distribution for today" className="mx-auto w-full max-w-80 [--chart-background:var(--card)] [--chart-foreground-muted:var(--muted-foreground)] [--chart-label:var(--muted-foreground)]">
               <RadarChart data={radarData} metrics={radarMetrics} margin={56} animate={!reduceMotion}>
                 <RadarGrid />
                 <RadarAxis />
@@ -82,7 +72,6 @@ export function AttendanceDistributionChart({
                   <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
                   <span className="flex-1 text-muted-foreground">{row.label}</span>
                   <span className="font-medium tabular-nums"><SlidingNumber value={row.count} /></span>
-                  <span className="w-14 text-right text-xs text-muted-foreground tabular-nums"><SlidingNumber value={row.share} decimalPlaces={1} suffix="%" /></span>
                 </li>
               ))}
             </ul>

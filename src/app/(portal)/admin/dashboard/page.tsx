@@ -70,7 +70,6 @@ async function DashboardContent() {
         </div>
         <AttendanceDistributionChart
           distribution={data.distribution}
-          attendanceRate={data.kpis.attendanceRate}
         />
       </div>
 
