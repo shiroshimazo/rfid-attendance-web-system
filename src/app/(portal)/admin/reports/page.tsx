@@ -10,6 +10,7 @@ import {
   parseReportsRange,
   type ReportsRange,
   type ReportsSearchParams,
+  formatReportTimestamp,
 } from "@/features/reports/Panel"
 
 import { AttendanceBySectionTable } from "./components/AttendanceBySectionTable"
@@ -84,7 +85,11 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
         {data => <RecentLogsTable logs={data.recentLogs} total={data.attendanceLogs.length} />}
       </ReportBox>
       <ReportBox data={data} fallback={<SmsRecordsSkeleton />}>
-        {data => <SmsReportRecords records={data.smsLogs.slice(0, 50)} total={data.smsLogs.length} />}
+        {data => <SmsReportRecords records={data.smsLogs.map(({ id, attendance_id, attendanceDate, studentName, studentId, parent_contact_number, sms_status, created_at, sent_at }) => ({
+          id, attendance_id, attendanceDate, studentName, studentId, parent_contact_number, sms_status,
+          created: formatReportTimestamp(created_at),
+          sent: sent_at ? formatReportTimestamp(sent_at) : "Not recorded",
+        }))} />}
       </ReportBox>
     </div>
   )

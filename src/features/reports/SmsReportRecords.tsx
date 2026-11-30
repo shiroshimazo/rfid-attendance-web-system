@@ -1,18 +1,51 @@
+"use client"
+
+import { useState } from "react"
+import { TablePagination } from "@/components/DataTable"
+import { Input } from "@/components/ui/Input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
-import { formatReportTimestamp, type ReportsData } from "@/features/reports/Panel"
+import type { ReportsData } from "@/features/reports/Panel"
 
-/** Server-only admin report preview; full records are included in the PDF. */
-export function SmsReportRecords({ records, total }: { records: ReportsData["smsLogs"]; total: number }) {
+type SmsRecord = Pick<ReportsData["smsLogs"][number],
+  "id" | "studentName" | "studentId" | "attendance_id" | "attendanceDate" | "parent_contact_number" | "sms_status"
+> & { created: string; sent: string }
+
+const pageSize = 10
+
+export function SmsReportRecords({ records }: { records: SmsRecord[] }) {
+  const [search, setSearch] = useState("")
+  const [status, setStatus] = useState("All")
+  const [page, setPage] = useState(1)
+  const term = search.trim().toLowerCase()
+  const matches = records.filter(record =>
+    (status === "All" || record.sms_status === status) &&
+    [record.studentName, record.studentId, record.parent_contact_number].some(value => value.toLowerCase().includes(term))
+  )
+  const pageCount = Math.max(1, Math.ceil(matches.length / pageSize))
+  const currentPage = Math.min(page, pageCount)
+  const start = (currentPage - 1) * pageSize
+  const visible = matches.slice(start, start + pageSize)
   return <Card className="min-w-0">
     <CardHeader>
       <CardTitle>SMS records</CardTitle>
       <CardDescription>
-        Showing {records.length} of {total} notifications for this attendance range. Export PDF includes all records. Status does not confirm phone delivery.
+        The PDF includes all SMS records for these dates. Status does not confirm phone delivery.
       </CardDescription>
     </CardHeader>
-    <CardContent>
-      {records.length ? (
+    <CardContent className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Input type="search" aria-label="Search by student name, ID, or phone" placeholder="Search by student name, ID, or phone" className="w-full sm:max-w-xs"
+          value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} />
+        <Select value={status} onValueChange={value => { setStatus(value); setPage(1) }}>
+          <SelectTrigger aria-label={`Status: ${status}`}>Status: <SelectValue /></SelectTrigger>
+          <SelectContent>
+            {["All", "Failed", "Sent", "Pending"].map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      {visible.length ? (
         <div className="rounded-lg border">
           <Table className="min-w-4xl table-fixed [&_td]:whitespace-normal [&_td]:wrap-anywhere">
             <TableHeader>
@@ -26,20 +59,21 @@ export function SmsReportRecords({ records, total }: { records: ReportsData["sms
               </TableRow>
             </TableHeader>
             <TableBody>
-              {records.map(sms => (
+              {visible.map(sms => (
                 <TableRow key={sms.id}>
                   <TableCell>{sms.studentName}<div className="text-xs text-muted-foreground">{sms.studentId}</div></TableCell>
                   <TableCell>{sms.attendanceDate}<div className="text-xs text-muted-foreground">#{sms.attendance_id}</div></TableCell>
                   <TableCell>{sms.parent_contact_number}</TableCell>
                   <TableCell>{sms.sms_status}</TableCell>
-                  <TableCell>{formatReportTimestamp(sms.created_at)}</TableCell>
-                  <TableCell>{sms.sent_at ? formatReportTimestamp(sms.sent_at) : "Not recorded"}</TableCell>
+                  <TableCell>{sms.created}</TableCell>
+                  <TableCell>{sms.sent}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </div>
-      ) : <p className="text-sm text-muted-foreground">No SMS records for this attendance range.</p>}
+      ) : <p className="text-sm text-muted-foreground">{records.length ? "No matching SMS records. Change your search or status." : "No SMS records for these dates."}</p>}
+      {matches.length > 0 && <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />}
     </CardContent>
   </Card>
 }
