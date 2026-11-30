@@ -618,7 +618,7 @@ export function TeacherFormDialog({
               ) : null}
 
               {step.id === "employment" ? (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid items-start gap-4 sm:grid-cols-2">
                   <FormField
                     control={form.control}
                     name="teacherId"
@@ -653,10 +653,10 @@ export function TeacherFormDialog({
                             <option key={department} value={department} />
                           ))}
                         </datalist>
+                        <FormMessage />
                         <FormDescription>
                           Choose or enter a department.
                         </FormDescription>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -766,7 +766,7 @@ export function TeacherFormDialog({
                               control={form.control}
                               name={`assignments.${index}.programId`}
                               render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="min-w-0">
                                   <FormLabel>Program</FormLabel>
                                   <Select
                                     value={field.value}
@@ -779,13 +779,13 @@ export function TeacherFormDialog({
                                     }}
                                   >
                                     <FormControl>
-                                      <SelectTrigger className="w-full">
+                                      <SelectTrigger className="w-full min-w-0 max-w-full overflow-hidden [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:truncate">
                                         <SelectValue placeholder="Select program" />
                                       </SelectTrigger>
                                     </FormControl>
-                                    <SelectContent>
+                                    <SelectContent className="max-w-[var(--radix-select-content-available-width)]">
                                       {programs.map((program) => (
-                                        <SelectItem key={program.id} value={String(program.id)}>
+                                        <SelectItem key={program.id} value={String(program.id)} className="whitespace-normal break-words">
                                           {program.code} - {program.name}
                                         </SelectItem>
                                       ))}

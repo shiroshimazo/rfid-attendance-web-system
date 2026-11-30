@@ -61,7 +61,7 @@ function PhoneInput({
     >
       <span
         aria-hidden
-        className="select-none pl-3 pr-1 text-base text-muted-foreground md:text-sm"
+        className="flex h-full shrink-0 select-none items-center rounded-l-md border-r border-input bg-muted px-3 text-base font-medium text-foreground md:text-sm"
       >
         {countryCode}
       </span>
@@ -74,7 +74,7 @@ function PhoneInput({
         disabled={disabled}
         placeholder={placeholder}
         aria-invalid={ariaInvalid}
-        className="h-full w-full min-w-0 rounded-r-md bg-transparent py-1 pr-3 text-base outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+        className="h-full w-full min-w-0 rounded-r-md bg-transparent px-3 py-1 text-base outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
         {...props}
       />
     </div>
