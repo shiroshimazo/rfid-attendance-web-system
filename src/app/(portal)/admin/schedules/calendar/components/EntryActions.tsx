@@ -65,7 +65,7 @@ function LifecycleDialog({ operation, entry, today }: { operation: keyof typeof 
       if (!result.ok) { setError(result.message); return }
       gooeyToast.success(result.message)
       setOpen(false); router.refresh()
-    } catch { setError("The action could not be confirmed. Check the announcement before trying again.") }
+    } catch { setError("Result unknown. Check the announcement before retrying.") }
     finally { setPending(false) }
   }
 
@@ -73,15 +73,15 @@ function LifecycleDialog({ operation, entry, today }: { operation: keyof typeof 
     <AlertDialogTrigger asChild><Button size="sm" variant="outline" aria-label={`${label}: ${entry.title}`}>{label}</Button></AlertDialogTrigger>
     <AlertDialogContent className="max-h-[90svh] overflow-y-auto" onEscapeKeyDown={event => { if (pending) event.preventDefault() }}>
       <AlertDialogHeader><AlertDialogTitle>{label}?</AlertDialogTitle><AlertDialogDescription>
-        {operation === "delete" ? "This permanently deletes this never-published draft. This cannot be undone." : operation === "cancel" ? "This removes today and future calendar attendance exceptions and sends a cancellation notification. Existing RFID and SMS records remain unchanged." : "This makes the announcement visible and sends email to eligible teachers and students. Admins are excluded."}
+        {operation === "delete" ? "This permanently deletes this never-published draft. This cannot be undone." : operation === "cancel" ? "Cancel today’s and future attendance exceptions and notify recipients. RFID taps and SMS records stay unchanged." : "Publish the announcement and email eligible teachers and students. Admins receive no email."}
       </AlertDialogDescription></AlertDialogHeader>
       <div className="space-y-2 break-words text-sm">
         <p className="font-medium">{entry.title}</p>
         <p>Campuses: {entry.campuses.join(", ") || "All campuses"}</p>
         <p>Dates: {entry.starts_on} – {entry.ends_on}</p>
         <p>Attendance: {calendarLabels[entry.attendance_impact]}</p>
-        {operation === "cancel" && entry.starts_on < today && <p className="rounded-md bg-muted p-3">Historical calendar exceptions will not be changed. Today&apos;s exception will be removed.</p>}
-        {publishing && <div role="status" aria-live="polite">{blockedByDate ? <p className="text-destructive">Attendance-impacting entries cannot be published before today. Edit the dates first; locked historical scope requires a new entry.</p> : preview ? <><p className="tabular-nums">Recipients: {preview.total} ({preview.teacher_count} teachers, {preview.student_count} students)</p><p className="text-xs text-muted-foreground">{preview.total ? "Recipients are resolved again when publication completes." : "No recipients matched. Publication can still proceed."}</p></> : !error ? "Loading recipients…" : null}</div>}
+        {operation === "cancel" && entry.starts_on < today && <p className="rounded-md bg-muted p-3">Past exceptions stay unchanged. Today&apos;s exception will be removed.</p>}
+        {publishing && <div role="status" aria-live="polite">{blockedByDate ? <p className="text-destructive">Attendance exceptions cannot start before today. Edit the dates or create a new announcement if locked.</p> : preview ? <><p className="tabular-nums">Recipients: {preview.total} ({preview.teacher_count} teachers, {preview.student_count} students)</p><p className="text-xs text-muted-foreground">{preview.total ? "Recipients are checked again when publishing." : "No recipients found. You can still publish."}</p></> : !error ? "Loading recipients…" : null}</div>}
         {error && <p role="alert" className="text-destructive">{error}</p>}
         {publishing && error && !preview && <Button variant="outline" type="button" onClick={() => void loadPreview()}>Retry recipient preview</Button>}
       </div>

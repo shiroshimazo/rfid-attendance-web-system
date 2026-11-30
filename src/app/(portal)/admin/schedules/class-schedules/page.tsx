@@ -20,7 +20,7 @@ import { PanelSkeleton } from "../components/PanelSkeleton"
 import { SchedulesTable } from "../components/SchedulesTable"
 
 export const metadata: Metadata = {
-  title: "Class Schedules",
+  title: "Class schedules",
 }
 
 // Schedules change from this page itself, so nothing is cached.
@@ -38,7 +38,7 @@ async function SchedulesContent({ query }: { query: SchedulePanelQuery }) {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading class schedules."
+            : "Could not load class schedules. Try again."
         }
       />
     )
@@ -67,12 +67,10 @@ export default async function AdminSchedulesPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Class Schedules
+            Class schedules
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Class start times and grace windows that decide when a tap counts
-            as Late. Locked to {pilotProgramCode} {pilotYearLevel} while
-            the pilot runs.
+            Set start times and grace periods for late RFID taps. Limited to {pilotProgramCode} {pilotYearLevel} during the pilot.
           </p>
         </div>
       </div>

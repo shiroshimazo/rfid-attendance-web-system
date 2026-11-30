@@ -21,7 +21,7 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
   const [subject, setSubject] = useState("all")
   const [page, setPage] = useState(1)
   if (error) return <DataErrorCard title="Report data could not be loaded" message={error.message} />
-  if (!rows) return <TableCardSkeleton title="Attendance by Subject" columns={Array<string>(6).fill("")} multiline />
+  if (!rows) return <TableCardSkeleton title="Attendance by subject" columns={Array<string>(6).fill("")} multiline />
   const subjects = [...new Map(rows.map(row => [subjectKey(row), `${row.course_code} — ${row.course_name}`])).entries()]
     .sort((a, b) => a[1].localeCompare(b[1]))
   const selectedSubject = subjects.some(([key]) => key === subject) ? subject : "all"
@@ -32,7 +32,7 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
 
   return <Card data-print="block">
     <CardHeader>
-      <CardTitle>Attendance by Subject</CardTitle>
+      <CardTitle>Attendance by subject</CardTitle>
       <CardDescription>Subject attendance is teacher-confirmed as Present, Late or Absent.</CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">

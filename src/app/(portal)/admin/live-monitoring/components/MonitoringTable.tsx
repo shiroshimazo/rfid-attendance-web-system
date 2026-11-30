@@ -43,7 +43,7 @@ export function MonitoringTable({ rows }: { rows: LiveMonitoringRow[] }) {
     <Card aria-busy={isPending}>
       <CardHeader>
         <CardTitle>Student taps</CardTitle>
-        <CardDescription>One row per attendance record. Taps In shows records awaiting tap out; Taps Out shows completed tap outs.</CardDescription>
+        <CardDescription>One row per daily record. Filter by time out to find incomplete or completed records.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div role="search" aria-label="Filter live monitoring" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(16rem,2fr)_1fr_1fr_1fr_auto]">
@@ -54,13 +54,13 @@ export function MonitoringTable({ rows }: { rows: LiveMonitoringRow[] }) {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="monitoring-tap">Taps In/Out</Label>
+            <Label htmlFor="monitoring-tap">Time out</Label>
             <Select value={filters.tap} onValueChange={value => updateFilters({ tap: value as LiveMonitoringFilters["tap"] })}>
               <SelectTrigger id="monitoring-tap" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All taps</SelectItem>
-                <SelectItem value="in">Taps In (awaiting out)</SelectItem>
-                <SelectItem value="out">Taps Out</SelectItem>
+                <SelectItem value="in">Awaiting time out</SelectItem>
+                <SelectItem value="out">Time out recorded</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -88,12 +88,12 @@ export function MonitoringTable({ rows }: { rows: LiveMonitoringRow[] }) {
         </div>
         {!isPending && visible.length === 0 ? (
           <EmptyState icon={ScanLine} title={filtersActive ? "No matching taps" : "No taps in this date range"}
-            description={filtersActive ? "Change or clear the filters to see more students." : "Students appear automatically when their RFID tap is recorded."} />
+            description={filtersActive ? "Change or clear the filters." : "Students appear when their RFID taps are recorded."} />
         ) : (
           <div className="rounded-lg border">
             <Table>
               <TableHeader><TableRow className="bg-muted/50">
-                {["Date", "Name", "Section", "Program", "RFID Number", "Tap IN", "Tap Out"].map(label => <TableHead key={label} className="px-3">{label}</TableHead>)}
+                {["Date", "Name", "Section", "Program", "RFID number", "Time in", "Time out"].map(label => <TableHead key={label} className="px-3">{label}</TableHead>)}
               </TableRow></TableHeader>
               <TableBody>
                 {isPending ? (
@@ -112,7 +112,7 @@ export function MonitoringTable({ rows }: { rows: LiveMonitoringRow[] }) {
                   <TableCell className="px-3" title={row.programName}>{row.programCode || row.programName}</TableCell>
                   <TableCell className="px-3 font-mono">{row.rfidNumber || "—"}</TableCell>
                   <TableCell className="px-3 tabular-nums">{formatClockTime(row.timeIn)}</TableCell>
-                  <TableCell className="px-3 tabular-nums">{row.timeOut ? formatClockTime(row.timeOut) : <span className="text-muted-foreground">Awaiting tap out</span>}</TableCell>
+                  <TableCell className="px-3 tabular-nums">{row.timeOut ? formatClockTime(row.timeOut) : <span className="text-muted-foreground">Awaiting time out</span>}</TableCell>
                 </TableRow>)}
               </TableBody>
             </Table>

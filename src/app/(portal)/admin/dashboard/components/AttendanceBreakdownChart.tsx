@@ -42,7 +42,7 @@ type Grouping = "program" | "yearLevel" | "section"
 
 const groupingTitles: Record<Grouping, string> = {
   program: "Program",
-  yearLevel: "Year Level",
+  yearLevel: "Year level",
   section: "Section",
 }
 
@@ -104,7 +104,7 @@ export function AttendanceBreakdownChart({
             </SelectTrigger>
             <SelectContent align="end">
               <SelectItem value="program">Program</SelectItem>
-              <SelectItem value="yearLevel">Year Level</SelectItem>
+              <SelectItem value="yearLevel">Year level</SelectItem>
               <SelectItem value="section">Section</SelectItem>
             </SelectContent>
           </Select>
@@ -162,7 +162,7 @@ export function AttendanceBreakdownChart({
           <EmptyState
             icon={BarChart3}
             title="No student groups yet"
-            description="Assign programs, year levels, and sections to students to see this breakdown."
+            description="Add student class details to see attendance by group."
           />
         )}
       </CardContent>

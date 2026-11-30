@@ -55,8 +55,8 @@ export function AttendanceTrendChart({
   return (
     <Card className="@container/chart h-full">
       <CardHeader>
-        <CardTitle>Attendance Trend</CardTitle>
-        <CardDescription>{activeRange.caption}. Calendar exceptions excluded; — means no finalized RFID rate.</CardDescription>
+        <CardTitle>Attendance trend</CardTitle>
+        <CardDescription>{activeRange.caption}. Excludes calendar exceptions. — means no recorded attendance rate.</CardDescription>
         <CardAction>
           <Tabs
             value={range}
@@ -102,8 +102,8 @@ export function AttendanceTrendChart({
         ) : (
           <EmptyState
             icon={LineChartIcon}
-            title={hasHistory ? "No finalized RFID attendance" : "No attendance history yet"}
-            description={hasHistory ? "Calendar exceptions and provisional missing taps have no daily RFID rate (—)." : "Trends appear once RFID taps start creating attendance records."}
+            title={hasHistory ? "No recorded attendance rate" : "No attendance history yet"}
+            description={hasHistory ? "No rate (—) is available for calendar exceptions or students with no tap." : "Trends appear when RFID taps are recorded."}
           />
         )}
       </CardContent>

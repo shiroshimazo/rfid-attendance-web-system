@@ -7,25 +7,25 @@ import type { StudentView } from "@/features/students/Directory"
 export function KpiCards({ students }: { students: StudentView[] }) {
   const cards = [
     {
-      label: "Total Students",
+      label: "Total students",
       value: students.length,
       icon: UsersRound,
-      detail: "Students in this directory. Archived accounts are excluded.",
+      detail: "Excludes archived accounts.",
     },
     {
-      label: "Active Students",
+      label: "Active students",
       value: students.filter(student => student.status === "active").length,
       icon: UserRoundCheck,
-      detail: "Student accounts with active status.",
+      detail: "Students with active accounts.",
     },
     {
-      label: "Inactive Students",
+      label: "Inactive students",
       value: students.filter(student => student.status === "inactive").length,
       icon: UserRoundX,
-      detail: "Student accounts with inactive status.",
+      detail: "Students with inactive accounts.",
     },
     {
-      label: "With Active RFID",
+      label: "With active RFID",
       value: students.filter(student => student.activeCard !== null).length,
       icon: ScanLine,
       detail: "Students assigned an active RFID card.",

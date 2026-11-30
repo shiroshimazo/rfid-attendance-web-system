@@ -73,7 +73,7 @@ export function ProfileForm({
     if (isUploading) return
     if (needsPassword && !values.currentPassword) {
       form.setError("currentPassword", {
-        message: "Enter your current password to confirm this change",
+        message: "Enter your current password.",
       })
       return
     }
@@ -105,10 +105,9 @@ export function ProfileForm({
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <Card>
           <CardHeader>
-            <CardTitle className="text-balance">Admin information</CardTitle>
+            <CardTitle className="text-balance">Admin profile</CardTitle>
             <CardDescription className="text-pretty">
-              These details identify you across the portal and appear beside
-              your account in the sidebar.
+              Update your name, photo, phone number, and sign-in email.
             </CardDescription>
           </CardHeader>
 
@@ -127,7 +126,7 @@ export function ProfileForm({
                     />
                   </FormControl>
                   <FormDescription>
-                    JPG, PNG, or WebP, up to 2 MB. Your initials are shown when no image is selected.
+                    JPG, PNG, or WebP. Maximum 2 MB. Leave blank to use initials.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -179,8 +178,7 @@ export function ProfileForm({
                       <Input type="email" autoComplete="email" {...field} />
                     </FormControl>
                     <FormDescription className="text-pretty">
-                      This is also your sign-in address. Changing it sends a
-                      confirmation link to the new address.
+                      Used to sign in. A new address needs email confirmation.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -204,8 +202,7 @@ export function ProfileForm({
                       />
                     </FormControl>
                     <FormDescription className="text-pretty">
-                      Required because you are changing protected details. It
-                      checks your account, and it is never stored.
+                      Confirm this change with your current password.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -218,8 +215,7 @@ export function ProfileForm({
                 aria-live="polite"
                 className="rounded-md border border-amber-600/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 text-pretty dark:border-amber-400/25 dark:text-amber-300"
               >
-                A change to {pendingEmail} is waiting for confirmation. Keep
-                signing in with your current address until it is confirmed.
+                A change to {pendingEmail} needs confirmation. Use your current email to sign in until confirmed.
               </p>
             ) : null}
           </CardContent>

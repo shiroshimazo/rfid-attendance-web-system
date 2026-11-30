@@ -67,7 +67,7 @@ export function UsbAttendanceReader() {
 
   return <section className="space-y-3 rounded-xl border p-4" aria-label="USB attendance reader">
     <h2 className="font-semibold">USB attendance reader</h2>
-    <p className="text-sm text-muted-foreground">USB stays connected while you browse admin pages. Keep this tab open and the PC online. Reloading, closing the tab, or signing out disconnects the reader. Taps record real attendance and may send guardian SMS.</p>
+    <p className="text-sm text-muted-foreground">USB stays connected across admin pages. Keep this tab open and the PC online. Reloading, closing this tab, or signing out disconnects the reader. Taps record attendance and may send guardian SMS.</p>
     <Button type="button" variant={busy ? "outline" : "default"} onClick={busy ? disconnect : connect}>{busy ? "Disconnect reader" : "Connect USB reader"}</Button>
     <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{message}</p>
   </section>

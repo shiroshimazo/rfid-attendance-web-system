@@ -38,7 +38,7 @@ function ReportsHeader({ range }: { range: ReportsRange }) {
           Reports
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Institution-wide RFID attendance for{" "}
+          School-wide RFID attendance for{" "}
           {formatRangeLabel(range.from, range.to)}.
         </p>
       </div>
@@ -56,8 +56,7 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
     <div className="flex flex-col gap-4 md:gap-6">
       <ReportBox data={data} fallback={<div aria-label="Loading report details" className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}>
         {data => <p className="text-sm text-muted-foreground tabular-nums">
-          Generated {data.generatedAtLabel}. Rates exclude no-class and online/manual student-days.
-          Program, year and section reflect current profiles. Tap campus comes from the recorded evidence; past exception campuses use stored snapshots.
+          Generated {data.generatedAtLabel}. Rates exclude No classes and Online / manual days for each affected student. Program, year level, and section use current profiles. Tap campuses use recorded attendance; past exceptions use saved campuses.
         </p>}
       </ReportBox>
       <h2 className="text-lg font-semibold">Attendance overview</h2>
@@ -82,12 +81,12 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
       <ReportBox data={data} fallback={<ChartCardSkeleton breakdown />}>
         {data => <GroupBreakdownChart byProgram={data.byProgram} byYearLevel={data.byYearLevel} />}
       </ReportBox>
-      <ReportBox data={data} fallback={<TableCardSkeleton title="Attendance by Section" columns={["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3"]} />}>
+      <ReportBox data={data} fallback={<TableCardSkeleton title="Attendance by section" columns={["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3"]} />}>
         {data => <AttendanceBySectionTable rows={data.bySection} rangeLabel={data.rangeLabel} />}
       </ReportBox>
       <AttendanceBySubjectTable range={range} />
 
-      <ReportBox data={data} fallback={<TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
+      <ReportBox data={data} fallback={<TableCardSkeleton title="Recent attendance" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
         {data => <RecentLogsTable logs={data.recentLogs} total={data.attendanceLogs.length} />}
       </ReportBox>
       <ReportBox data={data} fallback={<SmsRecordsSkeleton />}>

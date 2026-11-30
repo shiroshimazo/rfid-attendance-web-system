@@ -23,9 +23,9 @@ export function SummaryChart({
   return (
     <Card className="@container/chart" data-print="block">
       <CardHeader>
-        <CardTitle>Attendance Summary</CardTitle>
+        <CardTitle>Attendance summary</CardTitle>
         <CardDescription>
-          Present against absent students per session day, {rangeLabel}.
+          Present and absent students per session day, {rangeLabel}.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -39,7 +39,7 @@ export function SummaryChart({
           <EmptyState
             icon={LineChartIcon}
             title="No attendance in this range"
-            description="Pick a wider date range, or wait for RFID taps to create records."
+            description="Choose more dates or wait for RFID taps."
           />
         )}
       </CardContent>

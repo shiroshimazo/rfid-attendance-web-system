@@ -106,52 +106,52 @@ export function KpiCards({ data }: { data: AdminDashboardData }) {
     >
       <KpiCard
         href="/admin/students"
-        label="Total Students"
+        label="Total students"
         value={<SlidingNumber value={kpis.totalStudents} />}
         icon={UsersRound}
         headline="Active enrollment"
-        detail="Students with an active account record."
+        detail="Students with active accounts."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}&status=Attended`}
-        label="Present Today"
+        label="Present today"
         value={<SlidingNumber value={kpis.presentToday} />}
         icon={UserRoundCheck}
         headline={`${formatNumber(kpis.lateToday)} arrived late`}
-        detail="Eligible students who tapped in today; calendar exceptions excluded."
+        detail="Includes late arrivals. Excludes students with calendar exceptions."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}&status=Late`}
-        label="Late Today"
+        label="Late today"
         value={<SlidingNumber value={kpis.lateToday} />}
         icon={Clock4}
-        headline="Tapped in after the cutoff"
-        detail="Counted as attended, so the rate is unaffected."
+        headline="After the late cutoff"
+        detail="Late arrivals count as present."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}&status=Absent`}
-        label="Absent Today"
+        label="Absent today"
         value={<SlidingNumber value={kpis.absentToday} />}
         icon={UserRoundX}
         headline="Recorded absences"
-        detail="Recorded absences only; missing taps remain provisional."
+        detail="Only recorded absences. No tap does not mean absent."
       />
       <KpiCard
         href={`/admin/attendance?date=${data.today}`}
-        label="Attendance Rate"
+        label="Attendance rate"
         value={kpis.attendanceRate === null ? "—" : <SlidingNumber value={kpis.attendanceRate} decimalPlaces={1} suffix="%" />}
         icon={TrendingUp}
-        headline="Present over present plus absent"
+        headline="Present / (present + absent)"
         detail={`${formatNumber(kpis.expectedStudents)} eligible students; calendar exceptions excluded.`}
         trend={trend}
       />
       <KpiCard
         href="/admin/live-monitoring"
-        label="RFID Taps Today"
+        label="RFID taps today"
         value={<SlidingNumber value={kpis.rfidTapsToday} />}
         icon={ScanLine}
         headline="Reader activity"
-        detail="Time-in and time-out taps combined."
+        detail="Time in and time out combined."
       />
     </section>
   )

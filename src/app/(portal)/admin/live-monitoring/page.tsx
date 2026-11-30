@@ -12,7 +12,7 @@ import { MonitoringDateFilter } from "./components/MonitoringDateFilter"
 import { MonitoringPanelSkeleton } from "./components/MonitoringPanelSkeleton"
 import { MonitoringUpdateProvider } from "./components/MonitoringUpdateProvider"
 
-export const metadata: Metadata = { title: "Live Monitoring" }
+export const metadata: Metadata = { title: "Live monitoring" }
 export const dynamic = "force-dynamic"
 
 /**
@@ -43,9 +43,9 @@ export default async function LiveMonitoringPage({ searchParams }: { searchParam
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-admin-monitoring" tables={["attendance_records", "students", "programs", "rfid_cards"]} debounceMs={300} />
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Live Monitoring</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Live monitoring</h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Student taps for {formatDateValue(from)}{from !== to ? ` – ${formatDateValue(to)}` : ""}. Updates automatically, with the latest tap first. Times shown in Philippine time.
+          Student taps for {formatDateValue(from)}{from !== to ? ` – ${formatDateValue(to)}` : ""}. Latest tap first. Updates live. All times use Philippine time (PHT).
         </p>
       </div>
       <UsbAttendanceReader />

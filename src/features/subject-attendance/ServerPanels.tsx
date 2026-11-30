@@ -10,7 +10,7 @@ import { SubjectSchedulesEditor } from "@/features/subject-attendance/SubjectSch
 import { SubjectEnrollmentEditor } from "@/features/subject-attendance/SubjectEnrollmentEditor"
 
 function errorPanel(error: unknown) {
-  return <DataErrorCard title="Subject attendance could not be loaded" message={error instanceof Error ? error.message : "Apply the P05 subject-attendance migration, then refresh."} />
+  return <DataErrorCard title="Subject attendance could not be loaded" message={error instanceof Error ? error.message : "Could not load subject attendance. Refresh and try again."} />
 }
 
 export async function SubjectHistoryPanel({ from, to, summaryOnly = false }: { from?: string; to?: string; summaryOnly?: boolean }) {

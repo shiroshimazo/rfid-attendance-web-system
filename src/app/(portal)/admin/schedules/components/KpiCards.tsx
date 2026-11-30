@@ -56,25 +56,25 @@ export function KpiCards({ kpis }: { kpis: ScheduleKpis }) {
       className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4"
     >
       <KpiCard
-        label="Sections Scheduled"
+        label="Scheduled sections"
         value={<SlidingNumber value={kpis.sectionsScheduled} />}
         icon={CalendarClock}
-        detail={`Of ${formatNumber(pilotSections.length)} pilot sections. A section with no row is never flagged Late.`}
+        detail={`Of ${formatNumber(pilotSections.length)} pilot sections. Unscheduled sections have no late cutoff.`}
       />
       <KpiCard
-        label="Morning Sections"
+        label="Morning sections"
         value={<SlidingNumber value={kpis.morningSections} />}
         icon={Sunrise}
-        detail="Classes starting before 12:00 PM, Philippines Time."
+        detail="Classes starting before 12:00 PM (PHT)."
       />
       <KpiCard
-        label="Afternoon Sections"
+        label="Afternoon sections"
         value={<SlidingNumber value={kpis.afternoonSections} />}
         icon={Sunset}
-        detail="Classes starting from 12:00 PM onwards, Philippines Time."
+        detail="Classes starting at or after 12:00 PM (PHT)."
       />
       <KpiCard
-        label="Average Grace"
+        label="Average grace"
         value={
           <SlidingNumber
             value={kpis.averageGrace}
@@ -83,7 +83,7 @@ export function KpiCards({ kpis }: { kpis: ScheduleKpis }) {
           />
         }
         icon={Timer}
-        detail="Mean grace window across scheduled sections. The pilot default is 15."
+        detail="Average grace period in minutes. Pilot default: 15 minutes."
       />
     </section>
   )

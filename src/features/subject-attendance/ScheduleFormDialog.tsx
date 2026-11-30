@@ -148,16 +148,13 @@ export function SubjectScheduleFormDialog({
         <DialogHeader>
           <DialogTitle>Add subject schedule</DialogTitle>
           <DialogDescription>
-            Pick an existing teaching assignment, then set the weekday and time
-            in Philippines Time. These times are separate from RFID
-            arrival/departure.
+            Choose a teaching assignment and set its day and time in PHT. RFID taps use separate times.
           </DialogDescription>
         </DialogHeader>
 
         {items.length === 0 ? (
           <p className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground text-pretty">
-            No schedulable assignments. Add an active teacher assignment with an
-            explicit section and campus first.
+            Add an active teaching assignment with a section and campus first.
           </p>
         ) : (
           <Form {...form}>
@@ -215,8 +212,7 @@ export function SubjectScheduleFormDialog({
                         </ComboboxContent>
                       </Combobox>
                       <FormDescription>
-                        Teacher, subject, section and campus come from the
-                        assignment.
+                        Uses the assignment’s teacher, subject, section, and campus.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

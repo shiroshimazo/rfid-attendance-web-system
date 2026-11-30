@@ -146,12 +146,12 @@ export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
       <CardHeader>
         <CardTitle>Programs</CardTitle>
         <CardDescription className="text-pretty">
-          Active programs can be assigned to students and teachers. Add class groupings and subjects to configure placements.
+          Manage degree programs for students and teachers.
         </CardDescription>
         <CardAction>
           <Button size="sm" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
-            Add Program
+            Add program
           </Button>
         </CardAction>
       </CardHeader>
@@ -184,8 +184,8 @@ export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
             title={programs.length > 0 ? "No matching programs" : "No programs yet"}
             description={
               programs.length > 0
-                ? "Adjust the search text or status. Archived programs appear under the Archived status."
-                : "Add the first degree program to start the catalog."
+                ? "Change the search or status. Choose Archived to view archived programs."
+                : "Add a degree program to get started."
             }
           />
         ) : (

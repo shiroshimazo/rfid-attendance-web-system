@@ -103,9 +103,9 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
   return (
     <Card data-print="block">
       <CardHeader>
-        <CardTitle>Recent Attendance Logs</CardTitle>
+        <CardTitle>Recent attendance</CardTitle>
         <CardDescription>
-          Preview of the newest {logs.length} of {total} attendance records. Export PDF includes the complete selected range. Card status is its current state, not its state at the time of attendance.
+          Latest {logs.length} of {total} records. Export PDF includes all records in this range. Card status shows its current state.
         </CardDescription>
       </CardHeader>
 
@@ -114,7 +114,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
           <EmptyState
             icon={ScanLine}
             title="No taps recorded"
-            description="Logs appear once the reader posts attendance for this range."
+            description="Records appear when RFID taps are recorded."
           />
         ) : (
           <div className="rounded-lg border">
@@ -130,7 +130,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
                   />
                   <SortableHeader
                     column="studentName"
-                    label="Student Name"
+                    label="Student name"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
@@ -144,7 +144,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
                   />
                   <SortableHeader
                     column="yearLevel"
-                    label="Year Level"
+                    label="Year level"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 lg:table-cell"
@@ -165,7 +165,7 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
                   />
                   <SortableHeader
                     column="rfidStatus"
-                    label="Recorded Card / Status Now"
+                    label="RFID card / status"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 sm:table-cell"

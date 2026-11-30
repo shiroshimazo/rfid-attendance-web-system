@@ -82,7 +82,7 @@ const steps: WizardStep[] = [
     label: "Personal details",
     title: "Personal details",
     description:
-      "Enter the teacher's full name and sign-in email. Other personal details are optional.",
+      "Enter the teacher's name and sign-in email. Other details are optional.",
     fields: [
       "fullName",
       "email",
@@ -98,7 +98,7 @@ const steps: WizardStep[] = [
     label: "Employment",
     title: "Employment details",
     description:
-      "Enter the teacher ID and department, then choose the account status. Date hired is optional.",
+      "Enter the teacher ID, department, and account status. Date hired is optional.",
     fields: ["teacherId", "department", "dateHired", "status"],
   },
   {
@@ -106,7 +106,7 @@ const steps: WizardStep[] = [
     label: "Assignments",
     title: "Teaching assignments",
     description:
-      "Choose at least one teaching assignment from Academic Setup. Add another for each subject or class.",
+      "Add at least one subject assignment from Academic setup.",
     fields: ["assignments"],
   },
   {
@@ -114,7 +114,7 @@ const steps: WizardStep[] = [
     label: "Account",
     title: "Review and account",
     description:
-      "Review the teacher's details and set a password for signing in.",
+      "Review details and set a sign-in password.",
     fields: ["password", "confirmPassword"],
   },
 ]
@@ -268,7 +268,7 @@ export function TeacherFormDialog({
   teacher?: TeacherView | null
   programs: ProgramOption[]
   courses: CourseOption[]
-  /** Academic Setup groupings behind the section and campus pickers. */
+  /** Academic setup groupings behind the section and campus pickers. */
   groupings: ClassGroupingOption[]
   departments: string[]
 }) {
@@ -420,7 +420,7 @@ export function TeacherFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="teacher-form max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-balance">
             {mode === "create" ? "Add teacher" : "Edit teacher"}
@@ -485,7 +485,7 @@ export function TeacherFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          The teacher uses this email to sign in.
+                          Used to sign in.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -582,7 +582,7 @@ export function TeacherFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          Enter the mobile number after +63, without the leading 0.
+                          Enter 10 digits after +63, without the leading 0.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -608,7 +608,7 @@ export function TeacherFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          Choose a JPG, PNG, or WebP file up to 2 MB.
+                          JPG, PNG, or WebP. Maximum 2 MB.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -654,7 +654,7 @@ export function TeacherFormDialog({
                           ))}
                         </datalist>
                         <FormDescription>
-                          Choose an existing department or enter a new one.
+                          Choose or enter a department.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -723,7 +723,7 @@ export function TeacherFormDialog({
                           (course.status === "active" ||
                             String(course.id) === selectedCourse)
                       )
-                      // Section and campus options come from the Academic Setup catalog.
+                      // Section and campus options come from the Academic setup catalog.
                       const groupingScope = {
                         programId: selectedProgram ? Number(selectedProgram) : null,
                         yearLevel: watched?.yearLevel || pilotYearLevel,
@@ -800,7 +800,7 @@ export function TeacherFormDialog({
                               name={`assignments.${index}.courseId`}
                               render={({ field }) => (
                                 <FormItem className="min-w-0">
-                                  <FormLabel>Course/Subject</FormLabel>
+                                  <FormLabel>Subject</FormLabel>
                                   <Select
                                     value={field.value}
                                     onValueChange={field.onChange}
@@ -835,7 +835,7 @@ export function TeacherFormDialog({
                                   {selectedProgram &&
                                   programCourses.length === 0 ? (
                                     <FormDescription>
-                                      This program has no active subjects. Add a subject in Academic Setup.
+                                      No active subjects. Add a subject in Academic setup.
                                     </FormDescription>
                                   ) : null}
                                   <FormMessage />
@@ -879,7 +879,7 @@ export function TeacherFormDialog({
                                     String(row.programId) === selectedProgram && row.status === "active" && row.assignable
                                    ) ? (
                                     <FormDescription>
-                                      Add an active class grouping for this program in Academic Setup.
+                                      Add an active section in Academic setup.
                                     </FormDescription>
                                   ) : null}
                                   <FormMessage />
@@ -931,8 +931,7 @@ export function TeacherFormDialog({
                                   </Select>
                                   {sectionOptions.length === 0 ? (
                                     <FormDescription>
-                                      No class groupings for this program and
-                                      year level. Add them in Academic Setup.
+                                      No sections available. Add a section in Academic setup.
                                     </FormDescription>
                                   ) : null}
                                   <FormMessage />
@@ -1042,7 +1041,7 @@ export function TeacherFormDialog({
                                 />
                               </FormControl>
                               <FormDescription>
-                                Re-enter the password to check for typos.
+                                Enter the same password again.
                               </FormDescription>
                               <FormMessage />
                             </FormItem>
@@ -1136,8 +1135,8 @@ export function TeacherFormDialog({
               {isLastStep ? (
                 <p className="text-sm text-muted-foreground text-pretty sm:mr-auto">
                   {mode === "create"
-                    ? "Check the details before adding the teacher. Use Back to make changes."
-                    : "Check the details before saving. Use Back to make changes."}
+                    ? "Review details. Use Back to make changes."
+                    : "Review details. Use Back to make changes."}
                 </p>
               ) : null}
 

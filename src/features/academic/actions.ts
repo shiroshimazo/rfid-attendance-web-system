@@ -143,7 +143,7 @@ export async function createProgramAction(
     refreshCatalogViews()
 
     return success(
-      `${values.programCode} was added. Add class groupings and subjects to assign it to students and teachers.`
+      `${values.programCode} was added. Add sections and subjects to assign it to students and teachers.`
     )
   })
 }
@@ -326,7 +326,7 @@ export async function createSectionAction(
       )
     } catch (error) {
       return failure(
-        error instanceof Error ? error.message : "The class groupings could not be read."
+        error instanceof Error ? error.message : "The sections could not be read."
       )
     }
 
@@ -357,7 +357,7 @@ export async function createSectionAction(
         campus,
       })
         ? `${label} was added.`
-        : `${label} was added to the catalog. Complete the grouping before assigning it.`
+        : `${label} was added to the catalog. Complete the section before assigning it.`
     )
   })
 }
@@ -500,7 +500,7 @@ async function checkSectionStatus(
     .maybeSingle<{ id: number; section_code: string; campus: string; program_id: number }>()
 
   if (error) return { refused: failure(error.message) }
-  if (!data) return { refused: failure("That class grouping no longer exists.") }
+  if (!data) return { refused: failure("That section no longer exists.") }
 
   if (status === "active") {
     const refusal = await archivedProgramRefusal(supabase, data.program_id)

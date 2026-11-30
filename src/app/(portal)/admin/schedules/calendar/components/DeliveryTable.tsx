@@ -62,7 +62,7 @@ export function DeliveryTable({ panel, today }: { panel: CalendarDeliveryPanel; 
     <Card className="min-w-0">
       <CardHeader>
         <CardTitle>Email deliveries</CardTitle>
-        <CardDescription>Sent means accepted by the email provider, not confirmed inbox delivery. Times use Asia/Manila.</CardDescription>
+        <CardDescription>Sent means the email provider accepted the message, not that it reached the inbox. Times use PHT.</CardDescription>
         <CardAction><div className="flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" onClick={() => router.refresh()}>Refresh</Button><DeliveryControl today={today} /></div></CardAction>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -70,11 +70,11 @@ export function DeliveryTable({ panel, today }: { panel: CalendarDeliveryPanel; 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]">
             <div className="space-y-2"><span className="block text-sm leading-none font-medium select-none">Search</span><SearchTagInput id="delivery-search" label="Search email deliveries" value={search} onValueChange={applySearch} placeholder="ID, title, recipient, or role" leading={<HugeiconsIcon icon={Search01Icon} size={16} />} /></div>
             {([['type', 'Type', calendarEmailTypes], ['status', 'Status', calendarEmailStatuses]] as const).map(([name, label, options]) => <div className="space-y-2" key={name}><Label htmlFor={`delivery-${name}`}>{label}</Label><Select name={name} defaultValue={current[name] || "all"} onValueChange={value => applyFilters(name === "type" ? { type: value === "all" ? "" : value } : { status: value === "all" ? "" : value })}><SelectTrigger id={`delivery-${name}`} className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem>{options.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>)}
-            {([['from', 'Created from'], ['to', 'Created through']] as const).map(([name, label]) => <div className="space-y-2" key={name}><Label htmlFor={`delivery-${name}`}>{label}</Label><Input id={`delivery-${name}`} type="date" name={name} defaultValue={current[name]} onChange={event => applyFilters(name === "from" ? { from: event.currentTarget.value } : { to: event.currentTarget.value })} /></div>)}
+            {([['from', 'From date'], ['to', 'To date']] as const).map(([name, label]) => <div className="space-y-2" key={name}><Label htmlFor={`delivery-${name}`}>{label}</Label><Input id={`delivery-${name}`} type="date" name={name} defaultValue={current[name]} onChange={event => applyFilters(name === "from" ? { from: event.currentTarget.value } : { to: event.currentTarget.value })} /></div>)}
             <div className="space-y-2"><span aria-hidden className="block text-sm leading-none font-medium select-none">&nbsp;</span><Button type="button" variant="outline" onClick={() => router.replace(`${pathname}?tab=deliveries`)}>Reset</Button></div>
           </div>
         </div>
-        {panel.deliveries.length === 0 ? <EmptyState icon={MailX} title="No email deliveries" description="No deliveries match these filters. Reset or widen the date range." /> : <div className="overflow-x-auto rounded-lg border">
+        {panel.deliveries.length === 0 ? <EmptyState icon={MailX} title="No email deliveries" description="Clear the filters or choose more dates." /> : <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader><TableRow className="bg-muted/50">{["Entry", "Type", "Recipient", "Role", "Status", "Attempts", "Last attempt", "Sent time", "Retry"].map(label => <TableHead key={label} className="px-3">{label}</TableHead>)}</TableRow></TableHeader>
             <TableBody>

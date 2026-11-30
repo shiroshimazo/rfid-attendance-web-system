@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/Label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { formatDateValue, formatTimestamp } from "@/lib/Format"
 
-export const metadata: Metadata = { title: "SMS Logs" }
+export const metadata: Metadata = { title: "SMS logs" }
 export const dynamic = "force-dynamic"
 
 export default async function SmsLogsPage({ searchParams }: { searchParams: Promise<SmsLogParams> }) {
@@ -30,8 +30,8 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
   return <div className="@container/main flex min-w-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
     <LiveRefresh channel="live-admin-sms-logs" tables={["sms_notifications", "students", "attendance_records", "rfid_cards"]} />
     <div className="space-y-1">
-      <h1 className="text-2xl font-semibold tracking-tight">SMS Logs</h1>
-      <p className="text-sm text-muted-foreground text-pretty">Guardian arrival notifications and sending results. Times are shown in Philippine time (PHT).</p>
+      <h1 className="text-2xl font-semibold tracking-tight">SMS logs</h1>
+      <p className="text-sm text-muted-foreground text-pretty">Track guardian SMS notifications. All times use Philippine time (PHT).</p>
     </div>
     <Suspense fallback={<Card><CardContent className="pt-6 text-sm text-muted-foreground" role="status">Loading SMS credits…</CardContent></Card>}>
       <CreditsCard />
@@ -39,18 +39,18 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
     <Card><CardContent className="pt-6">
       <form key={JSON.stringify(query)} action="/admin/sms-logs" method="get" className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="space-y-2"><Label htmlFor="sms-status">SMS status</Label><select id="sms-status" name="status" defaultValue={query.status} className="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="all">All statuses</option>{smsStatuses.map(status => <option key={status} value={status}>{smsStatusLabel(status)}</option>)}</select></div>
-        <div className="space-y-2"><Label htmlFor="sms-from">Created from</Label><DatePickerField id="sms-from" name="from" defaultValue={query.from} className="h-10" /></div>
-        <div className="space-y-2"><Label htmlFor="sms-to">Created to</Label><DatePickerField id="sms-to" name="to" defaultValue={query.to} className="h-10" /></div>
+        <div className="space-y-2"><Label htmlFor="sms-from">From date</Label><DatePickerField id="sms-from" name="from" defaultValue={query.from} className="h-10" /></div>
+        <div className="space-y-2"><Label htmlFor="sms-to">To date</Label><DatePickerField id="sms-to" name="to" defaultValue={query.to} className="h-10" /></div>
         <div className="flex gap-2"><Button type="submit" className="min-h-10">Apply filters</Button><Button asChild variant="outline" className="min-h-10"><Link href="/admin/sms-logs">Reset</Link></Button></div>
       </form>
     </CardContent></Card>
-    {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Please try again. If the problem continues, contact your system administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4 pt-6">
+    {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4 pt-6">
       <div className="space-y-1 text-sm text-muted-foreground">
         <p className="tabular-nums">{result.count.toLocaleString()} matching notifications</p>
-        <p>Sent means accepted by the SMS provider, not confirmed phone delivery. Pending may include an unknown sending outcome.</p>
+        <p>Sent means the SMS provider accepted the message, not that the phone received it. Pending may mean the result is unknown.</p>
       </div>
       {result.rows.length ? <div className="overflow-hidden rounded-lg border"><Table aria-label="SMS notification logs" className="min-w-[1050px]">
-        <TableHeader><TableRow className="bg-muted/50">{["Name / Student ID", "RFID No.", "Recipient Number", "SMS Status", "Created", "Sent", "Details"].map(label => <TableHead scope="col" key={label}>{label}</TableHead>)}</TableRow></TableHeader>
+        <TableHeader><TableRow className="bg-muted/50">{["Name / Student ID", "RFID number", "Recipient number", "SMS status", "Created", "Sent", "Details"].map(label => <TableHead scope="col" key={label}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{result.rows.map(row => <TableRow key={row.id}>
           <TableCell className="max-w-64 whitespace-normal"><p className="font-medium">{row.student?.full_name ?? "Student unavailable"}</p><p className="text-xs text-muted-foreground">{row.student?.student_id ?? "—"}</p></TableCell>
           <TableCell className="font-mono text-xs">{row.attendance?.card?.rfid_number ?? "—"}</TableCell>
@@ -70,7 +70,7 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
             </div>
           </details></TableCell>
         </TableRow>)}</TableBody>
-      </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching SMS logs</h2><p className="mt-1 text-sm text-muted-foreground">Try another date range or status. Only recorded notifications appear here.</p></div>}
+      </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching SMS logs</h2><p className="mt-1 text-sm text-muted-foreground">Change the dates or status to find recorded notifications.</p></div>}
       <nav aria-label="SMS log pages" className="flex items-center justify-end gap-3">
         {query.page > 1 && <Button asChild variant="outline"><Link href={smsLogPageUrl(query, query.page - 1)}>Previous</Link></Button>}
         <span className="text-sm tabular-nums">Page {query.page} of {result.pageCount}</span>

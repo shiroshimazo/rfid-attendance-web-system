@@ -40,7 +40,7 @@ export function TeacherViewDialog({
             <DialogHeader>
               <DialogTitle>Teacher details</DialogTitle>
               <DialogDescription>
-                Full profile, employment record, and teaching assignments.
+                Profile, employment details, and subject assignments.
               </DialogDescription>
             </DialogHeader>
 

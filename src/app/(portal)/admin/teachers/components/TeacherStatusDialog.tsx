@@ -55,8 +55,8 @@ export function TeacherStatusDialog({
           </DialogTitle>
           <DialogDescription className="text-pretty">
             {archiving
-              ? `${teacher?.fullName ?? "This teacher"} keeps their record and assignments, but can no longer sign in or reach assigned students until restored.`
-              : `${teacher?.fullName ?? "This teacher"} regains access to their assigned classes and can sign in again.`}
+              ? `${teacher?.fullName ?? "This teacher"} keeps their record and assignments. Sign-in and class access stop until restored.`
+              : `${teacher?.fullName ?? "This teacher"} can sign in and access assigned classes again.`}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

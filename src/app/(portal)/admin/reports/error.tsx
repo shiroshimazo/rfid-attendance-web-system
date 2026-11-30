@@ -9,7 +9,7 @@ export default function AdminReportsError({ error }: { error: Error }) {
         title="Reports data could not be loaded"
         message={
           error.message ||
-          "The reports panel failed to render. Try again, and check the Supabase connection if the problem persists."
+          "Refresh and try again. If this continues, contact your administrator."
         }
       />
     </div>

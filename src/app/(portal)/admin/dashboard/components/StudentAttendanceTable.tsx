@@ -76,9 +76,9 @@ export function StudentAttendanceTable({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Student Attendance Status</CardTitle>
+        <CardTitle>Student attendance</CardTitle>
         <CardDescription>
-          Live time-in and time-out records for {today}
+          Live RFID attendance for {today}
         </CardDescription>
         <CardAction className="col-start-1 row-start-3 flex w-full flex-col gap-2 justify-self-stretch sm:col-start-2 sm:row-start-1 sm:w-auto sm:flex-row sm:items-center sm:justify-self-end">
           <div className="relative w-full sm:w-56">
@@ -105,7 +105,7 @@ export function StudentAttendanceTable({
             <SelectContent align="end">
               {statusFilters.map((option) => (
                 <SelectItem key={option} value={option}>
-                  {option === "All" ? "All statuses" : option === "NoRecord" ? "No tap recorded yet" : option === "NoClasses" ? "No classes" : option === "OnlineManual" ? "Online / manual" : option}
+                  {option === "All" ? "All statuses" : option === "NoRecord" ? "No tap yet" : option === "NoClasses" ? "No classes" : option === "OnlineManual" ? "Online / manual" : option}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -118,13 +118,13 @@ export function StudentAttendanceTable({
           <EmptyState
             icon={UsersRound}
             title="No active students"
-            description="Add students in Manage Students to start tracking attendance."
+            description="Add students to start tracking attendance."
           />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={Search}
             title="No matching students"
-            description="Adjust the search text or status filter to widen the results."
+            description="Change the search or status."
           />
         ) : (
           <div className="rounded-lg border">
@@ -134,16 +134,16 @@ export function StudentAttendanceTable({
                   <TableHead className="px-3">Name</TableHead>
                   <TableHead className="px-3">Program</TableHead>
                   <TableHead className="hidden px-3 md:table-cell">
-                    Year Level
+                    Year level
                   </TableHead>
                   <TableHead className="hidden px-3 lg:table-cell">
                     Section
                   </TableHead>
-                  <TableHead className="px-3">Attendance Status</TableHead>
-                  <TableHead className="px-3 text-right">Time In</TableHead>
-                  <TableHead className="px-3 text-right">Time Out</TableHead>
+                  <TableHead className="px-3">Attendance status</TableHead>
+                  <TableHead className="px-3 text-right">Time in</TableHead>
+                  <TableHead className="px-3 text-right">Time out</TableHead>
                   <TableHead className="hidden px-3 sm:table-cell">
-                    RFID Status
+                    RFID status
                   </TableHead>
                 </TableRow>
               </TableHeader>

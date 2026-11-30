@@ -133,8 +133,7 @@ export function PasswordForm() {
           <CardHeader>
             <CardTitle className="text-balance">Change password</CardTitle>
             <CardDescription className="text-pretty">
-              Your current password is checked before the new one is stored, so
-              an open session on a shared computer cannot take over the account.
+              Enter your current password to set a new password.
             </CardDescription>
           </CardHeader>
 
@@ -159,7 +158,7 @@ export function PasswordForm() {
                     />
                   </div>
                   <FormDescription>
-                    The password you sign in with today.
+                    Use your current sign-in password.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -223,7 +222,7 @@ export function PasswordForm() {
               ) : (
                 <KeyRound aria-hidden />
               )}
-              Update password
+              Change password
             </Button>
           </CardFooter>
         </Card>

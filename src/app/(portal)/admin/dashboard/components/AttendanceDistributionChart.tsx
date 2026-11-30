@@ -21,7 +21,7 @@ const chartConfig = {
   present: { label: "Present", color: "var(--chart-2)" },
   late: { label: "Late", color: "var(--chart-4)" },
   absent: { label: "Absent", color: "var(--destructive)" },
-  norecord: { label: "No tap recorded yet", color: "var(--muted-foreground)" },
+  norecord: { label: "No tap yet", color: "var(--muted-foreground)" },
 } satisfies ChartConfig
 
 export function AttendanceDistributionChart({
@@ -36,8 +36,8 @@ export function AttendanceDistributionChart({
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <CardTitle>Attendance Status Distribution</CardTitle>
-        <CardDescription>Recorded decisions, calendar exceptions, and provisional missing taps</CardDescription>
+        <CardTitle>Attendance status</CardTitle>
+        <CardDescription>Recorded attendance, calendar exceptions, and students with no tap</CardDescription>
       </CardHeader>
       <CardContent className="flex-1">
         {total > 0 ? (

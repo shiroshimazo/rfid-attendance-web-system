@@ -27,9 +27,9 @@ export function StatusChart({ distribution }: { distribution: StatusSlice[] }) {
   return (
     <Card className="flex flex-col" data-print="block">
       <CardHeader>
-        <CardTitle>Attendance Status</CardTitle>
+        <CardTitle>Attendance status</CardTitle>
         <CardDescription>
-          Share of present, late, and absent sessions
+          Present, late, and absent records
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1">
@@ -45,7 +45,7 @@ export function StatusChart({ distribution }: { distribution: StatusSlice[] }) {
           <EmptyState
             icon={GaugeIcon}
             title="Nothing to chart yet"
-            description="Attendance status appears once records exist in the selected range."
+            description="Choose dates with recorded attendance."
           />
         )}
       </CardContent>

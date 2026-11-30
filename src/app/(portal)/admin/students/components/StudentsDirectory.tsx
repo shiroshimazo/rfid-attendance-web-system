@@ -294,13 +294,12 @@ export function StudentsDirectory({
         <CardTitle>Student records</CardTitle>
         <CardDescription>
           {formatNumber(students.length)} student
-          {students.length === 1 ? "" : "s"} with their program, section, and
-          RFID card assignment.
+          {students.length === 1 ? "" : "s"} with class details and RFID cards.
         </CardDescription>
         <CardAction>
           <Button size="sm" onClick={() => setAddOpen(true)}>
             <Plus aria-hidden />
-            Add Student
+            Add student
           </Button>
         </CardAction>
       </CardHeader>
@@ -391,13 +390,13 @@ export function StudentsDirectory({
           <EmptyState
             icon={GraduationCap}
             title="No students yet"
-            description="Add the first student to create their login account and academic record."
+            description="Add a student to create an account and class record."
           />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={Search}
             title="No matching students"
-            description="Adjust the search text or filters to widen the results."
+            description="Change the search or filters."
           />
         ) : (
           <div className="rounded-lg border">
@@ -428,7 +427,7 @@ export function StudentsDirectory({
                   />
                   <SortableHeader
                     column="yearLevel"
-                    label="Year Level"
+                    label="Year level"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 lg:table-cell"
@@ -441,7 +440,7 @@ export function StudentsDirectory({
                     className="hidden px-3 xl:table-cell"
                   />
                   <TableHead className="hidden px-3 lg:table-cell">
-                    RFID Number
+                    RFID number
                   </TableHead>
                   <SortableHeader
                     column="status"

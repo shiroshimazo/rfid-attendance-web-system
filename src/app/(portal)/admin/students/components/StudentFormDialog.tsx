@@ -78,7 +78,7 @@ const steps: WizardStep[] = [
     id: "personal",
     label: "Personal",
     title: "Student details",
-    description: "Enter the student's name and sign-in email. The other details on this step are optional.",
+    description: "Enter the student's name and sign-in email. Other details are optional.",
     fields: [
       "fullName",
       "email",
@@ -93,8 +93,8 @@ const steps: WizardStep[] = [
   {
     id: "guardian",
     label: "Guardian",
-    title: "Parent or guardian",
-    description: "Enter the parent or guardian's name and mobile number for attendance texts.",
+    title: "Guardian",
+    description: "Enter the guardian's name and mobile number for attendance SMS.",
     fields: ["parentName", "parentContactNumber"],
   },
   {
@@ -102,7 +102,7 @@ const steps: WizardStep[] = [
     label: "Class",
     title: "Class details",
     description:
-      "Enter the student ID, then select the program, year level, section and campus.",
+      "Enter the student ID and class details.",
     fields: ["studentId", "programId", "yearLevel", "section", "campus", "status"],
   },
   {
@@ -110,7 +110,7 @@ const steps: WizardStep[] = [
     label: "Review",
     title: "Sign-in details",
     description:
-      "Check the student's details before saving. New students also need a sign-in password.",
+      "Review details. Set a sign-in password for new students.",
     fields: ["password", "confirmPassword"],
   },
 ]
@@ -250,7 +250,7 @@ export function StudentFormDialog({
   /** Present when editing; absent when creating. */
   student?: StudentView | null
   programs: ProgramOption[]
-  /** Academic Setup groupings behind the section and campus pickers. */
+  /** Academic setup groupings behind the section and campus pickers. */
   groupings: ClassGroupingOption[]
 }) {
   const mode = student ? "edit" : "create"
@@ -302,7 +302,7 @@ export function StudentFormDialog({
 
   const summary = useWatch({ control: form.control })
 
-  // Section and campus options come from the Academic Setup catalog.
+  // Section and campus options come from the Academic setup catalog.
   const groupingScope = {
     programId: summary.programId ? Number(summary.programId) : null,
     yearLevel: summary.yearLevel || pilotYearLevel,
@@ -414,7 +414,7 @@ export function StudentFormDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-balance">
-            {mode === "create" ? "Add Student" : "Edit Student"}
+            {mode === "create" ? "Add student" : "Edit student"}
           </DialogTitle>
           <DialogDescription className="sr-only">
             Step {stepIndex + 1} of {steps.length}: {step.title}
@@ -474,7 +474,7 @@ export function StudentFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          The student uses this email address to sign in.
+                          Used to sign in.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -544,7 +544,7 @@ export function StudentFormDialog({
                     name="contactNumber"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Contact number</FormLabel>
+                        <FormLabel>Phone number</FormLabel>
                         <FormControl>
                           <PhoneInput
                             autoComplete="tel"
@@ -557,7 +557,7 @@ export function StudentFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          Enter 10 digits without the leading 0. The +63 country code is included.
+                          Enter 10 digits after +63, without the leading 0.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -600,7 +600,7 @@ export function StudentFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          Upload a JPG, PNG or WebP up to 2 MB. Leave blank to use the student&apos;s initials.
+                          JPG, PNG, or WebP. Maximum 2 MB. Leave blank to use initials.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -616,7 +616,7 @@ export function StudentFormDialog({
                     name="parentName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Parent or guardian name</FormLabel>
+                        <FormLabel>Guardian name</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Enter parent or guardian name"
@@ -632,7 +632,7 @@ export function StudentFormDialog({
                     name="parentContactNumber"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Parent or guardian contact number</FormLabel>
+                        <FormLabel>Guardian phone</FormLabel>
                         <FormControl>
                           <PhoneInput
                             name={field.name}
@@ -644,7 +644,7 @@ export function StudentFormDialog({
                           />
                         </FormControl>
                         <FormDescription>
-                          Enter 10 digits without the leading 0. The +63 country code is included.
+                          Enter 10 digits after +63, without the leading 0.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -740,7 +740,7 @@ export function StudentFormDialog({
                           String(row.programId) === summary.programId && row.status === "active" && row.assignable
                          ) ? (
                           <FormDescription>
-                            Add an active class grouping for this program in Academic Setup.
+                            Add an active section in Academic setup.
                           </FormDescription>
                         ) : null}
                         <FormMessage />
@@ -790,8 +790,7 @@ export function StudentFormDialog({
                         </Select>
                         {sectionOptions.length === 0 ? (
                           <FormDescription>
-                            No sections are available for this program and year level.
-                            Add class groupings in Academic Setup.
+                            No sections available. Add a section in Academic setup.
                           </FormDescription>
                         ) : null}
                         <FormMessage />
@@ -909,8 +908,7 @@ export function StudentFormDialog({
                       </>
                     ) : (
                       <p className="text-sm text-muted-foreground text-pretty">
-                        Ask the student to select “Forgot your password?” on the
-                        sign-in page to reset their password.
+                        Ask the student to reset their password from the sign-in page.
                       </p>
                     )}
                   </div>
@@ -935,11 +933,11 @@ export function StudentFormDialog({
                         value={summary.contactNumber || "Not provided"}
                       />
                       <SummaryRow
-                        label="Parent or guardian"
+                        label="Guardian"
                         value={summary.parentName || "Not entered"}
                       />
                       <SummaryRow
-                        label="Parent or guardian phone"
+                        label="Guardian phone"
                         value={summary.parentContactNumber || "Not entered"}
                       />
                       <SummaryRow label="Program" value={programLabel} />
@@ -983,7 +981,7 @@ export function StudentFormDialog({
             <DialogFooter className="sm:items-center sm:justify-between">
               {isLastStep ? (
                 <p className="text-sm text-muted-foreground text-pretty sm:mr-auto">
-                  Check the student ID and contact details. Use Back to correct them before saving.
+                  Check the student ID and phone numbers. Use Back to make changes.
                 </p>
               ) : null}
 

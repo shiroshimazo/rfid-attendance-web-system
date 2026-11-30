@@ -10,7 +10,7 @@ import { KpiCards } from "./components/KpiCards"
 import { StudentsSkeleton } from "./components/StudentsSkeleton"
 
 export const metadata: Metadata = {
-  title: "Manage Students",
+  title: "Students",
 }
 
 // Student records change from this page itself, so nothing is cached.
@@ -28,7 +28,7 @@ async function StudentsContent() {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading student records."
+            : "Could not load student records. Try again."
         }
       />
     )
@@ -49,10 +49,10 @@ export default function AdminStudentsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Manage Students
+            Students
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Add students, update their details, assign RFID cards or archive accounts.
+            Manage student accounts, class details, and RFID cards.
           </p>
         </div>
       </div>

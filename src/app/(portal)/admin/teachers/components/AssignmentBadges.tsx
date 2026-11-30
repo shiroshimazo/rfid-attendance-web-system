@@ -21,7 +21,7 @@ function AssignmentRow({ assignment }: { assignment: AssignmentView }) {
       </Badge>
       <Badge
         variant="secondary"
-        title={`Course/Subject: ${assignment.courseName}`}
+        title={`Subject: ${assignment.courseName}`}
       >
         <BookOpen aria-hidden />
         {assignment.courseCode}

@@ -28,7 +28,7 @@ export function EntryFormDialog(props: Props) {
   return <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value) }}>
     <DialogTrigger asChild><Button variant={props.entry ? "outline" : "default"} size={props.entry ? "sm" : "default"} aria-label={props.entry ? `Edit ${props.entry.title}` : "New announcement"}>{props.entry ? "Edit" : "New announcement"}</Button></DialogTrigger>
     <DialogContent className="flex max-h-[90svh] flex-col overflow-hidden sm:max-w-2xl" showCloseButton={!saving} onEscapeKeyDown={event => { if (saving) event.preventDefault() }} onInteractOutside={event => event.preventDefault()}>
-      <DialogHeader className="shrink-0"><DialogTitle>{props.entry ? "Edit announcement" : "New announcement"}</DialogTitle><DialogDescription>{props.entry ? "Complete each step, then review and save your changes. Its publication status stays unchanged." : "Complete each step, then review and save a draft. Publishing is a separate action."}</DialogDescription></DialogHeader>
+      <DialogHeader className="shrink-0"><DialogTitle>{props.entry ? "Edit announcement" : "New announcement"}</DialogTitle><DialogDescription>{props.entry ? "Review and save changes. Publication status stays unchanged." : "Create a draft, then publish it separately."}</DialogDescription></DialogHeader>
       {open && <EntryForm {...props} saving={saving} onSaving={setSaving} onClose={() => setOpen(false)} />}
     </DialogContent>
   </Dialog>
@@ -95,11 +95,11 @@ function EntryForm({ entry, date, today, campuses, saving, onSaving, onClose }: 
       if (!result.ok) { showErrors(result.fieldErrors ?? {}, result.message); return }
       gooeyToast.success(result.message)
       onClose(); router.refresh()
-    } catch { showErrors({}, "The save could not be confirmed. Check the announcement list before trying again.") }
+    } catch { showErrors({}, "Save result unknown. Check the announcement list before retrying.") }
     finally { onSaving(false) }
   }
 
-  const reasonField = <div className="space-y-1.5"><Label htmlFor={`${id}-reason`}>Reason{values.attendanceImpact !== "normal" ? " (required)" : " (optional)"}</Label><Textarea {...a11y("reason")} value={values.reason ?? ""} maxLength={500} placeholder="For example: Storm, Earthquake, Emergency, Semestral break" onChange={event => patch({ reason: event.target.value })} />{error("reason")}</div>
+  const reasonField = <div className="space-y-1.5"><Label htmlFor={`${id}-reason`}>Reason{values.attendanceImpact !== "normal" ? " (required)" : " (optional)"}</Label><Textarea {...a11y("reason")} value={values.reason ?? ""} maxLength={500} placeholder="For example: Storm or semestral break" onChange={event => patch({ reason: event.target.value })} />{error("reason")}</div>
   const descriptionField = <div className="space-y-1.5"><Label htmlFor={`${id}-description`}>Description (optional)</Label><Textarea {...a11y("description")} value={values.description ?? ""} maxLength={5000} rows={3} onChange={event => patch({ description: event.target.value })} />{error("description")}</div>
 
   return <form ref={form} onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col gap-5" aria-busy={saving}>
@@ -126,22 +126,22 @@ function EntryForm({ entry, date, today, campuses, saving, onSaving, onClose }: 
         })}
       </ol>
       <h2 ref={stepHeading} tabIndex={-1} className="text-lg font-semibold outline-none">Step {step + 1} of {calendarCreationSteps.length}: {calendarCreationSteps[step].title}</h2>
-      <p className="text-sm text-muted-foreground">{["Start with the announcement and how it affects attendance.", "Choose who should see this announcement.", "Choose when the announcement applies. Times and location are optional for events.", entry ? "Check the details, then save your changes. Its publication status stays unchanged." : "Check the details, then save your draft. Publish it separately after reviewing recipients."][step]}</p>
+      <p className="text-sm text-muted-foreground">{["Enter the announcement and its attendance effect.", "Choose recipients and campuses.", "Set dates. Event times and location are optional.", entry ? "Review changes. Publication status stays unchanged." : "Save the draft. Review recipients before publishing."][step]}</p>
     </div>
     {message && <p ref={summary} tabIndex={-1} role="alert" className="rounded-md border border-destructive/30 p-3 text-sm text-destructive">{message}</p>}
-    {locked && <p className="rounded-md bg-muted p-3 text-sm">Past attendance scope is locked. To change the remaining schedule, cancel this announcement and create a new one. Title, reason, description, location, and pin remain editable.</p>}
+    {locked && <p className="rounded-md bg-muted p-3 text-sm">Past attendance details are locked. Cancel and create a new announcement to change future dates or scope. You can still edit the title, reason, description, location, and pin.</p>}
     <fieldset disabled={saving} className="min-w-0 space-y-5">
       <div hidden={step !== 0} className="space-y-5">
       <div className="space-y-1.5"><Label htmlFor={`${id}-title`}>Title</Label><Input {...a11y("title")} autoFocus value={values.title} maxLength={160} required onChange={event => patch({ title: event.target.value })} />{error("title")}</div>
       <fieldset disabled={locked} className="space-y-2"><legend className="mb-2 text-sm font-medium">Tags</legend><div className="flex flex-wrap gap-x-4 gap-y-3">
         {calendarTags.map((tag) => <div key={tag} className="flex items-center gap-2"><Checkbox id={`${id}-tag-${tag}`} aria-invalid={Boolean(errors.tags)} aria-describedby={errors.tags ? `${id}-tags-error` : undefined} checked={values.tags.includes(tag)} onCheckedChange={checked => setValues(current => calendarTagChange(current, checked ? [...current.tags, tag] : current.tags.filter(value => value !== tag)))} /><Label htmlFor={`${id}-tag-${tag}`}>{calendarLabels[tag]}</Label></div>)}
       </div>{error("tags")}</fieldset>
-      <p className="rounded-md bg-muted p-3 text-sm">Attendance: <strong>{calendarLabels[values.attendanceImpact]}</strong>. {values.attendanceImpact === "normal" ? "RFID attendance rules stay unchanged." : values.attendanceImpact === "no_classes" ? "RFID taps are not expected. A reason is required." : "Attendance is confirmed in Subject Attendance. A reason is required."}</p>{error("attendanceImpact")}
+      <p className="rounded-md bg-muted p-3 text-sm">Attendance: <strong>{calendarLabels[values.attendanceImpact]}</strong>. {values.attendanceImpact === "normal" ? "RFID attendance stays unchanged." : values.attendanceImpact === "no_classes" ? "RFID taps are not expected. A reason is required." : "Teachers confirm subject attendance. A reason is required."}</p>{error("attendanceImpact")}
       {(values.attendanceImpact !== "normal") && reasonField}
       <details open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} className="space-y-4"><summary className="cursor-pointer text-sm font-medium">Additional details (optional)</summary>{values.attendanceImpact === "normal" && reasonField}{descriptionField}</details>
       </div>
       <div hidden={step !== 1} className="space-y-5">
-      {values.attendanceImpact !== "normal" ? <p className="rounded-md bg-muted p-3 text-sm">Audience: <strong>Everyone</strong>. No-class and online days apply to both teachers and students.</p> : <div className="space-y-1.5"><Label htmlFor={`${id}-audience`}>Audience</Label><Select value={values.audience} disabled={locked || values.attendanceImpact !== "normal"} onValueChange={value => patch({ audience: value as CalendarEntryValues["audience"] })}><SelectTrigger {...a11y("audience")} className="w-full"><SelectValue /></SelectTrigger><SelectContent>{calendarAudiences.map(audience => <SelectItem value={audience} key={audience}>{calendarLabels[audience]}</SelectItem>)}</SelectContent></Select>{values.attendanceImpact !== "normal" && <p className="text-xs text-muted-foreground">No-class and online days apply to both teachers and students.</p>}{error("audience")}</div>}
+      {values.attendanceImpact !== "normal" ? <p className="rounded-md bg-muted p-3 text-sm">Audience: <strong>Everyone</strong>. No classes and Online / manual apply to teachers and students.</p> : <div className="space-y-1.5"><Label htmlFor={`${id}-audience`}>Audience</Label><Select value={values.audience} disabled={locked || values.attendanceImpact !== "normal"} onValueChange={value => patch({ audience: value as CalendarEntryValues["audience"] })}><SelectTrigger {...a11y("audience")} className="w-full"><SelectValue /></SelectTrigger><SelectContent>{calendarAudiences.map(audience => <SelectItem value={audience} key={audience}>{calendarLabels[audience]}</SelectItem>)}</SelectContent></Select>{values.attendanceImpact !== "normal" && <p className="text-xs text-muted-foreground">No classes and Online / manual apply to teachers and students.</p>}{error("audience")}</div>}
       <fieldset disabled={locked} className="space-y-3"><legend className="mb-2 text-sm font-medium">Campuses</legend>
         <div className="flex items-center gap-2"><Checkbox id={`${id}-all-campuses`} checked={allCampuses} onCheckedChange={checked => { setAllCampuses(checked === true); patch({ campuses: [] }) }} /><Label htmlFor={`${id}-all-campuses`}>All campuses</Label></div>
         {!allCampuses && <div className="flex flex-wrap gap-4">{options.map(campus => <div className="flex items-center gap-2" key={campus}><Checkbox id={`${id}-campus-${campus}`} aria-invalid={Boolean(errors.campuses)} aria-describedby={errors.campuses ? `${id}-campuses-error` : undefined} checked={values.campuses.includes(campus)} onCheckedChange={checked => patch({ campuses: checked ? [...values.campuses, campus] : values.campuses.filter(value => value !== campus) })} /><Label htmlFor={`${id}-campus-${campus}`}>{campus}</Label></div>)}</div>}{error("campuses")}
@@ -153,9 +153,9 @@ function EntryForm({ entry, date, today, campuses, saving, onSaving, onClose }: 
         <div className="grid gap-3 sm:grid-cols-2">{(["startsOn", "endsOn"] as const).map(name => <div className="space-y-1.5" key={name}><Label htmlFor={`${id}-${name}`}>{name === "startsOn" ? "Start date" : "End date"}</Label><Input {...a11y(name)} type="date" value={values[name]} onChange={event => patch({ [name]: event.target.value })} />{error(name)}</div>)}</div>
       </fieldset>
       <div hidden={values.attendanceImpact !== "normal"} className="space-y-2"><div className="grid gap-3 sm:grid-cols-2">{(["startTime", "endTime"] as const).map(name => <div className="space-y-1.5" key={name}><Label htmlFor={`${id}-${name}`}>{name === "startTime" ? "Start time (PHT)" : "End time (PHT)"}</Label><Input {...a11y(name)} type="time" disabled={values.attendanceImpact !== "normal"} value={values[name] ?? ""} onChange={event => patch({ [name]: event.target.value || null })} />{error(name)}</div>)}</div>
-      <p className="text-xs text-muted-foreground">Leave both times empty for an all-day entry. Timed events must start and end on the same date.</p>
+      <p className="text-xs text-muted-foreground">Leave times blank for an all-day event. Timed events must start and end on one date.</p>
       </div>
-      {values.attendanceImpact !== "normal" && <p className="text-sm text-muted-foreground">This campus exception applies all day. RFID taps are not expected.</p>}
+      {values.attendanceImpact !== "normal" && <p className="text-sm text-muted-foreground">Applies all day. RFID attendance taps are blocked.</p>}
       <div className="space-y-1.5"><Label htmlFor={`${id}-location`}>Location (optional)</Label><Input {...a11y("location")} value={values.location ?? ""} maxLength={200} onChange={event => patch({ location: event.target.value })} />{error("location")}</div>
       </div>
       <div hidden={step !== lastStep} className="space-y-5">
@@ -171,7 +171,7 @@ function EntryForm({ entry, date, today, campuses, saving, onSaving, onClose }: 
         ].filter(([, value]) => Boolean(value)).map(([label, value]) => <div key={label}><dt className="font-medium">{label}</dt><dd className="whitespace-pre-wrap break-words text-muted-foreground">{value}</dd></div>)}
       </dl>
       <div className="flex items-center gap-2"><Checkbox id={`${id}-pin`} checked={values.isPinned} onCheckedChange={checked => patch({ isPinned: checked === true })} /><Label htmlFor={`${id}-pin`}>Pin to top</Label></div>
-      {entry?.status === "published" && <div className="space-y-1.5"><div className="flex items-center gap-2"><Checkbox id={`${id}-notify`} checked={notifyRecipients} onCheckedChange={checked => setNotifyRecipients(checked === true)} /><Label htmlFor={`${id}-notify`}>Notify recipients</Label></div><p className="text-xs text-muted-foreground">Send an update only when important fields change. Pin-only changes do not send email.</p></div>}
+      {entry?.status === "published" && <div className="space-y-1.5"><div className="flex items-center gap-2"><Checkbox id={`${id}-notify`} checked={notifyRecipients} onCheckedChange={checked => setNotifyRecipients(checked === true)} /><Label htmlFor={`${id}-notify`}>Notify recipients</Label></div><p className="text-xs text-muted-foreground">Email recipients when key details change. Pin changes alone send no email.</p></div>}
       </div>
     </fieldset>
     </div>

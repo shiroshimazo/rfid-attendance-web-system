@@ -59,7 +59,7 @@ export function GroupBreakdownChart({
     <Card data-print="block">
       <CardHeader>
         <CardTitle>
-          Attendance by {grouping === "program" ? "Program" : "Year Level"}
+          Attendance by {grouping === "program" ? "Program" : "Year level"}
         </CardTitle>
         <CardDescription>
           {truncated
@@ -73,7 +73,7 @@ export function GroupBreakdownChart({
           >
             <TabsList aria-label="Group attendance by">
               <TabsTrigger value="program">Program</TabsTrigger>
-              <TabsTrigger value="yearLevel">Year Level</TabsTrigger>
+              <TabsTrigger value="yearLevel">Year level</TabsTrigger>
             </TabsList>
           </Tabs>
         </CardAction>
@@ -134,7 +134,7 @@ export function GroupBreakdownChart({
           <EmptyState
             icon={BarChart3}
             title="No groups to chart"
-            description="Assign programs and year levels to students to see this breakdown."
+            description="Add student class details to see attendance by group."
           />
         )}
       </CardContent>

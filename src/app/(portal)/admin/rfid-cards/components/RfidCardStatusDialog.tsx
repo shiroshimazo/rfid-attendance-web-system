@@ -41,10 +41,10 @@ import {
 } from "@/features/rfid/Schema"
 
 const statusHelp: Record<RfidCardStatus, string> = {
-  Active: "The reader accepts this card and records attendance.",
-  Inactive: "The card is on hold and taps are rejected.",
-  Lost: "The card is missing. Register a replacement for the student.",
-  Deactivated: "The card is retired and kept only for history.",
+  Active: "Allows attendance taps.",
+  Inactive: "On hold. Attendance taps are blocked.",
+  Lost: "Missing card. Register and assign a replacement.",
+  Deactivated: "Retired card. Kept for history.",
 }
 
 export function RfidCardStatusDialog({
@@ -143,7 +143,7 @@ export function RfidCardStatusDialog({
 
             {card && !card.student ? (
               <p className="text-sm text-muted-foreground text-pretty">
-                Assign this card to a student in Manage Students to activate it.
+                Assign this card in Students to activate it.
               </p>
             ) : null}
 
@@ -152,8 +152,7 @@ export function RfidCardStatusDialog({
                 aria-live="polite"
                 className="rounded-md border border-amber-600/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:border-amber-400/25 dark:text-amber-300"
               >
-                Any other active card held by this student is deactivated, since
-                only one card can stay active.
+                Activating this card deactivates the student’s other active card.
               </p>
             ) : null}
 

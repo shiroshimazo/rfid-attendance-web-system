@@ -33,16 +33,16 @@ export interface ArchiveTarget {
 const nouns: Record<CatalogKind, string> = {
   program: "program",
   course: "subject",
-  section: "class grouping",
+  section: "section",
 }
 
 const archiveEffects: Record<CatalogKind, string> = {
   program:
-    "moves behind the Archived filter and out of every picker. Attendance already confirmed keeps the program code it recorded.",
+    "will appear under Archived and cannot be assigned. Confirmed attendance keeps its program code.",
   course:
-    "leaves the teacher assignment and subject schedule pickers. Attendance already confirmed keeps the code and name it recorded.",
+    "cannot be assigned to teachers or schedules. Confirmed attendance keeps its subject details.",
   section:
-    "leaves the student and teacher pickers. Records already placed in it keep their section, year level, and campus.",
+    "cannot be assigned to students or teachers. Existing records keep their class details.",
 }
 
 /** Archive or restore one catalog entry. Nothing is ever deleted. */
@@ -103,7 +103,7 @@ export function ArchiveDialog({
             {target
               ? archiving
                 ? `${target.name} ${archiveEffects[target.kind]}`
-                : `${target.name} returns to the active catalog and to the pickers that offer it.`
+                : `${target.name} becomes active and available for assignment.`
               : ""}
           </AlertDialogDescription>
         </AlertDialogHeader>

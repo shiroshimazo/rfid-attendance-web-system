@@ -59,8 +59,8 @@ export function StudentArchiveDialog({
           </AlertDialogTitle>
           <AlertDialogDescription className="text-pretty">
             {archiving
-              ? `${student?.fullName ?? "This student"} keeps their attendance history, but can no longer sign in, and their active RFID card is deactivated.`
-              : `${student?.fullName ?? "This student"} can sign in again. Re-issue an RFID card to resume attendance tapping.`}
+              ? `${student?.fullName ?? "This student"} keeps their attendance history. Sign-in stops and the active RFID card is deactivated.`
+              : `${student?.fullName ?? "This student"} can sign in again. Assign an RFID card to resume attendance taps.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

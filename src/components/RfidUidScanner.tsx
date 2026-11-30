@@ -35,7 +35,7 @@ export function RfidUidScanner({ onScan, onBusyChange }: {
       })
       if (!controller.signal.aborted) {
         onScan(uid)
-        setMessage("UID captured. Check the student, then register the card.")
+        setMessage("RFID number captured. Check it, then register the card.")
       }
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -60,7 +60,7 @@ export function RfidUidScanner({ onScan, onBusyChange }: {
       active.current?.abort()
       setMessage("Scan cancelled. Dismiss the port picker if it is still open.")
     }}>Stop scan</Button>}
-    <p className="text-sm text-muted-foreground">Close Arduino Serial Monitor before scanning. Manual UID entry is also available.</p>
+    <p className="text-sm text-muted-foreground">Close Arduino Serial Monitor before scanning. You can also type the RFID number.</p>
     <p role="status" className="text-sm text-muted-foreground">{message}</p>
   </div>
 }

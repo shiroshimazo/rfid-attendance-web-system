@@ -99,8 +99,7 @@ export function RfidCardRegisterDialog({
         <DialogHeader>
           <DialogTitle>Register RFID card</DialogTitle>
           <DialogDescription className="text-pretty">
-            Record the UID reported by the reader. Hand the card to a student in
-            Manage Students; the reader accepts it once it is assigned.
+            Register the card, then assign it in Students to allow attendance taps.
           </DialogDescription>
         </DialogHeader>
 
@@ -115,7 +114,7 @@ export function RfidCardRegisterDialog({
               name="rfidNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>RFID card UID</FormLabel>
+                  <FormLabel>RFID number</FormLabel>
                   <FormControl>
                     <Input
                       autoComplete="off"
@@ -126,9 +125,7 @@ export function RfidCardRegisterDialog({
                     />
                   </FormControl>
                   <FormDescription>
-                    Enter the hexadecimal UID reported by your reader, or scan the
-                    card over USB. Colons, hyphens, or spaces between bytes are
-                    accepted. Keep leading zeros.
+                    Enter the hexadecimal UID or scan via USB. Separators are allowed. Keep leading zeros.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -164,7 +161,7 @@ export function RfidCardRegisterDialog({
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      A card becomes active when Manage Students assigns it.
+                      Assign the card in Students to activate it.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

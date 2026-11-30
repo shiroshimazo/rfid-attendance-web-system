@@ -52,31 +52,31 @@ export function ReportKpiCard({ kpis, sessionDays, index }: {
   return [
       <KpiCard
         key="0"
-        label="Current Active Students"
+        label="Active students"
         value={<SlidingNumber value={kpis.totalStudents} />}
         icon={UsersRound}
-        detail={`${kpis.representedStudents} students have records in this range, including retained history.`}
+        detail={`${kpis.representedStudents} students have records, including archived students.`}
       />,
       <KpiCard
         key="1"
-        label="Total Present"
+        label="Total present"
         value={<SlidingNumber value={kpis.totalPresent} />}
         icon={UserRoundCheck}
-        detail={`Time-ins recorded across ${dayLabel}, late arrivals included.`}
+        detail={`Time in recorded across ${dayLabel}, late arrivals included.`}
       />,
       <KpiCard
         key="2"
-        label="Total Absent"
+        label="Total absent"
         value={<SlidingNumber value={kpis.totalAbsent} />}
         icon={UserRoundX}
         detail={`Recorded absences across ${dayLabel}.`}
       />,
       <KpiCard
         key="3"
-        label="RFID Scans"
+        label="RFID taps"
         value={<SlidingNumber value={kpis.rfidScans} />}
         icon={ScanLine}
-        detail="Captured time-ins plus time-outs in this range; historical status values excluded."
+        detail="Time in and time out combined. Excludes historical attendance statuses."
       />
   ][index]
 }

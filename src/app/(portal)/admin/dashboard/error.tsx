@@ -9,7 +9,7 @@ export default function AdminDashboardError({ error }: { error: Error }) {
         title="Dashboard data could not be loaded"
         message={
           error.message ||
-          "The dashboard failed to render. Try again, and check the Supabase connection if the problem persists."
+          "Refresh and try again. If this continues, contact your administrator."
         }
       />
     </div>

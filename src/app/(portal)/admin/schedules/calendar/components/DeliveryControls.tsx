@@ -18,7 +18,7 @@ export function DeliveryControl({ target, today, open: controlledOpen, onOpenCha
   const [ok, setOk] = React.useState(false)
   const router = useRouter()
   const id = React.useId()
-  const label = target ? "id" in target ? "Retry email" : "Retry batch" : "Sync attendance marks"
+  const label = target ? "id" in target ? "Retry email" : "Retry batch" : "Sync exceptions"
   function changeOpen(value: boolean) {
     if (pending) return
     if (controlledOpen === undefined) setInternalOpen(value)
@@ -34,15 +34,15 @@ export function DeliveryControl({ target, today, open: controlledOpen, onOpenCha
       const result = target ? await retryCalendarEmailAction(target) : await syncAttendanceMarksAction(String(data.get("from")), String(data.get("to")))
       setMessage(result.message); setOk(result.ok)
       if (result.ok) router.refresh()
-    } catch { setMessage("The result could not be confirmed. Refresh and check the records before trying again.") }
+    } catch { setMessage("Result unknown. Refresh and check the records before retrying.") }
     finally { setPending(false) }
   }
   return <Dialog open={open} onOpenChange={changeOpen}>
     {controlledOpen === undefined && <DialogTrigger asChild><Button size="sm" variant="outline">{label}</Button></DialogTrigger>}
     <DialogContent showCloseButton={!pending} onEscapeKeyDown={event => { if (pending) event.preventDefault() }} onInteractOutside={event => event.preventDefault()}>
-      <DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>{target ? "This sends stored emails again to eligible failed recipients. Sent, pending, and uncertain attempts are excluded. A batch retry includes all eligible failures in that batch, even outside these filters." : "Reconcile calendar exceptions for active students across all campuses. Dates before today in Manila are preserved. Existing RFID and SMS records remain unchanged."}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>{target ? "Resend failed emails only. Sent, pending, and unknown results are excluded. Batch retries include eligible failures outside these filters." : "Update calendar exceptions for active students at all campuses. Past dates (PHT), RFID taps, and SMS records stay unchanged."}</DialogDescription></DialogHeader>
       <form onSubmit={submit} className="space-y-4" aria-busy={pending}>
-        {!target && <fieldset disabled={pending || ok} className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label htmlFor={`${id}-from`}>From date</Label><Input id={`${id}-from`} name="from" type="date" defaultValue={today} required /></div><div className="space-y-2"><Label htmlFor={`${id}-to`}>To date</Label><Input id={`${id}-to`} name="to" type="date" defaultValue={today} required /></div><p className="text-sm text-muted-foreground sm:col-span-2">Choose up to 366 days. Past dates are not recalculated.</p></fieldset>}
+        {!target && <fieldset disabled={pending || ok} className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label htmlFor={`${id}-from`}>From date</Label><Input id={`${id}-from`} name="from" type="date" defaultValue={today} required /></div><div className="space-y-2"><Label htmlFor={`${id}-to`}>To date</Label><Input id={`${id}-to`} name="to" type="date" defaultValue={today} required /></div><p className="text-sm text-muted-foreground sm:col-span-2">Choose up to 366 days. Past dates stay unchanged.</p></fieldset>}
         {target && <p className="break-all text-sm">{"id" in target ? `Delivery #${target.id}` : `Batch ${target.batchId}`}</p>}
         {message && <p role={ok ? "status" : "alert"} className={ok ? "text-sm" : "text-sm text-destructive"}>{message}</p>}
         <DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => changeOpen(false)}>Close</Button><Button type="submit" disabled={pending || ok}>{pending ? "Working…" : label}</Button></DialogFooter>

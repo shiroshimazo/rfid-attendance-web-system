@@ -40,8 +40,7 @@ export function StudentViewDialog({
             <DialogHeader>
               <DialogTitle>Student details</DialogTitle>
               <DialogDescription>
-                Personal record, parent contact, academic placement, and RFID
-                cards.
+                Profile, guardian contact, class details, and RFID cards.
               </DialogDescription>
             </DialogHeader>
 
@@ -64,7 +63,7 @@ export function StudentViewDialog({
             <Separator />
 
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">Academic placement</h3>
+              <h3 className="text-sm font-semibold">Class details</h3>
               <div className="flex flex-wrap gap-1.5">
                 <Badge variant="outline" className="border-primary/25 bg-primary/5">
                   {student.programCode}
@@ -98,11 +97,11 @@ export function StudentViewDialog({
               <DetailRow label="Address" value={student.address ?? "—"} />
               <DetailRow label="Email address" value={student.email} />
               <DetailRow
-                label="Parent or guardian"
+                label="Guardian"
                 value={student.parentName}
               />
               <DetailRow
-                label="Parent contact number"
+                label="Guardian phone"
                 value={student.parentContactNumber}
               />
             </dl>
@@ -113,7 +112,7 @@ export function StudentViewDialog({
               <h3 className="text-sm font-semibold">RFID cards</h3>
               {student.cards.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No card has been assigned yet.
+                  No RFID card assigned.
                 </p>
               ) : (
                 <ul className="space-y-1.5">

@@ -18,10 +18,10 @@ import { formatTimestamp } from "@/lib/Format"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
 
 const restoreDetails: Record<ArchiveCategory, string> = {
-  students: "The student can sign in again. Re-issue an RFID card to resume attendance tapping. Review subject enrollment before taking attendance.",
-  teachers: "The teacher can sign in again and their retained assignments become active. Review their subject schedules before taking attendance.",
-  subject_schedules: "This session becomes active with its retained enrollment. Its original teacher and assignment must still be active, and its time must be available. Review enrollment after restoring.",
-  class_schedules: "This weekday becomes active at its saved start time and grace period. It will be used to determine whether future RFID taps are late.",
+  students: "Restores sign-in access. Assign an RFID card and review subject enrollment before taking attendance.",
+  teachers: "Restores sign-in access and saved assignments. Review subject schedules before taking attendance.",
+  subject_schedules: "Restores this session and saved enrollment. The teacher and assignment must be active, with no time conflict. Review enrollment afterward.",
+  class_schedules: "Restores this day’s start time and grace period for future late RFID checks.",
 }
 
 export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
@@ -68,7 +68,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
         {directory[key].error ? <DataErrorCard title={`${label} archives could not be loaded`} message={directory[key].error!} /> : <Card>
           <CardHeader>
             <CardTitle>Archived {label.toLowerCase()}</CardTitle>
-            <CardDescription>Archive dates and reasons are shown when recorded. Older records may have no archive details.</CardDescription>
+            <CardDescription>Archive dates and reasons appear when available.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="relative max-w-md">
@@ -76,7 +76,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
                 label={`Search archived ${label.toLowerCase()}`}
                 value={search}
                 onValueChange={value => { setSearch(value); setPage(1) }}
-                placeholder="Search name, ID, section or reason?"
+                placeholder="Search name, ID, section or reason"
                 size="lg"
               />
             </div>
@@ -97,7 +97,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
             </> : <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-12 text-center">
               <Archive aria-hidden className="size-8 text-muted-foreground" />
               <h2 className="font-medium">{search.length ? "No matching records" : `No archived ${label.toLowerCase()}`}</h2>
-              <p className="text-sm text-muted-foreground">{search.length ? "Try another name, ID or section." : "Records will appear here when they are archived."}</p>
+              <p className="text-sm text-muted-foreground">{search.length ? "Try another name, ID or section." : "Archived records appear here."}</p>
             </div>}
           </CardContent>
         </Card>}
@@ -112,7 +112,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
         {restoreError && <p role="alert" className="text-sm text-destructive">{restoreError}</p>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={restore} disabled={pending}>{pending && <Loader2 aria-hidden className="animate-spin" />}{pending ? "Restoring?" : "Restore record"}</AlertDialogAction>
+          <AlertDialogAction onClick={restore} disabled={pending}>{pending && <Loader2 aria-hidden className="animate-spin" />}{pending ? "Restoring…" : "Restore record"}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

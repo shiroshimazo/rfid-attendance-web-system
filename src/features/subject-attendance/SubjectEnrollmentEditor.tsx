@@ -20,8 +20,8 @@ export function SubjectEnrollmentEditor({ schedules, students, enrollments }: {
   const schedule = schedules.find(row => String(row.id) === selected && row.status === "active")
   return <Card>
     <CardHeader>
-      <CardTitle>Student Subject Enrollment</CardTitle>
-      <CardDescription>Assign each student to the subject sessions they attend. Enrolled students appear on the teacher’s sheet even without RFID taps. New schedules start with an empty roster.</CardDescription>
+      <CardTitle>Student subject enrollment</CardTitle>
+      <CardDescription>Choose students for each subject session. Students appear on the teacher’s attendance sheet without RFID taps. New sessions have no enrolled students.</CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
       <Label htmlFor="enrollment-schedule">Subject session</Label>
@@ -32,7 +32,7 @@ export function SubjectEnrollmentEditor({ schedules, students, enrollments }: {
         </option>)}
       </select>
       {schedule ? <EnrollmentForm key={`${schedule.id}:${schedule.roster_version}`} schedule={schedule} students={students} enrollments={enrollments} />
-        : <p className="text-sm text-muted-foreground">Select an active subject session to manage its students.</p>}
+        : <p className="text-sm text-muted-foreground">Select a subject session to manage enrollment.</p>}
     </CardContent>
   </Card>
 }
@@ -61,7 +61,7 @@ function EnrollmentForm({ schedule, students, enrollments }: {
   }
 
   return <div className="space-y-4">
-    <p className="text-sm tabular-nums" aria-live="polite">{selected.size} students selected. Removing enrollment preserves saved attendance history.</p>
+    <p className="text-sm tabular-nums" aria-live="polite">{selected.size} students selected. Removing students keeps their attendance history.</p>
     <SearchTagInput label="Search students for enrollment" value={search} onValueChange={value => { setSearch(value); setPage(1) }} placeholder="Search name, ID, section or campus" />
     <div className="overflow-x-auto rounded-lg border">
       <Table aria-label="Student subject enrollment">

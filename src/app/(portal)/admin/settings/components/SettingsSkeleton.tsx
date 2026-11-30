@@ -23,7 +23,7 @@ function FieldSkeleton({
 /** Mirrors the admin information card: photo row, two-column grid, footer. */
 function ProfileCardSkeleton() {
   return (
-    <Card aria-busy="true" aria-label="Loading admin information">
+    <Card aria-busy="true" aria-label="Loading admin profile">
       <CardHeader>
         <Skeleton className="h-5 w-40" />
         <Skeleton className="mt-2 h-4 w-64" />

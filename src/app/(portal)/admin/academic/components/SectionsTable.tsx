@@ -105,7 +105,7 @@ function archiveTarget(section: SectionView): ArchiveTarget {
       [section.students, "student", "students"],
       [section.assignments, "active teaching assignment", "active teaching assignments"],
     ],
-    "this grouping"
+    "this section"
   )
 
   return {
@@ -115,11 +115,11 @@ function archiveTarget(section: SectionView): ArchiveTarget {
     archived,
     blocked:
       archived && section.programStatus === "archived"
-        ? `Restore ${section.programCode} first. Its class groupings cannot return while the program is archived.`
+        ? `Restore ${section.programCode} first. Its sections cannot be restored while the program is archived.`
         : null,
     impact:
       !archived && inUse
-        ? `${inUse} They keep their placement; the grouping is just no longer offered for new picks.`
+        ? `${inUse} Existing assignments stay. New assignments cannot use this section.`
         : null,
   }
 }
@@ -147,7 +147,7 @@ export function SectionsTable({
   const [editing, setEditing] = React.useState<SectionView | null>(null)
   const [archiving, setArchiving] = React.useState<ArchiveTarget | null>(null)
 
-  // New groupings can only join programs that are still in the catalog.
+  // New sections can only join programs that are still in the catalog.
   const openPrograms = React.useMemo(
     () => programs.filter((row) => row.status !== "archived"),
     [programs]
@@ -185,7 +185,7 @@ export function SectionsTable({
   const start = (currentPage - 1) * pageSize
   const visible = sorted.slice(start, start + pageSize)
 
-  // New groupings start under the program being browsed, else the pilot program.
+  // New sections start under the program being browsed, else the pilot program.
   const defaultProgramId = openPrograms.some((row) => String(row.id) === program)
     ? program
     : String(openPrograms.find((row) => row.isPilot)?.id ?? "")
@@ -197,10 +197,9 @@ export function SectionsTable({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Class Groupings</CardTitle>
+        <CardTitle>Sections</CardTitle>
         <CardDescription className="text-pretty">
-          Year level, section, and campus combinations offered in the student
-          and teacher pickers. Active groupings under active programs can be assigned.
+          Manage sections by program, year level, and campus.
         </CardDescription>
         <CardAction>
           <Button
@@ -209,7 +208,7 @@ export function SectionsTable({
             disabled={openPrograms.length === 0}
           >
             <Plus aria-hidden />
-            Add Class Grouping
+            Add section
           </Button>
         </CardAction>
       </CardHeader>
@@ -217,7 +216,7 @@ export function SectionsTable({
       <CardContent className="space-y-4">
         <FiltersBar
           idPrefix="section"
-          searchLabel="Search class groupings"
+          searchLabel="Search sections"
           searchPlaceholder="Search section, year level, or campus"
           search={search}
           onSearchChange={(value) => {
@@ -248,18 +247,18 @@ export function SectionsTable({
             icon={sections.length > 0 ? Search : Layers}
             title={
               sections.length > 0
-                ? "No matching class groupings"
-                : "No class groupings yet"
+                ? "No matching sections"
+                : "No sections yet"
             }
             description={
               sections.length > 0
-                ? "Adjust the search text, program, or status. Archived groupings appear under the Archived status."
-                : "Add a class grouping so it can be offered in the student and teacher pickers."
+                ? "Change the search, program, or status. Choose Archived to view archived sections."
+                : "Add a section for students and teachers."
             }
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border">
-            <Table aria-label="Class groupings">
+            <Table aria-label="Sections">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader
@@ -278,7 +277,7 @@ export function SectionsTable({
                   />
                   <SortableHeader
                     column="yearLevel"
-                    label="Year Level"
+                    label="Year level"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 lg:table-cell"
@@ -372,12 +371,12 @@ export function SectionsTable({
                               {archived ? (
                                 <>
                                   <ArchiveRestore aria-hidden />
-                                  Restore class grouping
+                                  Restore section
                                 </>
                               ) : (
                                 <>
                                   <Archive aria-hidden />
-                                  Archive class grouping
+                                  Archive section
                                 </>
                               )}
                             </DropdownMenuItem>
@@ -401,7 +400,7 @@ export function SectionsTable({
           >
             Showing {formatNumber(start + 1)} to{" "}
             {formatNumber(start + visible.length)} of{" "}
-            {formatNumber(sorted.length)} class groupings
+            {formatNumber(sorted.length)} sections
           </p>
           <TablePagination
             page={currentPage}

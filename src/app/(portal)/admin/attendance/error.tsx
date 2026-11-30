@@ -9,7 +9,7 @@ export default function AdminAttendanceError({ error }: { error: Error }) {
         title="Attendance records could not be loaded"
         message={
           error.message ||
-          "The attendance panel failed to render. Try again, and check the Supabase connection if the problem persists."
+          "Refresh and try again. If this continues, contact your administrator."
         }
       />
     </div>

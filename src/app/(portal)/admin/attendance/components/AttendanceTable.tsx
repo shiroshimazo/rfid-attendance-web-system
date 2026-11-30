@@ -126,7 +126,7 @@ export function AttendanceTable({
       <CardHeader>
         <CardTitle>Attendance records</CardTitle>
         <CardDescription>
-          Time-in and time-out taps for {readableDate}.
+          RFID taps for {readableDate}.
         </CardDescription>
       </CardHeader>
 
@@ -139,8 +139,8 @@ export function AttendanceTable({
             }
             description={
               hasStudents
-                ? "Adjust the search text, date, or filters to widen the results."
-                : "Add students to the directory before attendance can be tracked."
+                ? "Change the search, date, or filters."
+                : "Add students to start tracking attendance."
             }
           />
         ) : (
@@ -150,7 +150,7 @@ export function AttendanceTable({
                 <TableRow className="bg-muted/50">
                   <SortableHeader
                     column="name"
-                    label="Student Name"
+                    label="Student name"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
@@ -164,7 +164,7 @@ export function AttendanceTable({
                   />
                   <SortableHeader
                     column="yearLevel"
-                    label="Year Level"
+                    label="Year level"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 lg:table-cell"
@@ -178,21 +178,21 @@ export function AttendanceTable({
                   />
                   <SortableHeader
                     column="status"
-                    label="Attendance Status"
+                    label="Attendance status"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
                   />
                   <SortableHeader
                     column="timeIn"
-                    label="Time In"
+                    label="Time in"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 sm:table-cell"
                   />
                   <SortableHeader
                     column="timeOut"
-                    label="Time Out"
+                    label="Time out"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 sm:table-cell"

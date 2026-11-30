@@ -21,37 +21,37 @@ export function KpiCards({ teachers }: { teachers: TeacherView[] }) {
 
   const cards = [
     {
-      label: "Total Teachers",
+      label: "Total teachers",
       value: teachers.length,
       icon: UsersRound,
-      detail: "All teacher accounts, including archived accounts.",
+      detail: "Includes archived accounts.",
     },
     {
-      label: "Active Teachers",
+      label: "Active teachers",
       value: counts.active,
       icon: UserRoundCheck,
-      detail: "Teacher accounts with active status.",
+      detail: "Teachers with active accounts.",
     },
     {
-      label: "Inactive Teachers",
+      label: "Inactive teachers",
       value: counts.inactive,
       icon: UserRoundX,
-      detail: "Teacher accounts with inactive status.",
+      detail: "Teachers with inactive accounts.",
     },
     {
-      label: "Archived Teachers",
+      label: "Archived teachers",
       value: counts.archived,
       icon: Archive,
-      detail: "Archived teacher accounts retained in the directory.",
+      detail: "Archived accounts kept for history.",
     },
     {
-      label: "Assigned Teachers",
+      label: "Assigned teachers",
       value: assigned,
       icon: ClipboardCheck,
-      detail: "Active teachers with at least one active assignment.",
+      detail: "Active teachers with active assignments.",
     },
     {
-      label: "Unassigned Teachers",
+      label: "Unassigned teachers",
       value: counts.active - assigned,
       icon: ClipboardList,
       detail: "Active teachers with no active assignments.",

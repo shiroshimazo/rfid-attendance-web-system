@@ -55,28 +55,28 @@ export function KpiCards({ kpis }: { kpis: AcademicKpis }) {
       className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4"
     >
       <KpiCard
-        label="Active Programs"
+        label="Active programs"
         value={<SlidingNumber value={kpis.activePrograms} />}
         icon={GraduationCap}
         detail={`${formatNumber(kpis.archivedPrograms)} archived. Active programs are available for assignment.`}
       />
       <KpiCard
-        label="Active Subjects"
+        label="Active subjects"
         value={<SlidingNumber value={kpis.activeCourses} />}
         icon={BookOpen}
-        detail={`${formatNumber(kpis.assignableCourses)} under active programs, offered to teacher assignments and schedules.`}
+        detail={`${formatNumber(kpis.assignableCourses)} under active programs, available for assignments and schedules.`}
       />
       <KpiCard
-        label="Class Groupings"
+        label="Sections"
         value={<SlidingNumber value={kpis.activeSections} />}
         icon={Layers}
         detail={`${formatNumber(kpis.assignableSections)} can be assigned to students and teachers.`}
       />
       <KpiCard
-        label="Unavailable Entries"
+        label="Unavailable entries"
         value={<SlidingNumber value={kpis.unavailableEntries} />}
         icon={Library}
-        detail="Active subjects and groupings whose programs are inactive or archived."
+        detail="Active subjects and sections under inactive or archived programs."
       />
     </section>
   )

@@ -46,7 +46,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/Table"
-import { pilotProgramCode } from "@/features/academic/Pilot"
 import {
   matchesStatusFilter,
   usageSentence,
@@ -191,9 +190,7 @@ export function SubjectsTable({
       <CardHeader>
         <CardTitle>Subjects</CardTitle>
         <CardDescription className="text-pretty">
-          Subjects offered under each program. Active {pilotProgramCode}{" "}
-          subjects appear in teacher assignment pickers right away; archived
-          subjects leave every picker.
+          Manage subjects for teaching assignments and subject schedules.
         </CardDescription>
         <CardAction>
           <Button
@@ -202,7 +199,7 @@ export function SubjectsTable({
             disabled={openPrograms.length === 0}
           >
             <Plus aria-hidden />
-            Add Subject
+            Add subject
           </Button>
         </CardAction>
       </CardHeader>
@@ -242,8 +239,8 @@ export function SubjectsTable({
             title={courses.length > 0 ? "No matching subjects" : "No subjects yet"}
             description={
               courses.length > 0
-                ? "Adjust the search text, program, or status. Archived subjects appear under the Archived status."
-                : "Add a subject to a program so teachers can be assigned to it."
+                ? "Change the search, program, or status. Choose Archived to view archived subjects."
+                : "Add a subject to assign teachers."
             }
           />
         ) : (

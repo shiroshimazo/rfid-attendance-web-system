@@ -39,7 +39,7 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading attendance records."
+            : "Could not load attendance records. Try again."
         }
       />
     )
@@ -49,7 +49,8 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <h2 className="text-lg font-semibold">Daily RFID evidence (separate from subject attendance)</h2>
+      <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
+      <p className="text-sm text-muted-foreground">RFID taps record campus attendance. Teachers confirm subject attendance separately.</p>
       <KpiCards kpis={data.kpis} readableDate={readableDate} />
       <FiltersBar query={data.query} options={data.options} />
       <AttendanceTable
@@ -85,7 +86,7 @@ export default async function AdminAttendancePage({
             Attendance
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Campus-wide RFID attendance transactions for{" "}
+            Campus RFID attendance for{" "}
             {readableDateOf(query.date)}.
           </p>
         </div>

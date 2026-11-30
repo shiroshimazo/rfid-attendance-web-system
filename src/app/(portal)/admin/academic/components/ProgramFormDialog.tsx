@@ -107,18 +107,18 @@ export function ProgramFormDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {program ? `Edit Program · ${program.code}` : "Add Program"}
+            {program ? `Edit Program · ${program.code}` : "Add program"}
           </DialogTitle>
           <DialogDescription className="text-pretty">
             {program
-              ? "Changes update the catalog only. Attendance already confirmed keeps the program code it recorded."
-              : "Add a degree program to the academic catalog."}
+              ? "Update this program. Confirmed attendance keeps its original program code."
+              : "Add a degree program."}
           </DialogDescription>
         </DialogHeader>
 
         {!locked ? (
           <PilotNotice>
-            Active programs are available in student and teacher forms. Add class groupings for student placement and subjects for teaching assignments.
+            Active programs need sections for students and subjects for teacher assignments.
           </PilotNotice>
         ) : null}
 
@@ -133,7 +133,7 @@ export function ProgramFormDialog({
                 <LockedField
                   label="Program code"
                   value={program?.code ?? pilotProgramCode}
-                  description="The pilot lock matches this code, so it cannot change while the pilot runs."
+                  description="This code stays fixed during the pilot."
                 />
               ) : (
                 <FormField

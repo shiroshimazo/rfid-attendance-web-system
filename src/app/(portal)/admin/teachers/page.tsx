@@ -10,7 +10,7 @@ import { KpiCards } from "./components/KpiCards"
 import { TeachersSkeleton } from "./components/TeachersSkeleton"
 
 export const metadata: Metadata = {
-  title: "Manage Teachers",
+  title: "Teachers",
 }
 
 // Teacher records change from this page itself, so nothing is cached.
@@ -28,7 +28,7 @@ async function TeachersContent() {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading teacher records."
+            : "Could not load teacher records. Try again."
         }
       />
     )
@@ -49,11 +49,10 @@ export default function AdminTeachersPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Manage Teachers
+            Teachers
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Create, update, and archive teacher accounts, and keep their program
-            and course assignments current.
+            Manage teacher accounts and subject assignments.
           </p>
         </div>
       </div>

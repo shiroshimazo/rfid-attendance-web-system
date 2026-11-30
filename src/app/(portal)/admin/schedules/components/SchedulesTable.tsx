@@ -163,9 +163,7 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
       <CardHeader>
         <CardTitle>Class schedules</CardTitle>
         <CardDescription>
-          Late cutoff is the class start plus the grace window, in Philippines
-          Time. Schedules are never deleted, so a missing row always means the
-          section is deliberately outside the late rule.
+          Late cutoff = start time + grace period. All times use Philippine time (PHT).
         </CardDescription>
       </CardHeader>
 
@@ -173,7 +171,7 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
         {directory.unscheduledSections.length > 0 ? (
           <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground text-pretty">
             No schedule row yet for {directory.unscheduledSections.join(", ")}.
-            Taps in those sections are recorded as Present.
+            Those sections have no late cutoff; taps count as Present.
           </p>
         ) : null}
 
@@ -187,8 +185,8 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
             }
             description={
               directory.totalSections > 0
-                ? "Adjust the search text, session, or class day to widen the results."
-                : "Run the pilot schedules migration before sections can be flagged Late."
+                ? "Change the search, session, or class day."
+                : "Set up class schedules to apply late cutoffs."
             }
           />
         ) : (
@@ -211,17 +209,17 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
                     className="hidden px-3 sm:table-cell"
                   />
                   <TableHead className="hidden px-3 lg:table-cell">
-                    Class Days
+                    Class days
                   </TableHead>
                   <SortableHeader
                     column="timeStart"
-                    label="Time Start"
+                    label="Start time"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
                   />
                   <TableHead className="hidden px-3 xl:table-cell">
-                    Time End
+                    End time
                   </TableHead>
                   <SortableHeader
                     column="graceMinutes"
@@ -232,7 +230,7 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
                   />
                   <SortableHeader
                     column="lateCutoff"
-                    label="Late Cutoff"
+                    label="Late cutoff"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"

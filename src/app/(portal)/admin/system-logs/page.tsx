@@ -16,7 +16,7 @@ import { formatTimestamp } from "@/lib/Format"
 
 import { LogSearchField } from "./components/LogSearchField"
 
-export const metadata: Metadata = { title: "System Logs" }
+export const metadata: Metadata = { title: "System logs" }
 export const dynamic = "force-dynamic"
 const selectClass = "h-10 w-full rounded-md border bg-background px-3 text-sm"
 
@@ -31,16 +31,16 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
   return <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
     <LiveRefresh channel="live-admin-system-logs" tables={["system_logs"]} />
     <div className="space-y-1">
-      <h1 className="text-2xl font-semibold tracking-tight">System Logs</h1>
-      <p className="text-sm text-muted-foreground">Record changes and action results across the system. Times are shown in Philippines time. Logs start when logging is enabled.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">System logs</h1>
+      <p className="text-sm text-muted-foreground">Track system changes and results in Philippine time (PHT). Records start when logging is enabled.</p>
     </div>
     <Card><CardContent className="pt-6">
       <form key={JSON.stringify(query)} action="/admin/system-logs" method="get" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         <LogSearchField defaultTerms={query.search} />
         <div className="space-y-2"><Label htmlFor="log-entity">Category</Label><select id="log-entity" name="entity" defaultValue={query.entity} className={selectClass}><option value="all">All categories</option>{logEntities.map(entity => <option key={entity} value={entity}>{logLabel(entity)}</option>)}</select></div>
         <div className="space-y-2"><Label htmlFor="log-outcome">Result</Label><select id="log-outcome" name="outcome" defaultValue={query.outcome} className={selectClass}><option value="all">All results</option>{logOutcomes.map(outcome => <option key={outcome} value={outcome}>{logLabel(outcome)}</option>)}</select></div>
-        <div className="space-y-2"><Label htmlFor="log-from">From</Label><DatePickerField id="log-from" name="from" defaultValue={query.from} className="h-10" /></div>
-        <div className="space-y-2"><Label htmlFor="log-to">To</Label><DatePickerField id="log-to" name="to" defaultValue={query.to} className="h-10" /></div>
+        <div className="space-y-2"><Label htmlFor="log-from">From date</Label><DatePickerField id="log-from" name="from" defaultValue={query.from} className="h-10" /></div>
+        <div className="space-y-2"><Label htmlFor="log-to">To date</Label><DatePickerField id="log-to" name="to" defaultValue={query.to} className="h-10" /></div>
         <div className="flex gap-2 sm:col-span-2"><Button type="submit" className="min-h-10">Apply filters</Button><Button asChild variant="outline" className="min-h-10"><Link href="/admin/system-logs">Reset</Link></Button></div>
       </form>
     </CardContent></Card>

@@ -74,7 +74,7 @@ function StatusField({ form }: { form: UseFormReturn<SectionStatusFormValues> })
             </SelectContent>
           </Select>
           <FormDescription>
-            Inactive groupings stay in the catalog but leave the pickers.
+            Inactive sections stay saved but cannot be assigned.
           </FormDescription>
           <FormMessage />
         </FormItem>
@@ -163,18 +163,18 @@ function SectionEditor({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{section ? `Edit Class Grouping - Section ${section.sectionCode}` : "Add Class Grouping"}</DialogTitle>
+        <DialogTitle>{section ? `Edit section ${section.sectionCode}` : "Add section"}</DialogTitle>
         <DialogDescription className="text-pretty">
           {section
             ? "Update the program, year level, section, campus, or status."
-            : "One year level, section, and campus combination for the student and teacher pickers."}
+            : "Add a section for students and teachers."}
         </DialogDescription>
       </DialogHeader>
 
       <PilotNotice>
         {section
-          ? "Changes update current students, teaching assignments, and schedules together. Recorded attendance keeps its original details. Moving programs requires matching subject codes in the destination program."
-          : "Active groupings under active programs are available to students and teachers."}
+          ? "Changes update students, assignments, and schedules. Attendance history stays unchanged. Moving programs requires matching subject codes."
+          : "Only sections under active programs can be assigned."}
       </PilotNotice>
 
       <Form {...form}>
@@ -274,7 +274,7 @@ function SectionEditor({
                   ))}
                 </datalist>
                 <FormDescription>
-                  Use the campus name offered to students and teachers.
+                  Enter the campus name.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -294,8 +294,8 @@ function SectionEditor({
               )}
             >
               {assignable
-                ? "Students and teachers can use this grouping when its program is active."
-                : "Complete all fields to make this grouping available."}
+                ? "Ready to assign when the program is active."
+                : "Complete all fields to allow assignments."}
             </p>
           ) : null}
 
@@ -310,7 +310,7 @@ function SectionEditor({
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Loader2 aria-hidden className="animate-spin" /> : null}
-              {section ? "Save changes" : "Add class grouping"}
+              {section ? "Save changes" : "Add section"}
             </Button>
           </DialogFooter>
         </form>

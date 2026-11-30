@@ -109,10 +109,9 @@ export function AttendanceBySectionTable({
   return (
     <Card data-print="block">
       <CardHeader>
-        <CardTitle>Attendance by Section</CardTitle>
+        <CardTitle>Attendance by section</CardTitle>
         <CardDescription>
-          Section totals and attendance rate for {rangeLabel}. Late arrivals
-          are counted inside Present.
+          Section totals for {rangeLabel}. Present includes late arrivals.
         </CardDescription>
       </CardHeader>
 
@@ -121,7 +120,7 @@ export function AttendanceBySectionTable({
           <EmptyState
             icon={LayoutGrid}
             title="No sections to report"
-            description="Assign programs, year levels, and sections to students first."
+            description="Add student class details to see section totals."
           />
         ) : (
           <div className="rounded-lg border">
@@ -137,7 +136,7 @@ export function AttendanceBySectionTable({
                   />
                   <SortableHeader
                     column="yearLevel"
-                    label="Year Level"
+                    label="Year level"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
@@ -158,7 +157,7 @@ export function AttendanceBySectionTable({
                   />
                   <SortableHeader
                     column="total"
-                    label="Total Students"
+                    label="Total students"
                     sort={sort}
                     onSort={toggleSort}
                     className="hidden px-3 md:table-cell"
@@ -186,7 +185,7 @@ export function AttendanceBySectionTable({
                   />
                   <SortableHeader
                     column="rate"
-                    label="Recorded Rate"
+                    label="Attendance rate"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"

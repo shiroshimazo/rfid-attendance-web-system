@@ -199,7 +199,7 @@ export function RfidCardsDirectory({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Registered RFID cards</CardTitle>
+        <CardTitle>RFID cards</CardTitle>
         <CardDescription>
           {formatNumber(stats.total)} card{stats.total === 1 ? "" : "s"}{" "}
           stored, {formatNumber(stats.active)} active,{" "}
@@ -214,7 +214,7 @@ export function RfidCardsDirectory({
         <CardAction>
           <Button size="sm" onClick={() => setRegisterOpen(true)}>
             <Plus aria-hidden />
-            Register Card
+            Register card
           </Button>
         </CardAction>
       </CardHeader>
@@ -234,11 +234,11 @@ export function RfidCardsDirectory({
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger aria-label="Filter by card status" className="w-full">
               <SelectValue>
-                {status === "all" ? "All card statuses" : status}
+                {status === "all" ? "All statuses" : status}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All card statuses</SelectItem>
+              <SelectItem value="all">All statuses</SelectItem>
               {rfidCardStatuses.map((option) => (
                 <SelectItem key={option} value={option}>
                   {option}
@@ -271,13 +271,13 @@ export function RfidCardsDirectory({
           <EmptyState
             icon={ScanLine}
             title="No RFID cards yet"
-            description="Register the first card, then assign it to a student in Manage Students."
+            description="Register a card, then assign it in Students."
           />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={Search}
             title="No matching cards"
-            description="Adjust the search text or filters to widen the results."
+            description="Change the search or filters."
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border">
@@ -287,7 +287,7 @@ export function RfidCardsDirectory({
                   <TableHead className="w-12 px-3 text-right">No.</TableHead>
                   <SortableHeader
                     column="rfidNumber"
-                    label="RFID Card Number"
+                    label="RFID number"
                     sort={sort}
                     onSort={(column) =>
                       setSort((current) => nextSortState(current, column))
@@ -296,7 +296,7 @@ export function RfidCardsDirectory({
                   />
                   <SortableHeader
                     column="student"
-                    label="Student Name"
+                    label="Student name"
                     sort={sort}
                     onSort={(column) =>
                       setSort((current) => nextSortState(current, column))
@@ -314,7 +314,7 @@ export function RfidCardsDirectory({
                   />
                   <SortableHeader
                     column="assignedDate"
-                    label="Assigned On"
+                    label="Assigned on"
                     sort={sort}
                     onSort={(column) =>
                       setSort((current) => nextSortState(current, column))
@@ -323,7 +323,7 @@ export function RfidCardsDirectory({
                   />
                   <SortableHeader
                     column="cardStatus"
-                    label="Card Status"
+                    label="Card status"
                     sort={sort}
                     onSort={(column) =>
                       setSort((current) => nextSortState(current, column))

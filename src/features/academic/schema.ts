@@ -236,7 +236,7 @@ export function programUsageParts(usage: ProgramUsage): UsagePart[] {
   return [
     [usage.courses, "subject", "subjects"],
     [usage.students, "student", "students"],
-    [usage.sections, "class grouping", "class groupings"],
+    [usage.sections, "section", "sections"],
     [usage.assignments, "teaching assignment", "teaching assignments"],
     [usage.schedules, "subject schedule", "subject schedules"],
   ]

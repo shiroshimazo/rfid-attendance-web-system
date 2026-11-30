@@ -49,8 +49,7 @@ export function SessionCard({
       <CardHeader>
         <CardTitle className="text-balance">Session details</CardTitle>
         <CardDescription className="text-pretty">
-          The account this browser is signed in with. Role and status are
-          managed by the system, not from this page.
+          Your current account. Role and status cannot be changed here.
         </CardDescription>
       </CardHeader>
 
@@ -73,8 +72,7 @@ export function SessionCard({
         <Separator className="my-4" />
 
         <p className="text-sm text-muted-foreground text-pretty">
-          Sign out from the account menu in the sidebar when you are finished
-          on a shared computer.
+          On shared computers, sign out from the sidebar account menu when finished.
         </p>
       </CardContent>
     </Card>

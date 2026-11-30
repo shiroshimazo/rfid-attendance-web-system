@@ -136,11 +136,10 @@ export function ScheduleFormDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            Edit Schedule{schedule ? ` · Section ${schedule.section}` : ""}
+            Edit schedule{schedule ? ` · Section ${schedule.section}` : ""}
           </DialogTitle>
           <DialogDescription>
-            A tap is Late only after the class start plus the grace window.
-            Program and year level are fixed by the pilot scope.
+            Late cutoff = start time + grace period. Program and year level stay fixed during the pilot.
           </DialogDescription>
         </DialogHeader>
 
@@ -167,14 +166,13 @@ export function ScheduleFormDialog({
                   name="timeStart"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Time start</FormLabel>
+                      <FormLabel>Start time</FormLabel>
                       <FormControl>
                         <Input type="time" step={60} {...field} />
                       </FormControl>
                       <FormDescription>
-                        Philippines Time. Class end (
-                        {formatClockTime(schedule.timeEnd)}) is informational
-                        only.
+                        Philippine time (PHT). End time (
+                        {formatClockTime(schedule.timeEnd)}) does not affect attendance.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -231,8 +229,7 @@ export function ScheduleFormDialog({
                         </SelectContent>
                       </Select>
                       <FormDescription>
-                        Inactive schedules stop flagging Late. Rows are never
-                        deleted.
+                        Inactive schedules have no late cutoff. Saved history stays unchanged.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -244,7 +241,7 @@ export function ScheduleFormDialog({
                   <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/40 px-3 text-sm tabular-nums">
                     <Badge variant="outline">{cutoffPreview}</Badge>
                     <span className="text-muted-foreground">
-                      time start + grace
+                      start time + grace period
                     </span>
                   </div>
                 </div>
@@ -285,8 +282,7 @@ export function ScheduleFormDialog({
                       })}
                     </div>
                     <FormDescription>
-                      Unchecking a day retires that row instead of deleting it,
-                      so the section stays on record.
+                      Uncheck a day to archive its schedule. History stays saved.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

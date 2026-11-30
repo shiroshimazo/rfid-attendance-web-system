@@ -74,33 +74,33 @@ export function KpiCards({
       className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-3"
     >
       <KpiCard
-        label="Total Students"
+        label="Total students"
         value={<SlidingNumber value={kpis.totalStudents} />}
         icon={UsersRound}
-        detail="Active students matching the current filters."
+        detail="Active students matching these filters."
       />
       <KpiCard
         label="Present"
         value={<SlidingNumber value={kpis.present} />}
         icon={UserRoundCheck}
         share={shareOf(kpis.present, kpis.expectedStudents)}
-        detail={`Students who tapped in on ${readableDate}, late arrivals included.`}
+        detail={`Time in on ${readableDate}, including late arrivals.`}
       />
       <KpiCard
         label="Late"
         value={<SlidingNumber value={kpis.late} />}
         icon={Clock4}
         share={shareOf(kpis.late, kpis.expectedStudents)}
-        detail={`Tapped in after the section cutoff on ${readableDate}. Late still counts as present.`}
+        detail={`After the late cutoff on ${readableDate}. Counts as present.`}
       />
       <KpiCard
         label="Absent"
         value={<SlidingNumber value={kpis.absent} />}
         icon={UserRoundX}
         share={shareOf(kpis.absent, kpis.expectedStudents)}
-        detail={`Recorded absences only; ${formatNumber(kpis.noRecord)} students have no tap yet.`}
+        detail={`Only recorded absences. ${formatNumber(kpis.noRecord)} students have no tap yet.`}
       />
-      <KpiCard label="No classes" value={<SlidingNumber value={kpis.noClasses} />} icon={CalendarOff} detail="Calendar exception; excluded from daily RFID decisions." />
+      <KpiCard label="No classes" value={<SlidingNumber value={kpis.noClasses} />} icon={CalendarOff} detail="Excluded from daily RFID attendance." />
       <KpiCard label="Online / manual" value={<SlidingNumber value={kpis.onlineManual} />} icon={Laptop} detail="Attendance is confirmed in Subject Attendance." />
     </section>
   )

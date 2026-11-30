@@ -101,8 +101,7 @@ export function RfidCardEditDialog({
         <DialogHeader>
           <DialogTitle>Edit RFID card</DialogTitle>
           <DialogDescription className="text-pretty">
-            Correct the stored UID, status, or date. The holder is changed in
-            Manage Students.
+            Update the RFID number, status, or date. Change the student in Students.
           </DialogDescription>
         </DialogHeader>
 
@@ -131,7 +130,7 @@ export function RfidCardEditDialog({
               name="rfidNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>RFID card UID</FormLabel>
+                  <FormLabel>RFID number</FormLabel>
                   <FormControl>
                     <Input
                       autoComplete="off"
@@ -142,8 +141,7 @@ export function RfidCardEditDialog({
                     />
                   </FormControl>
                   <FormDescription>
-                    Enter the hexadecimal UID reported by your reader. A card
-                    that already has attendance records keeps its UID.
+                    Enter the hexadecimal UID. Cards with attendance history keep their RFID number.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -173,7 +171,7 @@ export function RfidCardEditDialog({
                     </Select>
                     {card?.student ? null : (
                       <FormDescription>
-                        Assign this card in Manage Students before activating it.
+                        Assign this card in Students to activate it.
                       </FormDescription>
                     )}
                     <FormMessage />

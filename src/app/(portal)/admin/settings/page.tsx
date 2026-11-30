@@ -31,7 +31,7 @@ async function SettingsContent() {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading your account."
+            : "Could not load your account. Try again."
         }
       />
     )
@@ -67,8 +67,7 @@ export default function AdminSettingsPage() {
           Settings
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Maintain your administrator profile, change your password, and review
-          the session you are signed in with.
+          Update your profile, change your password, and review your session.
         </p>
       </div>
 

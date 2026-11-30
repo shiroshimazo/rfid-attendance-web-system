@@ -209,7 +209,7 @@ export function SubjectSchedulesEditor({
         gooeyToast.error(result.message)
       }
     } catch {
-      gooeyToast.error("Could not retire the subject schedule. Refresh and try again.")
+      gooeyToast.error("Could not archive the subject schedule. Refresh and try again.")
     } finally {
       setPendingId(null)
     }
@@ -218,12 +218,9 @@ export function SubjectSchedulesEditor({
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>Subject Session Schedules</CardTitle>
+        <CardTitle>Subject schedules</CardTitle>
         <CardDescription>
-          Each subject&apos;s weekday and time, taken from an existing teaching
-          assignment. These scheduled times are separate from RFID
-          arrival/departure times. Retiring a schedule preserves its
-          confirmations.
+          Set weekly subject sessions from teaching assignments. Session times are separate from RFID taps. Archiving keeps confirmed attendance.
         </CardDescription>
         <CardAction>
           <Button
@@ -240,8 +237,7 @@ export function SubjectSchedulesEditor({
       <CardContent className="space-y-4">
         {choices.length === 0 ? (
           <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground text-pretty">
-            No schedulable assignments yet. Add an active teacher assignment with
-            an explicit section and campus first.
+            Add an active teaching assignment with a section and campus first.
           </p>
         ) : null}
 
@@ -293,14 +289,14 @@ export function SubjectSchedulesEditor({
               <SelectTrigger aria-label="Filter by status" className="w-full">
                 <SelectValue>
                   {status === "all"
-                    ? "All status"
+                    ? "All statuses"
                     : accountStatusLabels[
                         status as (typeof accountStatuses)[number]
                       ]}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All status</SelectItem>
+                <SelectItem value="all">All statuses</SelectItem>
                 {accountStatuses.filter((value) => value !== "archived").map((value) => (
                   <SelectItem key={value} value={value}>
                     {accountStatusLabels[value]}
@@ -332,13 +328,13 @@ export function SubjectSchedulesEditor({
             }
             description={
               schedules.length > 0
-                ? "Adjust the search text, weekday, campus, or status to widen the results."
-                : "Add a subject schedule to give a teaching assignment its weekly session time."
+                ? "Change the search, day, campus, or status."
+                : "Add a subject schedule to set weekly session times."
             }
           />
         ) : (
           <div className="min-w-0 overflow-x-auto rounded-lg border">
-            <Table aria-label="Subject Session Schedules">
+            <Table aria-label="Subject schedules">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader
@@ -350,7 +346,7 @@ export function SubjectSchedulesEditor({
                   />
                   <SortableHeader
                     column="course"
-                    label="Subject Code"
+                    label="Subject code"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
@@ -460,7 +456,7 @@ export function SubjectSchedulesEditor({
                               }}
                             >
                               <PowerOff aria-hidden />
-                              Retire schedule
+                              Archive schedule
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

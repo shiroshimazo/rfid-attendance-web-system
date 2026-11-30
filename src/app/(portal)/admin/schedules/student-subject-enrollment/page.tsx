@@ -4,7 +4,7 @@ import { LiveRefresh } from "@/components/LiveRefresh"
 import { AdminSubjectEnrollmentPanel } from "@/features/subject-attendance/ServerPanels"
 import { PanelSkeleton } from "../components/PanelSkeleton"
 
-export const metadata: Metadata = { title: "Student Subject Enrollment" }
+export const metadata: Metadata = { title: "Student subject enrollment" }
 export const dynamic = "force-dynamic"
 
 export default function Page() {
@@ -12,7 +12,7 @@ export default function Page() {
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-admin-student-subject-enrollment" />
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Student Subject Enrollment</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Student subject enrollment</h1>
         <p className="text-sm text-muted-foreground">Assign students to their subject sessions.</p>
       </div>
       <Suspense fallback={<PanelSkeleton />}>

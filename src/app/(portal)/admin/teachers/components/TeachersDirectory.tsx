@@ -242,13 +242,12 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
         <CardTitle>Teacher records</CardTitle>
         <CardDescription>
           {formatNumber(teachers.length)} teacher
-          {teachers.length === 1 ? "" : "s"} with their programs, courses, and
-          class assignments.
+          {teachers.length === 1 ? "" : "s"} with subject assignments.
         </CardDescription>
         <CardAction>
           <Button size="sm" onClick={() => setAddOpen(true)}>
             <Plus aria-hidden />
-            Add Teacher
+            Add teacher
           </Button>
         </CardAction>
       </CardHeader>
@@ -323,13 +322,13 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           <EmptyState
             icon={UsersRound}
             title="No teachers yet"
-            description="Add the first teacher to create their login account and class assignments."
+            description="Add a teacher to create an account and assign subjects."
           />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={Search}
             title="No matching teachers"
-            description="Adjust the search text or filters to widen the results."
+            description="Change the search or filters."
           />
         ) : (
           <div className="rounded-lg border">
@@ -339,7 +338,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
                   <TableHead className="w-12 px-3 text-right">No.</TableHead>
                   <SortableHeader
                     column="name"
-                    label="Teacher Name"
+                    label="Teacher name"
                     sort={sort}
                     onSort={toggleSort}
                     className="px-3"
@@ -359,7 +358,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
                     className="hidden px-3 lg:table-cell"
                   />
                   <TableHead className="hidden px-3 lg:table-cell">
-                    Teaching Assignments
+                    Teaching assignments
                   </TableHead>
                   <TableHead className="hidden px-3 xl:table-cell">
                     Email

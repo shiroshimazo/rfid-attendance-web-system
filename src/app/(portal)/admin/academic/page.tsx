@@ -15,7 +15,7 @@ import { SectionsTable } from "./components/SectionsTable"
 import { SubjectsTable } from "./components/SubjectsTable"
 
 export const metadata: Metadata = {
-  title: "Academic Setup",
+  title: "Academic setup",
 }
 
 // The catalog changes from this page itself, so nothing is cached.
@@ -55,7 +55,7 @@ async function AcademicContent({ tab }: { tab: AcademicTab }) {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading the academic catalog."
+            : "Could not load academic records. Try again."
         }
       />
     )
@@ -75,7 +75,7 @@ async function AcademicContent({ tab }: { tab: AcademicTab }) {
               Subjects <TabCount value={liveCount(catalog.courses)} />
             </TabsTrigger>
             <TabsTrigger value="sections" className="min-h-10 px-3">
-              Class Groupings <TabCount value={liveCount(catalog.sections)} />
+              Sections <TabCount value={liveCount(catalog.sections)} />
             </TabsTrigger>
           </TabsList>
         </div>
@@ -111,12 +111,10 @@ export default async function AdminAcademicPage({
       <LiveRefresh channel="live-admin-academic" tables={liveTables} />
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">
-          Academic Setup
+          Academic setup
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Programs, subjects, and class groupings that feed every picker.
-          Entries are archived, never deleted, so attendance history keeps the
-          codes it recorded.
+          Manage programs, subjects, and sections. Archiving keeps attendance history.
         </p>
       </div>
 

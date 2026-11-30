@@ -39,7 +39,7 @@ export function RfidCardViewDialog({
             <DialogHeader>
               <DialogTitle>RFID card details</DialogTitle>
               <DialogDescription>
-                Card number, status, and the student who taps with it.
+                RFID number, status, and assigned student.
               </DialogDescription>
             </DialogHeader>
 
@@ -68,7 +68,7 @@ export function RfidCardViewDialog({
             <Separator />
 
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">Card holder</h3>
+              <h3 className="text-sm font-semibold">Assigned student</h3>
 
               {card.student ? (
                 <>
@@ -104,7 +104,7 @@ export function RfidCardViewDialog({
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  The student record behind this card is no longer visible.
+                  The assigned student is unavailable.
                 </p>
               )}
             </div>

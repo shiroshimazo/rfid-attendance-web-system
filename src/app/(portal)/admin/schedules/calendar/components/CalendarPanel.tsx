@@ -72,10 +72,10 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
   }
   function selectDate(date: string) { navigate({ date, month: date.slice(0, 7), tab: "calendar" }) }
   const summary = [
-    ["Upcoming entries", kpis.upcoming, "Published entries active within the next 30 days, including today."],
-    ["No-class days", kpis.noClasses, "Distinct dates in this month with no classes on at least one campus."],
-    ["Published this month", kpis.published, "Currently published entries with a publication date in this month."],
-    ["Failed emails", kpis.failed, "Failed deliveries across all announcements."],
+    ["Upcoming entries", kpis.upcoming, "Published announcements active within 30 days, including today."],
+    ["No-class days", kpis.noClasses, "Dates this month with No classes on any campus."],
+    ["Published this month", kpis.published, "Active announcements published this month."],
+    ["Failed emails", kpis.failed, "Failed emails for all announcements."],
   ] as const
   return <div aria-busy={pending} className="flex min-w-0 flex-col gap-4 md:gap-6">
     <section aria-label="Calendar summary across all campuses" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -89,7 +89,7 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
       <TabsList aria-label="Calendar views" className="h-auto flex-wrap">{[["calendar", "Calendar"], ["list", "All announcements"], ["deliveries", "Email deliveries"]].map(([tab, label]) => <TabsTrigger key={tab} value={tab} asChild><PortalLink href={navigationUrl({ tab })} onClick={event => event.preventDefault()}>{label}</PortalLink></TabsTrigger>)}</TabsList>
       <TabsContent value="calendar" className="mt-4">
         <div className="grid min-w-0 gap-4">
-          <Card className="min-w-0"><CardHeader><CardTitle>{calendarDate(`${query.month}-01`).toLocaleDateString("en-PH", { month: "long", year: "numeric" })}</CardTitle><CardDescription>Choose a date to view announcements across all campuses.</CardDescription></CardHeader>
+          <Card className="min-w-0"><CardHeader><CardTitle>{calendarDate(`${query.month}-01`).toLocaleDateString("en-PH", { month: "long", year: "numeric" })}</CardTitle><CardDescription>Choose a date to view all campuses.</CardDescription></CardHeader>
             <CardContent className="space-y-4">
               <div className="hidden sm:block"><MonthCalendar days={days} month={query.month} date={query.date} today={query.today} onSelect={selectDate} onMonthChange={(month, date) => navigate({ month, date })} /></div>
               <div className="space-y-3 sm:hidden">
@@ -97,29 +97,29 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
                 {Object.entries(days).sort(([a], [b]) => a.localeCompare(b)).map(([date, entries]) => <div key={date} className="rounded-lg border p-3"><Button variant="link" className="h-auto px-0" onClick={() => selectDate(date)} aria-pressed={date === query.date}>{dateLabel(date)}</Button><ul className="space-y-1 text-sm">{entries.map(entry => <li className="break-words" key={entry.id}>{entry.title} <span className="text-muted-foreground">· {calendarLabels[entry.status]}</span></li>)}</ul></div>)}
               </div>
               {!panel.entries.length && <EmptyState icon={CalendarOff} title="No announcements this month" description="Choose another month to browse school announcements." />}
-              <p className="text-xs text-muted-foreground">Dots: green = normal, red = no classes, blue = online/manual, outlined = draft, grey = cancelled.</p>
+              <p className="text-xs text-muted-foreground">Dots: green = normal, red = No classes, blue = Online / manual, outlined = draft, grey = cancelled.</p>
             </CardContent>
           </Card>
           <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(query.date)}</CardTitle><CardDescription><SlidingNumber value={(days[query.date] ?? []).length} /> announcements · All campuses</CardDescription></CardHeader><CardContent className="space-y-3">
             {(days[query.date] ?? []).length ? <Table aria-label={`Announcements for ${dateLabel(query.date)}`}>
               <TableHeader><TableRow>{["Announcement", "Status", "Attendance", "Campus", "Audience", "Dates", "Time", "Location", "Actions"].map(label => <TableHead key={label} scope="col">{label}</TableHead>)}</TableRow></TableHeader>
               <TableBody>{days[query.date].map(entry => <EntryDetails key={entry.id} entry={entry} today={query.today} campuses={panel.campuses} />)}</TableBody>
-            </Table> : <EmptyState icon={CalendarDays} title="No announcements on this date" description="Select another day to see its details." />}
+            </Table> : <EmptyState icon={CalendarDays} title="No announcements on this date" description="Choose another date." />}
           </CardContent></Card>
         </div>
       </TabsContent>
       <TabsContent value="list" className="mt-4 space-y-4">
-        <Card><CardHeader><CardTitle>Find announcements</CardTitle><CardDescription>Filters apply to this list, across all dates. Campus filters include all-campus entries.</CardDescription></CardHeader><CardContent>
+        <Card><CardHeader><CardTitle>Find announcements</CardTitle><CardDescription>Search all dates. Campus filters also include announcements for all campuses.</CardDescription></CardHeader><CardContent>
           <form role="search" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); navigate({ ...Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)])), page: null }) }}>
             <div className="space-y-1.5"><Label htmlFor="calendar-search">Search titles</Label><Input id="calendar-search" name="search" defaultValue={query.search} maxLength={160} placeholder="Search announcements" /></div>
-            <FilterSelect name="status" label="Statuses" value={query.status} options={calendarStatuses} /><FilterSelect name="tag" label="Tags" value={query.tag} options={calendarTags} /><FilterSelect name="impact" label="Attendance impacts" value={query.impact} options={calendarAttendanceImpacts} />
+            <FilterSelect name="status" label="Status" value={query.status} options={calendarStatuses} /><FilterSelect name="tag" label="Tags" value={query.tag} options={calendarTags} /><FilterSelect name="impact" label="Attendance" value={query.impact} options={calendarAttendanceImpacts} />
             <FilterSelect name="campus" label="Campuses" value={query.campus} options={[...new Set([...panel.campuses, ...(query.campus !== "all" ? [query.campus] : [])])]} /><FilterSelect name="audience" label="Audiences" value={query.audience} options={calendarAudiences} />
             <div className="space-y-1.5"><Label htmlFor="calendar-from">From date</Label><Input id="calendar-from" name="from" type="date" defaultValue={query.from} /></div><div className="space-y-1.5"><Label htmlFor="calendar-to">To date</Label><Input id="calendar-to" name="to" type="date" defaultValue={query.to} /></div>
             <div className="flex gap-2 sm:col-span-2 xl:col-span-4"><Button type="submit" disabled={pending}>Apply filters</Button><Button type="button" variant="outline" disabled={pending} onClick={() => navigate({ search: null, status: null, tag: null, impact: null, campus: null, audience: null, from: null, to: null, page: null })}>Clear filters</Button></div>
           </form>
         </CardContent></Card>
         <Card className="min-w-0"><CardHeader><CardTitle>All announcements</CardTitle><CardDescription><SlidingNumber value={panel.list.total} /> matching announcements</CardDescription></CardHeader><CardContent>
-          {!panel.list.entries.length ? <EmptyState icon={CalendarOff} title="No matching announcements" description="Clear filters or choose a wider date range." /> : <Table><TableHeader><TableRow>{["Title", "Tags", "Impact", "Audience", "Campuses", "Dates", "Status", "Published", "Email status", "Actions"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader><TableBody>
+          {!panel.list.entries.length ? <EmptyState icon={CalendarOff} title="No matching announcements" description="Clear filters or choose a wider date range." /> : <Table><TableHeader><TableRow>{["Title", "Tags", "Attendance", "Audience", "Campuses", "Dates", "Status", "Published", "Email status", "Actions"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader><TableBody>
             {panel.list.entries.map(entry => <TableRow key={entry.id}>
               <TableCell><Button variant="link" className="h-auto max-w-64 justify-start whitespace-normal px-0 text-left" onClick={() => selectDate(entry.starts_on)}>{entry.title}</Button>{entry.is_pinned && <Badge variant="outline" className="ml-2">Pinned</Badge>}</TableCell>
               <TableCell><div className="flex max-w-48 flex-wrap gap-1">{entry.tags.map(tag => <Badge variant="secondary" key={tag}>{calendarLabels[tag] ?? tag}</Badge>)}</div></TableCell>

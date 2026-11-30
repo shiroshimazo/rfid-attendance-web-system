@@ -9,7 +9,7 @@ import { RfidCardsDirectory } from "./components/RfidCardsDirectory"
 import { RfidCardsSkeleton } from "./components/RfidCardsSkeleton"
 
 export const metadata: Metadata = {
-  title: "Manage RFID Cards",
+  title: "RFID cards",
 }
 
 // Card records change from this page itself, so nothing is cached.
@@ -27,7 +27,7 @@ async function RfidCardsContent() {
         message={
           error instanceof Error
             ? error.message
-            : "An unexpected error occurred while reading RFID card records."
+            : "Could not load RFID cards. Try again."
         }
       />
     )
@@ -43,11 +43,10 @@ export default function AdminRfidCardsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Manage RFID Cards
+            RFID cards
           </h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Register and store cards, correct their details, and retire the ones
-            that are lost. Assign a stored card to a student in Manage Students.
+            Register cards and update their status. Assign cards in Students.
           </p>
         </div>
       </div>

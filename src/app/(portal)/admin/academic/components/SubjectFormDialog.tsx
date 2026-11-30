@@ -117,12 +117,12 @@ export function SubjectFormDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {course ? `Edit Subject · ${course.code}` : "Add Subject"}
+            {course ? `Edit Subject · ${course.code}` : "Add subject"}
           </DialogTitle>
           <DialogDescription className="text-pretty">
             {course
-              ? "Changes update the catalog only. Attendance already confirmed keeps the code and name it recorded."
-              : "Add a subject to a program's catalog."}
+              ? "Update this subject. Confirmed attendance keeps its original subject details."
+              : "Add a subject to a program."}
           </DialogDescription>
         </DialogHeader>
 
@@ -137,7 +137,7 @@ export function SubjectFormDialog({
               <LockedField
                 label="Program"
                 value={`${course.programCode} — ${course.programName}`}
-                description="A subject cannot move to another program: its teaching assignments and schedules are tied to this pairing. Archive it and add a new subject under the other program instead."
+                description="Assignments and schedules require this program. To move the subject, archive it and add it under another program."
               />
             ) : (
               <FormField
@@ -208,7 +208,7 @@ export function SubjectFormDialog({
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>Only active subjects are offered.</FormDescription>
+                    <FormDescription>Only active subjects can be assigned.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

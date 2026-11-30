@@ -146,7 +146,7 @@ export function RfidAssignDialog({
           <DialogTitle>Assign RFID card</DialogTitle>
           <DialogDescription className="text-pretty">
             {student
-              ? `Give ${student.fullName} a card registered in Manage RFID Cards. Only one card can stay active.`
+              ? `Give ${student.fullName} a card registered in RFID cards. Only one card can stay active.`
               : ""}
           </DialogDescription>
         </DialogHeader>
@@ -189,7 +189,7 @@ export function RfidAssignDialog({
               render={({ field, fieldState }) => (
                 <FormItem>
                   <FormLabel htmlFor="assign-student-card">
-                    Registered card
+                    RFID card
                   </FormLabel>
                   <CardCombobox
                     id="assign-student-card"
@@ -201,8 +201,8 @@ export function RfidAssignDialog({
                   />
                   <FormDescription>
                     {available.length === 0
-                      ? "No stored card is free. Register one in Manage RFID Cards first."
-                      : "Only cards no other student holds are listed. A card with attendance records stays with its student."}
+                      ? "No unassigned cards. Register one in RFID cards."
+                      : "Choose an unassigned card. Cards with attendance history stay with their student."}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
