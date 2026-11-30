@@ -26,16 +26,20 @@ export async function TeacherSubjectPanel({ date, automaticDate = false }: { dat
   await requireRole("teacher")
   let data
   try {
-    const schedules = await fetchSubjectSchedules()
-    if (automaticDate) date = latestSubjectDate(schedules, date)
-    const [students, records, enrollments] = await Promise.all([fetchSubjectStudents(), fetchSubjectAttendance({ from: date, to: date }), fetchSubjectEnrollments()])
-    data = [schedules, students, records, enrollments] as const
+    const schedulesRead = fetchSubjectSchedules()
+    const dayRead = automaticDate ? schedulesRead.then(rows => latestSubjectDate(rows, date)) : Promise.resolve(date)
+    const [schedules, students, enrollments, day, records, evidence] = await Promise.all([
+      schedulesRead,
+      fetchSubjectStudents(),
+      fetchSubjectEnrollments(),
+      dayRead,
+      dayRead.then(day => fetchSubjectAttendance({ from: day, to: day })),
+      dayRead.then(day => fetchSubjectRfidEvidence(day).catch(() => null)),
+    ])
+    data = { schedules, students, enrollments, day, records, evidence }
   } catch (error) { return errorPanel(error) }
-  const [schedules, students, records, enrollments] = data
-  // RFID failure must not prevent a teacher from marking the class roster.
-  let evidence
-  try { evidence = await fetchSubjectRfidEvidence(date) } catch { evidence = null }
-  return <TeacherSubjectConsole schedules={schedules} students={students} records={records} enrollments={enrollments} evidence={evidence} date={date} today={schoolDateKey(new Date())} />
+  const { schedules, students, enrollments, day, records, evidence } = data
+  return <TeacherSubjectConsole schedules={schedules} students={students} records={records} enrollments={enrollments} evidence={evidence} date={day} today={schoolDateKey(new Date())} />
 }
 
 export async function AdminSubjectSchedulesPanel() {

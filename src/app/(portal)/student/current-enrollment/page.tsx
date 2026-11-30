@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { EnrollmentSkeleton } from "./EnrollmentSkeleton"
 import type { Metadata } from "next"
 import { unstable_rethrow } from "next/navigation"
 import { LiveRefresh } from "@/components/LiveRefresh"
@@ -10,7 +12,7 @@ import { EnrolledSubjectsTable } from "./EnrolledSubjectsTable"
 export const metadata: Metadata = { title: "Current Enrollment" }
 export const dynamic = "force-dynamic"
 
-export default async function CurrentEnrollmentPage() {
+async function EnrollmentContent() {
   let data
   try { data = await getCurrentEnrollment() }
   catch (error) {
@@ -26,9 +28,7 @@ export default async function CurrentEnrollmentPage() {
     ["Current Section", [student.program?.program_code, student.section].filter(Boolean).join(" ")],
     ["Academic Year", "Not recorded"],
   ]
-  return <div className="@container/main flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-    <LiveRefresh channel="live-student-enrollment" tables={["subject_enrollments", "subject_schedules", "students", "teachers", "courses", "programs"]} />
-    <h1 className="text-2xl font-semibold tracking-tight">Current Enrollment</h1>
+  return <>
     {data.teacherNamesUnavailable && <p role="status" className="text-sm text-muted-foreground">Teacher names are temporarily unavailable. Your enrollment details are shown below.</p>}
     <Card className="gap-0 overflow-hidden rounded-2xl py-0">
       <CardHeader className="border-b px-6 py-6"><CardTitle className="text-base font-medium">Enrollment Information</CardTitle></CardHeader>
@@ -42,5 +42,13 @@ export default async function CurrentEnrollmentPage() {
         {schedules.length ? <EnrolledSubjectsTable schedules={schedules} /> : <div className="py-12 text-center"><h2 className="font-medium">No active subject enrollments</h2><p className="mt-2 text-sm text-muted-foreground">Your enrolled subjects will appear here after an administrator assigns them.</p></div>}
       </CardContent>
     </Card>
+  </>
+}
+
+export default function CurrentEnrollmentPage() {
+  return <div className="@container/main flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
+    <LiveRefresh channel="live-student-enrollment" tables={["subject_enrollments", "subject_schedules", "students", "teachers", "courses", "programs"]} />
+    <h1 className="text-2xl font-semibold tracking-tight">Current Enrollment</h1>
+    <Suspense fallback={<EnrollmentSkeleton />}><EnrollmentContent /></Suspense>
   </div>
 }
