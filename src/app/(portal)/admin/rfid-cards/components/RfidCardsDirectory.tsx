@@ -220,11 +220,13 @@ export function RfidCardsDirectory({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="relative">
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="w-full min-w-0 sm:w-60">
             <SearchTagInput
               id="rfid-card-search"
               label="Search RFID cards"
+              size="sm"
+              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
               value={query}
               onValueChange={setQuery}
               placeholder="Search RFID, student, or ID"
@@ -232,9 +234,11 @@ export function RfidCardsDirectory({
           </div>
 
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger aria-label="Filter by card status" className="w-full">
+            <SelectTrigger aria-label="Filter by card status" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {status === "all" ? "All statuses" : status}
+                <span className="block min-w-0 truncate">
+                  {status === "all" ? "All statuses" : status}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -248,19 +252,21 @@ export function RfidCardsDirectory({
           </Select>
 
           <Select value={program} onValueChange={setProgram}>
-            <SelectTrigger aria-label="Filter by program" className="w-full">
+            <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {program === "all"
-                  ? "All programs"
-                  : (programs.find((option) => String(option.id) === program)
-                      ?.code ?? "All programs")}
+                <span className="block min-w-0 truncate">
+                  {program === "all"
+                    ? "All programs"
+                    : (programs.find((option) => String(option.id) === program)
+                        ?.code ?? "All programs")}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All programs</SelectItem>
               {programs.map((option) => (
                 <SelectItem key={option.id} value={String(option.id)}>
-                  {option.code}
+                  <span className="min-w-0 break-all">{option.code}</span>
                 </SelectItem>
               ))}
             </SelectContent>
