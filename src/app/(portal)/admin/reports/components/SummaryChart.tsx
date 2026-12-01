@@ -10,31 +10,32 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card"
-import { AttendanceLineChart } from "@/features/attendance/AttendanceLineChart"
+import { AttendanceCalendarChart } from "@/features/attendance/AttendanceCalendarChart"
+import { buildAttendanceHeatmap } from "@/features/attendance/AttendanceHeatmap"
+import type { ReportsRange } from "@/features/reports/Range"
 import type { SummaryPoint } from "@/features/reports/Panel"
 
 export function SummaryChart({
   summary,
   rangeLabel,
+  range,
 }: {
   summary: SummaryPoint[]
+  range: ReportsRange
   rangeLabel: string
 }) {
+  const heatmap = buildAttendanceHeatmap(summary.map(point => ({ ...point, key: point.date })), range)
   return (
-    <Card className="@container/chart" data-print="block">
+    <Card className="@container/chart min-w-0" data-print="block">
       <CardHeader>
         <CardTitle>Attendance summary</CardTitle>
         <CardDescription>
-          Present and absent students per session day, {rangeLabel}.
+          Daily attendance rate, {rangeLabel}.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        {summary.length > 0 ? (
-          <AttendanceLineChart
-            points={summary}
-            label={`Daily attendance summary for ${rangeLabel}`}
-            className="h-64 w-full"
-          />
+      <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-4">
+        {summary.some(point => point.rate !== null) ? (
+          <AttendanceCalendarChart {...heatmap} />
         ) : (
           <EmptyState
             icon={LineChartIcon}

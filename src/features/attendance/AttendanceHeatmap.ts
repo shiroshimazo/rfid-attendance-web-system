@@ -1,11 +1,11 @@
 import { addDays, eachWeekOfInterval, format, parseISO, startOfMonth, startOfWeek, subMonths, subWeeks } from "date-fns"
 import type { TrendPoint, TrendRange } from "./Dashboard"
 
-export function buildAttendanceHeatmap(history: readonly TrendPoint[], range: TrendRange) {
+export function buildAttendanceHeatmap(history: readonly TrendPoint[], range: TrendRange | { from: string; to: string }) {
   if (history.length === 0) return { columns: [], points: [] }
 
-  const end = parseISO(history[history.length - 1].key)
-  const start = range === "daily"
+  const end = parseISO(typeof range === "object" ? range.to : history[history.length - 1].key)
+  const start = typeof range === "object" ? parseISO(range.from) : range === "daily"
     ? parseISO(history[Math.max(0, history.length - 14)].key)
     : range === "weekly"
       ? startOfWeek(subWeeks(end, 11), { weekStartsOn: 1 })

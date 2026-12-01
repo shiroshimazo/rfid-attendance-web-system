@@ -63,12 +63,10 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
       <ReportBox data={data} fallback={<CalendarExceptionsSkeleton />}>
         {data => <CalendarExceptions rows={data.calendarExceptions} />}
       </ReportBox>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 items-stretch gap-4 md:gap-6 lg:grid-cols-2">
           <ReportBox data={data} fallback={<ChartCardSkeleton />}>
-            {data => <SummaryChart summary={data.summary} rangeLabel={data.rangeLabel} />}
+            {data => <SummaryChart range={range} summary={data.summary} rangeLabel={data.rangeLabel} />}
           </ReportBox>
-        </div>
         <ReportBox data={data} fallback={<ChartCardSkeleton status />}>
           {data => <StatusChart distribution={data.distribution} />}
         </ReportBox>
@@ -79,7 +77,7 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
       <ReportBox data={data} fallback={<TableCardSkeleton title="Attendance by section" columns={["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3"]} />}>
         {data => <AttendanceBySectionTable rows={data.bySection} rangeLabel={data.rangeLabel} />}
       </ReportBox>
-      <AttendanceBySubjectTable range={range} />
+      <AttendanceBySubjectTable key={`${range.from}/${range.to}`} range={range} />
 
       <ReportBox data={data} fallback={<TableCardSkeleton title="Recent attendance" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
         {data => <RecentLogsTable logs={data.recentLogs} total={data.attendanceLogs.length} />}

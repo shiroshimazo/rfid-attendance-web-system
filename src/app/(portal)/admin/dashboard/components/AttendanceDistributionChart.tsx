@@ -30,36 +30,37 @@ const chartConfig = {
   onlinemanual: { label: "Online / manual", color: "var(--chart-5)" },
 }
 
-const radarMetrics = Object.entries(chartConfig).map(([key, { label }]) => ({ key, label }))
-
 export function AttendanceDistributionChart({
   distribution,
+  report = false,
 }: {
+  report?: boolean
   distribution: StatusSlice[]
 }) {
   const reduceMotion = useReducedMotion()
   const total = distribution.reduce((sum, slice) => sum + slice.count, 0)
-  const rows = useMemo(() => Object.entries(chartConfig).map(([key, config]) => {
+  const rows = useMemo(() => Object.entries(chartConfig).filter(([key]) => !report || distribution.some(slice => slice.status.toLowerCase() === key)).map(([key, config]) => {
     const count = distribution.find(slice => slice.status.toLowerCase() === key)?.count ?? 0
     return { key, ...config, count, share: total > 0 ? (count / total) * 100 : 0 }
-  }), [distribution, total])
+  }), [distribution, total, report])
+  const radarMetrics = useMemo(() => rows.map(({ key, label }) => ({ key, label })), [rows])
   const radarData = useMemo(() => [{
-    label: "Students",
+    label: report ? "Records" : "Students",
     color: "var(--chart-2)",
     values: Object.fromEntries(rows.map(row => [row.key, row.share])),
-  }], [rows])
+  }], [rows, report])
 
   return (
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle>Attendance status</CardTitle>
-        <CardDescription>Students by status today.</CardDescription>
-        {total > 0 && <CardAction className="text-xs text-muted-foreground"><SlidingNumber value={total} /> students</CardAction>}
+        <CardDescription>{report ? "Records by status for the selected dates." : "Students by status today."}</CardDescription>
+        {total > 0 && <CardAction className="text-xs text-muted-foreground"><SlidingNumber value={total} /> {report ? "records" : "students"}</CardAction>}
       </CardHeader>
       <CardContent className="@container/status">
         {total > 0 ? (
           <div className="grid items-center gap-4 @md/status:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <div role="img" aria-label="Attendance status distribution for today" className="mx-auto w-full max-w-56 @md/status:max-w-[17rem] [--chart-background:var(--card)] [--chart-foreground-muted:var(--muted-foreground)] [--chart-label:var(--muted-foreground)]">
+            <div role="img" aria-label={report ? "Attendance status for selected dates" : "Attendance status distribution for today"} className="mx-auto w-full max-w-56 @md/status:max-w-[17rem] [--chart-background:var(--card)] [--chart-foreground-muted:var(--muted-foreground)] [--chart-label:var(--muted-foreground)]">
               <RadarChart data={radarData} metrics={radarMetrics} margin={20} animate={!reduceMotion}>
                 <RadarGrid />
                 <RadarAxis />
@@ -80,8 +81,8 @@ export function AttendanceDistributionChart({
         ) : (
           <EmptyState
             icon={GaugeIcon}
-            title="No active students"
-            description="Add students to see their attendance."
+            title={report ? "No attendance records" : "No active students"}
+            description={report ? "Choose another date range." : "Add students to see their attendance."}
           />
         )}
       </CardContent>

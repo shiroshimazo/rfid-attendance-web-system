@@ -149,8 +149,8 @@ export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
         {Array.from({ length: 4 }, (_, index) => <KpiCardSkeleton key={index} />)}
       </div>
       <CalendarExceptionsSkeleton />
-      <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2"><ChartCardSkeleton /></div>
+      <div className={admin ? "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2" : "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3"}>
+        <div className={admin ? "min-w-0" : "min-w-0 lg:col-span-2"}><ChartCardSkeleton /></div>
         <ChartCardSkeleton status />
       </div>
       {admin && <ChartCardSkeleton breakdown />}
