@@ -14,7 +14,8 @@ export function useLabelInputTyping(
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     const input = viewport?.parentElement?.querySelector("input")
-    if (!viewport || !input) return
+    // Native password dots use browser-specific widths that the mirror cannot measure.
+    if (!viewport || !input || input.type === "password") return
 
     const media = window.matchMedia(inputMotionQuery)
     if (masked && !CSS.supports("-webkit-text-security", "disc")) return
