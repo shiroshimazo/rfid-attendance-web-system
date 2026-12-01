@@ -1,3 +1,7 @@
+import { MoreHorizontalSquare01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/Dialog"
+import { LogPagination } from "./components/LogPagination"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -54,14 +58,23 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
           <TableCell className="whitespace-normal"><p>{logLabel(log.event)}</p><p className="text-xs text-muted-foreground">{logLabel(log.source)}</p></TableCell>
           <TableCell className="max-w-56 whitespace-normal break-words"><p>{logLabel(log.entity)}</p><p className="text-xs text-muted-foreground">{log.record_id ?? "?"}</p></TableCell>
           <TableCell><Badge variant={log.outcome === "success" ? "secondary" : "destructive"}>{logLabel(log.outcome)}</Badge></TableCell>
-          <TableCell><details><summary className="cursor-pointer rounded px-2 py-3 text-sm focus-visible:outline-2">View details</summary><pre className="mt-2 max-h-64 w-72 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 text-xs">{JSON.stringify(log.details, null, 2)}</pre></details></TableCell>
+          <TableCell><Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-11" aria-label={`View details for log #${log.id}`}>
+                <HugeiconsIcon icon={MoreHorizontalSquare01Icon} aria-hidden="true" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="text-xl">Log details</DialogTitle>
+                <DialogDescription>Log #{log.id} ({logLabel(log.event)})</DialogDescription>
+              </DialogHeader>
+              <pre className="max-h-[60dvh] min-w-0 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 text-xs">{JSON.stringify(log.details, null, 2)}</pre>
+            </DialogContent>
+          </Dialog></TableCell>
         </TableRow>)}</TableBody>
       </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching activity</h2><p className="mt-1 text-sm text-muted-foreground">Try another date range or clear the filters.</p></div>}
-      <nav aria-label="Log pages" className="flex items-center justify-end gap-3">
-        {query.page > 1 && <Button asChild variant="outline"><Link href={logPageUrl(query, query.page - 1)}>Previous</Link></Button>}
-        <span className="text-sm tabular-nums">Page {query.page} of {result.pageCount}</span>
-        {query.page < result.pageCount && <Button asChild variant="outline"><Link href={logPageUrl(query, query.page + 1)}>Next</Link></Button>}
-      </nav>
+      <LogPagination query={query} pageCount={result.pageCount} />
     </CardContent></Card>}
   </div>
 }

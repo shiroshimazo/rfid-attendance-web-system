@@ -6,7 +6,7 @@ export interface SystemLog {
   source: string; event: string; entity: string; record_id: string | null;
   outcome: "success" | "failed" | "denied"; details: Record<string, unknown>;
 }
-export const logPageSize = 25
+export const logPageSize = 10
 export async function fetchSystemLogs(query: LogQuery) {
   const supabase = await createServerSupabaseClient()
   let request = supabase.from("system_logs")

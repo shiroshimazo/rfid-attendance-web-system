@@ -3,7 +3,7 @@
 ## Coverage
 
 - `/admin/system-logs`: verified active administrators only; server-side search, category,
-  result, date range and 25-row pagination. Default range is the last seven school dates.
+  result, date range and 10-row pagination. Default range is the last seven school dates.
 - Database triggers capture INSERT, UPDATE and DELETE on users, students, teachers,
   teacher assignments, programs, courses, class and subject schedules, enrollments,
   RFID cards/tap receipts, attendance and SMS notifications. Archive/restore events
