@@ -80,7 +80,7 @@ function ReportsContent({ data, range }: { range: ReportsRange; data: ReturnType
       <AttendanceBySubjectTable key={`${range.from}/${range.to}`} range={range} />
 
       <ReportBox data={data} fallback={<TableCardSkeleton title="Recent attendance" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
-        {data => <RecentLogsTable logs={data.recentLogs} total={data.attendanceLogs.length} />}
+        {data => <RecentLogsTable key={`${range.from}/${range.to}`} logs={data.attendanceLogs} recentLogs={data.recentLogs} />}
       </ReportBox>
       <ReportBox data={data} fallback={<SmsRecordsSkeleton />}>
         {data => <SmsReportRecords records={data.smsLogs.map(({ id, attendance_id, attendanceDate, studentName, studentId, parent_contact_number, sms_status, created_at, sent_at }) => ({

@@ -16,6 +16,8 @@ import {
 } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
 import { Badge } from "@/components/ui/Badge"
+import { Input } from "@/components/ui/Input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import {
   Card,
   CardContent,
@@ -46,6 +48,13 @@ type SortColumn =
 
 const pageSize = 10
 
+const filterFields = [
+  { key: "program", label: "Program", all: "All programs" },
+  { key: "yearLevel", label: "Year level", all: "All year levels" },
+  { key: "section", label: "Section", all: "All sections" },
+  { key: "status", label: "Status", all: "All statuses" },
+] as const
+
 const collator = new Intl.Collator(undefined, { numeric: true })
 
 function compareRows(
@@ -74,17 +83,30 @@ function compareRows(
   }
 }
 
-export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total: number }) {
+export function RecentLogsTable({ logs, recentLogs }: { logs: AttendanceLog[]; recentLogs: AttendanceLog[] }) {
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "time",
     direction: "desc",
   })
   const [page, setPage] = React.useState(1)
+  const [search, setSearch] = React.useState("")
+  const [filters, setFilters] = React.useState({ program: "", yearLevel: "", section: "", status: "" })
+  const term = search.trim().toLowerCase()
+  const filtering = Boolean(term) || Object.values(filters).some(Boolean)
+  const options = React.useMemo(() => filterFields.map(field => ({
+    ...field,
+    values: [...new Set(logs.map(log => log[field.key]).filter(Boolean))].sort(collator.compare),
+  })), [logs])
 
   const sorted = React.useMemo(
-    () =>
-      [...logs].sort((a, b) => compareRows(a, b, sort.column, sort.direction)),
-    [logs, sort]
+    () => {
+      const matches = filtering ? logs.filter(log =>
+        filterFields.every(({ key }) => !filters[key] || filters[key] === log[key]) &&
+        `${log.studentName} ${log.program} ${log.yearLevel} ${log.section}`.toLowerCase().includes(term)
+      ) : [...recentLogs]
+      return matches.sort((a, b) => compareRows(a, b, sort.column, sort.direction))
+    },
+    [filtering, filters, logs, recentLogs, sort, term]
   )
 
   React.useEffect(() => {
@@ -105,16 +127,39 @@ export function RecentLogsTable({ logs, total }: { logs: AttendanceLog[]; total:
       <CardHeader>
         <CardTitle>Recent attendance</CardTitle>
         <CardDescription>
-          Latest {logs.length} of {total} records. The PDF includes all records for these dates. Card status is current.
+          {filtering ? `${sorted.length} matching` : `Latest ${recentLogs.length}`} of {logs.length} records. The PDF includes all records for these dates. Card status is current.
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-2" data-print="hide">
+          <Input type="search" maxLength={200} value={search} className="h-11 w-full sm:w-80"
+            aria-label="Search by name, program, year level, or section"
+            placeholder="Search name, program, year level, or section"
+            onChange={event => { setSearch(event.target.value); setPage(1) }} />
+          {options.map(({ key, label, all, values }) => (
+            <Select key={key} value={filters[key] ? `value:${filters[key]}` : "all"}
+              onValueChange={value => {
+                setFilters(current => ({ ...current, [key]: value === "all" ? "" : value.slice("value:".length) }))
+                setPage(1)
+              }}>
+              <SelectTrigger aria-label={`Filter by ${label.toLowerCase()}`} className="min-h-11 w-full sm:w-auto">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{all}</SelectItem>
+                {values.map(value => <SelectItem key={value} value={`value:${value}`}>
+                  {key === "status" ? attendanceStatusLabel(value) : value}
+                </SelectItem>)}
+              </SelectContent>
+            </Select>
+          ))}
+        </div>
         {visible.length === 0 ? (
           <EmptyState
             icon={ScanLine}
-            title="No taps recorded"
-            description="Choose another date range."
+            title={logs.length ? "No matching attendance" : "No taps recorded"}
+            description={logs.length ? "Change your search or filters." : "Choose another date range."}
           />
         ) : (
           <div className="rounded-lg border">
