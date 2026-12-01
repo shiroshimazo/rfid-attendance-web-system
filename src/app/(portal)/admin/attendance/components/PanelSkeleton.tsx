@@ -3,12 +3,12 @@ import { Skeleton } from "@/components/ui/Skeleton"
 
 function KpiCardSkeleton() {
   return (
-    <Card className="min-w-0 gap-2 py-3">
-      <CardHeader className="px-3">
+    <Card className="@container/card min-w-0 gap-4">
+      <CardHeader>
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="mt-2 h-8 w-20" />
       </CardHeader>
-      <CardContent className="px-3">
+      <CardContent>
         <Skeleton className="h-4 w-full" />
       </CardContent>
     </Card>
@@ -22,7 +22,7 @@ export function PanelSkeleton() {
       aria-label="Loading attendance"
       className="flex flex-col gap-4 md:gap-6"
     >
-      <div className="grid grid-flow-col auto-cols-[minmax(8.5rem,1fr)] gap-2 overflow-x-auto pb-1">
+      <div className="grid grid-flow-col auto-cols-[minmax(12rem,1fr)] gap-4 overflow-x-auto pb-1">
         {Array.from({ length: 6 }, (_, index) => (
           <KpiCardSkeleton key={index} />
         ))}
