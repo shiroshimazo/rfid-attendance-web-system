@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import type { DateRange } from "react-day-picker"
 import { DateRangePicker } from "@/components/ui/DateRangePicker"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import { Input } from "@/components/ui/Input"
 import { smsLogPageUrl, smsSearchLimit, smsStatuses, smsStatusLabel, type SmsLogQuery } from "@/features/sms-logs/Query"
 
@@ -18,11 +19,11 @@ export function SmsLogFilters({ query }: { query: SmsLogQuery }) {
   const dates = useRef({ from: query.from, to: query.to })
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  function apply(range?: DateRange) {
+  function apply(range?: DateRange, selectedStatus?: string) {
     clearTimeout(timer.current)
     if (!form.current) return
     const fields = new FormData(form.current)
-    const status = smsStatuses.find(value => value === fields.get("status")) ?? "all"
+    const status = smsStatuses.find(value => value === (selectedStatus ?? fields.get("status"))) ?? "all"
     if (range?.from && range.to) {
       dates.current = { from: format(range.from, "yyyy-MM-dd"), to: format(range.to, "yyyy-MM-dd") }
     }
@@ -43,11 +44,13 @@ export function SmsLogFilters({ query }: { query: SmsLogQuery }) {
         clearTimeout(timer.current)
         timer.current = setTimeout(() => apply(), searchDelayMs)
       }} />
-    <select name="status" aria-label="SMS status" defaultValue={query.status} onChange={() => apply()}
-      className="h-11 rounded-md border bg-background px-3 text-sm">
-      <option value="all">All statuses</option>
-      {smsStatuses.map(status => <option key={status} value={status}>{smsStatusLabel(status)}</option>)}
-    </select>
+    <Select name="status" defaultValue={query.status} onValueChange={value => apply(undefined, value)}>
+      <SelectTrigger aria-label="SMS status" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">All statuses</SelectItem>
+        {smsStatuses.map(status => <SelectItem key={status} value={status}>{smsStatusLabel(status)}</SelectItem>)}
+      </SelectContent>
+    </Select>
     <DateRangePicker value={{ from: parseISO(query.from), to: parseISO(query.to) }}
       className="min-h-11" onApply={range => { if (range?.from && range.to) apply(range) }} />
   </form>

@@ -1,7 +1,11 @@
+import { MoreHorizontalSquare01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Button } from "@/components/ui/Button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/Dialog"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { CreditsCard } from "./components/CreditsCard"
-import Link from "next/link"
+import { SmsLogPagination } from "./components/SmsLogPagination"
 import { redirect, unstable_rethrow } from "next/navigation"
 import { requireRole } from "@/features/auth/Server"
 import { deliveryResultLabel, parseSmsLogQuery, smsLogPageUrl, smsStatusLabel, type SmsLogParams } from "@/features/sms-logs/Query"
@@ -9,7 +13,6 @@ import { fetchSmsLogs } from "@/services/sms/Logs"
 import { DataErrorCard } from "@/components/DataErrorCard"
 import { LiveRefresh } from "@/components/LiveRefresh"
 import { Badge } from "@/components/ui/Badge"
-import { Button } from "@/components/ui/Button"
 import { Card, CardContent } from "@/components/ui/Card"
 import { SmsLogFilters } from "./components/SmsLogFilters"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
@@ -50,24 +53,30 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
           <TableCell><Badge variant={row.sms_status === "Failed" ? "destructive" : row.sms_status === "Sent" ? "secondary" : "outline"}>{smsStatusLabel(row.sms_status)}</Badge></TableCell>
           <TableCell className="text-xs tabular-nums">{formatTimestamp(row.created_at)}</TableCell>
           <TableCell className="text-xs tabular-nums">{formatTimestamp(row.sent_at)}</TableCell>
-          <TableCell><details><summary className="cursor-pointer rounded px-2 py-3 text-sm focus-visible:outline-2">View details</summary>
-            <div className="mt-2 w-72 space-y-2 whitespace-normal break-words rounded bg-muted p-3 text-xs">
-              <p className="whitespace-pre-wrap">{row.message}</p>
-              <p><strong>Delivery result:</strong> {deliveryResultLabel(row.delivery_result, row.delivery_enabled)}</p>
-              <p><strong>Attempt started:</strong> {formatTimestamp(row.delivery_started_at)}</p>
-              <p><strong>Provider message ID:</strong> {row.provider_message_id ?? "—"}</p>
-              <p><strong>Attendance date:</strong> {formatDateValue(row.attendance?.attendance_date)}</p>
-              <p><strong>Campus:</strong> {row.attendance?.campus ?? "—"}</p>
-              <p>SMS #{row.id} · Attendance #{row.attendance_id}</p>
-            </div>
-          </details></TableCell>
+          <TableCell><Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-11" aria-label={`View details for SMS #${row.id}`}>
+                <HugeiconsIcon icon={MoreHorizontalSquare01Icon} aria-hidden="true" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[85dvh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>SMS details</DialogTitle>
+                <DialogDescription>SMS #{row.id} ? Attendance #{row.attendance_id}</DialogDescription>
+              </DialogHeader>
+              <div className="min-w-0 space-y-2 break-words text-sm">
+                <p className="whitespace-pre-wrap">{row.message}</p>
+                <p><strong>Delivery result:</strong> {deliveryResultLabel(row.delivery_result, row.delivery_enabled)}</p>
+                <p><strong>Attempt started:</strong> {formatTimestamp(row.delivery_started_at)}</p>
+                <p><strong>Provider message ID:</strong> {row.provider_message_id ?? "—"}</p>
+                <p><strong>Attendance date:</strong> {formatDateValue(row.attendance?.attendance_date)}</p>
+                <p><strong>Campus:</strong> {row.attendance?.campus ?? "—"}</p>
+              </div>
+            </DialogContent>
+          </Dialog></TableCell>
         </TableRow>)}</TableBody>
       </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching SMS logs</h2><p className="mt-1 text-sm text-muted-foreground">Change the search or filters to find recorded notifications.</p></div>}
-      <nav aria-label="SMS log pages" className="flex items-center justify-end gap-3">
-        {query.page > 1 && <Button asChild variant="outline"><Link href={smsLogPageUrl(query, query.page - 1)}>Previous</Link></Button>}
-        <span className="text-sm tabular-nums">Page {query.page} of {result.pageCount}</span>
-        {query.page < result.pageCount && <Button asChild variant="outline"><Link href={smsLogPageUrl(query, query.page + 1)}>Next</Link></Button>}
-      </nav>
+      {result.count > 0 && <SmsLogPagination query={query} pageCount={result.pageCount} />}
     </CardContent></Card>}
   </div>
 }
