@@ -90,26 +90,28 @@ export function FiltersBar({
     <div
       role="search"
       aria-busy={isPending}
-      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+      className="flex flex-wrap items-start gap-2"
     >
-      <div className="relative">
+      <div className="w-full min-w-0 sm:w-56">
         <SearchTagInput
           id="attendance-search"
           label="Search students"
+          size="sm"
+          className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
           value={search}
           onValueChange={setSearch}
           placeholder="Search name or student ID"
         />
       </div>
 
-      <div>
+      <div className="w-full sm:w-44">
         <Label htmlFor="attendance-date" className="sr-only">
           Attendance date
         </Label>
         <DatePicker
           id="attendance-date"
           value={query.date}
-          className="h-9"
+          className="h-8 pointer-coarse:min-h-11"
           max={toDateKey(new Date())}
           clearable={false}
           placeholder="Pick a date"
@@ -123,7 +125,7 @@ export function FiltersBar({
           applyParams({ status: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by attendance status" className="w-full">
+        <SelectTrigger aria-label="Filter by attendance status" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
           <SelectValue>
             {query.status === "all"
               ? "All statuses"
@@ -141,7 +143,7 @@ export function FiltersBar({
         </SelectContent>
       </Select>
 
-      <div>
+      <div className="w-full min-w-0 sm:w-48 [&_[data-slot=input-group]]:h-8 pointer-coarse:[&_[data-slot=input-group]]:min-h-11">
         <Label htmlFor="attendance-program" className="sr-only">
           Filter by program
         </Label>
@@ -159,7 +161,7 @@ export function FiltersBar({
           applyParams({ yearLevel: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by year level" className="w-full">
+        <SelectTrigger aria-label="Filter by year level" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
           <SelectValue>{query.yearLevel ?? "All year levels"}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -172,45 +174,44 @@ export function FiltersBar({
         </SelectContent>
       </Select>
 
-      <div className="flex gap-2">
-        <Select
-          value={query.section ?? "all"}
-          onValueChange={(value) =>
-            applyParams({ section: value === "all" ? null : value })
+      <Select
+        value={query.section ?? "all"}
+        onValueChange={(value) =>
+          applyParams({ section: value === "all" ? null : value })
+        }
+      >
+        <SelectTrigger aria-label="Filter by section" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+          <SelectValue>{query.section ?? "All sections"}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All sections</SelectItem>
+          {options.sections.map((section) => (
+            <SelectItem key={section} value={section}>
+              {section}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      {filtersActive ? (
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-8 pointer-coarse:size-11"
+          aria-label="Clear filters"
+          onClick={() =>
+            applyParams({
+              search: null,
+              status: null,
+              program: null,
+              yearLevel: null,
+              section: null,
+            })
           }
         >
-          <SelectTrigger aria-label="Filter by section" className="w-full">
-            <SelectValue>{query.section ?? "All sections"}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All sections</SelectItem>
-            {options.sections.map((section) => (
-              <SelectItem key={section} value={section}>
-                {section}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {filtersActive ? (
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Clear filters"
-            onClick={() =>
-              applyParams({
-                search: null,
-                status: null,
-                program: null,
-                yearLevel: null,
-                section: null,
-              })
-            }
-          >
-            <RotateCcw aria-hidden />
-          </Button>
-        ) : null}
-      </div>
+          <RotateCcw aria-hidden />
+        </Button>
+      ) : null}
     </div>
   )
 }

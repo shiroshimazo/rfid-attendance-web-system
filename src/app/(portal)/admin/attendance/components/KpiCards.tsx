@@ -13,7 +13,6 @@ import {
 import { Badge } from "@/components/ui/Badge"
 import {
   Card,
-  CardAction,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -33,24 +32,18 @@ interface KpiCardProps {
 
 function KpiCard({ label, value, icon: Icon, detail, share }: KpiCardProps) {
   return (
-    <Card className="@container/card gap-4">
-      <CardHeader>
-        <CardDescription className="flex items-center gap-2">
-          <Icon aria-hidden className="size-4" />
+    <Card className="min-w-0 gap-2 py-3">
+      <CardHeader className="gap-1 px-3">
+        <CardDescription className="flex items-center gap-1.5 text-xs">
+          <Icon aria-hidden className="size-3.5 shrink-0" />
           {label}
         </CardDescription>
-        <CardTitle className="text-2xl font-semibold tabular-nums @[16rem]/card:text-3xl">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-xl font-semibold tabular-nums">
           {value}
+          {share && <Badge variant="outline" className="tabular-nums">{share}</Badge>}
         </CardTitle>
-        {share ? (
-          <CardAction>
-            <Badge variant="outline" className="tabular-nums">
-              {share}
-            </Badge>
-          </CardAction>
-        ) : null}
       </CardHeader>
-      <CardFooter className="text-sm text-muted-foreground text-pretty">
+      <CardFooter className="px-3 text-xs text-muted-foreground text-pretty">
         {detail}
       </CardFooter>
     </Card>
@@ -71,7 +64,7 @@ export function KpiCards({
   return (
     <section
       aria-label="Attendance summary"
-      className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-3"
+      className="grid grid-flow-col auto-cols-[minmax(8.5rem,1fr)] gap-2 overflow-x-auto pb-1"
     >
       <KpiCard
         label="Total students"

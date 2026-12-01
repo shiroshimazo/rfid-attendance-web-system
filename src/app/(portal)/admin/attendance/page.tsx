@@ -52,12 +52,13 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
       <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
       <p className="text-sm text-muted-foreground">RFID taps record campus attendance. Teachers confirm subject attendance separately.</p>
       <KpiCards kpis={data.kpis} readableDate={readableDate} />
-      <FiltersBar query={data.query} options={data.options} />
       <AttendanceTable
         rows={data.rows}
         readableDate={readableDate}
         hasStudents={data.hasStudents}
-      />
+      >
+        <FiltersBar query={data.query} options={data.options} />
+      </AttendanceTable>
     </div>
   )
 }

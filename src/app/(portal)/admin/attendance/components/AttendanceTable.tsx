@@ -91,9 +91,11 @@ export function AttendanceTable({
   rows,
   readableDate,
   hasStudents,
+  children,
 }: {
   rows: AttendancePanelRow[]
   readableDate: string
+  children: React.ReactNode
   hasStudents: boolean
 }) {
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
@@ -130,7 +132,8 @@ export function AttendanceTable({
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="space-y-3">
+        {children}
         {visible.length === 0 ? (
           <EmptyState
             icon={hasStudents ? Search : CalendarX2}
