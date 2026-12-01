@@ -11,6 +11,8 @@ import {
 } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
 import { Badge } from "@/components/ui/Badge"
+import { Input } from "@/components/ui/Input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import {
   Card,
   CardContent,
@@ -41,6 +43,13 @@ type SortColumn =
   | "rate"
 
 const pageSize = 10
+
+const filterFields = [
+  { key: "program", label: "Program", all: "All programs" },
+  { key: "yearLevel", label: "Year level", all: "All year levels" },
+  { key: "campus", label: "Campus", all: "All campuses" },
+  { key: "section", label: "Section", all: "All sections" },
+] as const
 
 const collator = new Intl.Collator(undefined, { numeric: true })
 
@@ -86,11 +95,20 @@ export function AttendanceBySectionTable({
     direction: "asc",
   })
   const [page, setPage] = React.useState(1)
+  const [search, setSearch] = React.useState("")
+  const [filters, setFilters] = React.useState({ program: "", yearLevel: "", campus: "", section: "" })
+  const term = search.trim().toLowerCase()
+  const options = React.useMemo(() => filterFields.map(field => ({
+    ...field,
+    values: [...new Set(rows.map(row => row[field.key]).filter(Boolean))].sort(collator.compare),
+  })), [rows])
 
   const sorted = React.useMemo(
-    () =>
-      [...rows].sort((a, b) => compareRows(a, b, sort.column, sort.direction)),
-    [rows, sort]
+    () => rows.filter(row =>
+      filterFields.every(({ key }) => !filters[key] || filters[key] === row[key]) &&
+      (!term || filterFields.some(({ key }) => row[key].toLowerCase().includes(term)))
+    ).sort((a, b) => compareRows(a, b, sort.column, sort.direction)),
+    [rows, filters, term, sort]
   )
 
   React.useEffect(() => {
@@ -115,12 +133,33 @@ export function AttendanceBySectionTable({
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-2" data-print="hide">
+          <Input type="search" maxLength={200} value={search} className="h-11 w-full sm:w-80"
+            aria-label="Search by program, year level, campus, or section"
+            placeholder="Search program, year level, campus, or section"
+            onChange={event => { setSearch(event.target.value); setPage(1) }} />
+          {options.map(({ key, label, all, values }) => (
+            <Select key={key} value={filters[key] ? `value:${filters[key]}` : "all"}
+              onValueChange={value => {
+                setFilters(current => ({ ...current, [key]: value === "all" ? "" : value.slice("value:".length) }))
+                setPage(1)
+              }}>
+              <SelectTrigger aria-label={`Filter by ${label.toLowerCase()}`} className="min-h-11 w-full sm:w-auto">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{all}</SelectItem>
+                {values.map(value => <SelectItem key={value} value={`value:${value}`}>{value}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          ))}
+        </div>
         {visible.length === 0 ? (
           <EmptyState
             icon={LayoutGrid}
-            title="No sections to report"
-            description="Add student class details to see section totals."
+            title={rows.length ? "No matching sections" : "No sections to report"}
+            description={rows.length ? "Change your search or filters." : "Add student class details to see section totals."}
           />
         ) : (
           <div className="rounded-lg border">
