@@ -14,7 +14,6 @@ import {
   type SchedulePanelQuery,
 } from "@/features/schedules/Directory"
 
-import { FiltersBar } from "../components/FiltersBar"
 import { KpiCards } from "../components/KpiCards"
 import { PanelSkeleton } from "../components/PanelSkeleton"
 import { SchedulesTable } from "../components/SchedulesTable"
@@ -47,7 +46,6 @@ async function SchedulesContent({ query }: { query: SchedulePanelQuery }) {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
       <KpiCards kpis={directory.kpis} />
-      <FiltersBar query={directory.query} />
       <SchedulesTable directory={directory} />
     </div>
   )

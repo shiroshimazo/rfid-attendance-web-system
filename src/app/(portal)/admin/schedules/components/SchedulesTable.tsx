@@ -1,5 +1,6 @@
 "use client"
 
+import { FiltersBar } from "./FiltersBar"
 import * as React from "react"
 import {
   CalendarOff,
@@ -168,6 +169,7 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <FiltersBar query={directory.query} />
         {directory.unscheduledSections.length > 0 ? (
           <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground text-pretty">
             No schedule row yet for {directory.unscheduledSections.join(", ")}.

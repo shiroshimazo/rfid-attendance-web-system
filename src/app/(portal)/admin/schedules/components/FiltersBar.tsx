@@ -83,11 +83,12 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
     <div
       role="search"
       aria-busy={isPending}
-      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+      className="flex flex-wrap items-center gap-2"
     >
-      <div className="relative">
+      <div className="w-64 max-w-full">
         <SearchTagInput
           id="schedule-search"
+          size="sm"
           label="Search sections"
           value={search}
           onValueChange={setSearch}
@@ -101,7 +102,7 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
           applyParams({ session: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by session" className="w-full">
+        <SelectTrigger aria-label="Filter by session" size="sm" className="w-32 max-w-full">
           <SelectValue>
             {query.session === "all"
               ? "All sessions"
@@ -118,14 +119,14 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
         </SelectContent>
       </Select>
 
-      <div className="flex gap-2 sm:col-span-2 lg:col-span-2">
+      <div className="flex max-w-full flex-wrap items-center gap-2">
         <Select
           value={query.day === "all" ? "all" : String(query.day)}
           onValueChange={(value) =>
             applyParams({ day: value === "all" ? null : value })
           }
         >
-          <SelectTrigger aria-label="Filter by class day" className="w-full">
+          <SelectTrigger aria-label="Filter by class day" size="sm" className="w-32 max-w-full">
             <SelectValue>
               {query.day === "all"
                 ? "All class days"
@@ -146,7 +147,7 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
         {isSchedulePanelFiltered(query) ? (
           <Button
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label="Clear filters"
             onClick={() =>
               applyParams({ search: null, session: null, day: null })
