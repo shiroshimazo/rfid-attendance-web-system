@@ -102,14 +102,7 @@ export function SubjectScheduleFormDialog({
     form.reset(emptyValues)
   }, [open, form])
 
-  // Keep the popup inside the dialog's pointer/focus boundary, or its options
-  // sit outside the modal and never receive the click.
-  const [container, setContainer] = React.useState<HTMLElement | null>(null)
-  const attachInput = React.useCallback((node: HTMLInputElement | null) => {
-    setContainer(
-      node?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? null
-    )
-  }, [])
+  const assignmentPopupContainer = React.useRef<HTMLDivElement>(null)
 
   const items = React.useMemo<AssignmentItem[]>(
     () =>
@@ -145,6 +138,7 @@ export function SubjectScheduleFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+        <div ref={assignmentPopupContainer} className="absolute top-0 left-0" />
         <DialogHeader>
           <DialogTitle>Add subject schedule</DialogTitle>
           <DialogDescription>
@@ -184,14 +178,13 @@ export function SubjectScheduleFormDialog({
                         disabled={isSubmitting}
                       >
                         <ComboboxInput
-                          ref={attachInput}
                           id="subject-schedule-assignment"
                           placeholder="Search teacher, subject, section or campus"
                           disabled={isSubmitting}
                           aria-invalid={Boolean(fieldState.error)}
                           showClear={Boolean(selected)}
                         />
-                        <ComboboxContent container={container}>
+                        <ComboboxContent container={assignmentPopupContainer}>
                           <ComboboxEmpty>
                             No matching assignment.
                           </ComboboxEmpty>
