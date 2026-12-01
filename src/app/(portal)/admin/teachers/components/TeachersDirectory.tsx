@@ -5,8 +5,6 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
   Eye,
   MoreHorizontal,
   Pencil,
@@ -42,7 +40,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu"
-import { Label } from "@/components/ui/Label"
+import { TablePagination } from "@/components/DataTable"
 import {
   Select,
   SelectContent,
@@ -71,7 +69,7 @@ import { TeacherViewDialog } from "./TeacherViewDialog"
 type SortColumn = "name" | "teacherId" | "department" | "status"
 type SortDirection = "asc" | "desc"
 
-const pageSizes = [10, 25, 50] as const
+const pageSize = 10
 
 const statusOrder: Record<TeacherView["status"], number> = {
   active: 0,
@@ -182,7 +180,6 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
     direction: SortDirection
   }>({ column: "name", direction: "asc" })
   const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState<number>(pageSizes[0])
 
   const [isAddOpen, setAddOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<TeacherView | null>(null)
@@ -212,7 +209,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
   // page that no longer exists.
   React.useEffect(() => {
     setPage(1)
-  }, [query, department, program, status, pageSize])
+  }, [query, department, program, status])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const currentPage = Math.min(page, pageCount)
@@ -253,11 +250,13 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative">
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="w-full min-w-0 sm:w-64">
             <SearchTagInput
               id="teacher-search"
               label="Search teachers"
+              size="sm"
+              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
               value={query}
               onValueChange={setQuery}
               placeholder="Search name, ID, email, or class"
@@ -265,9 +264,11 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           </div>
 
           <Select value={department} onValueChange={setDepartment}>
-            <SelectTrigger aria-label="Filter by department" className="w-full">
+            <SelectTrigger aria-label="Filter by department" size="sm" className="w-full min-w-0 sm:w-48 pointer-coarse:min-h-11">
               <SelectValue>
-                {department === "all" ? "All departments" : department}
+                <span className="block min-w-0 truncate">
+                  {department === "all" ? "All departments" : department}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -281,12 +282,14 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           </Select>
 
           <Select value={program} onValueChange={setProgram}>
-            <SelectTrigger aria-label="Filter by program" className="w-full">
+            <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {program === "all"
+                <span className="block min-w-0 truncate">
+                  {program === "all"
                   ? "All programs"
                   : (programs.find((option) => String(option.id) === program)
                       ?.code ?? "All programs")}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -300,11 +303,13 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           </Select>
 
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger aria-label="Filter by status" className="w-full">
+            <SelectTrigger aria-label="Filter by status" size="sm" className="w-full min-w-0 sm:w-36 pointer-coarse:min-h-11">
               <SelectValue>
-                {status === "all"
+                <span className="block min-w-0 truncate">
+                  {status === "all"
                   ? "All statuses"
                   : accountStatusLabels[status as TeacherView["status"]]}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -477,50 +482,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
             {filtersActive ? " matching" : ""} teachers
           </p>
 
-          <div className="flex items-center gap-2">
-            <Label htmlFor="teacher-page-size" className="sr-only">
-              Rows per page
-            </Label>
-            <Select
-              value={String(pageSize)}
-              onValueChange={(value) => setPageSize(Number(value))}
-            >
-              <SelectTrigger id="teacher-page-size" size="sm" className="w-24">
-                <SelectValue>{pageSize} rows</SelectValue>
-              </SelectTrigger>
-              <SelectContent align="end">
-                {pageSizes.map((size) => (
-                  <SelectItem key={size} value={String(size)}>
-                    {size} rows
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <span className="text-sm text-muted-foreground tabular-nums">
-              Page {currentPage} of {pageCount}
-            </span>
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-8"
-              aria-label="Previous page"
-              disabled={currentPage <= 1}
-              onClick={() => setPage(currentPage - 1)}
-            >
-              <ChevronLeft aria-hidden />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-8"
-              aria-label="Next page"
-              disabled={currentPage >= pageCount}
-              onClick={() => setPage(currentPage + 1)}
-            >
-              <ChevronRight aria-hidden />
-            </Button>
-          </div>
+          <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
         </CardFooter>
       ) : null}
 
