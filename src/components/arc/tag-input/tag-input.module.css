@@ -50,7 +50,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  align-content: flex-start;
+  align-content: center;
   gap: 4px;
   min-height: calc(var(--control-height) - 2px);
   box-sizing: border-box;
@@ -77,9 +77,6 @@
 }
 .field[data-size="lg"] .leading {
   left: 12px;
-}
-.field[data-size="lg"] .placeholder {
-  left: 36px;
 }
 /* The tag reads as a chip of the app: a secondary badge with a remove button. */
 .tag {
@@ -160,7 +157,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 12px;
+  left: 0;
+  padding-left: inherit;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -170,9 +168,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.content[data-leading="true"] .placeholder {
-  left: 32px;
-}/* The pick ring rides above the chips and sizes itself to the picked tag, so it
+/* The pick ring rides above the chips and sizes itself to the picked tag, so it
    can glide between tags without scaling its border. */
 .ring {
   position: absolute;

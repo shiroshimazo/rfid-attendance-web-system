@@ -30,6 +30,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
   const [search, setSearch] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<ArchiveRecord | null>(null)
+  const [restoreOpen, setRestoreOpen] = useState(false)
   const [pending, startTransition] = useTransition()
   const [restoreError, setRestoreError] = useState("")
   const recordsFor = (key: ArchiveCategory) => directory[key].records
@@ -47,7 +48,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
         const result = await restoreArchiveAction({ category: record.category, id: record.id })
         if (!result.ok) { setRestoreError(result.message); return }
         gooeyToast.success(result.message)
-        setSelected(null)
+        setRestoreOpen(false)
         router.refresh()
       } catch {
         setRestoreError("Could not restore this record. Refresh and try again.")
@@ -89,7 +90,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
                     <TableCell className="min-w-60 whitespace-normal"><p className="font-medium">{row.name}</p><p className="mt-1 text-xs text-muted-foreground">{row.details}</p></TableCell>
                     <TableCell className="text-sm">{row.archivedAt ? formatTimestamp(row.archivedAt) : "Not recorded"}</TableCell>
                     <TableCell className="max-w-64 whitespace-normal text-sm text-muted-foreground">{row.reason || "Not recorded"}</TableCell>
-                    <TableCell className="text-right"><Button variant="outline" className="min-h-10" aria-label={`Restore ${row.name}`} onClick={() => { setSelected(row); setRestoreError("") }}><RotateCcw aria-hidden />Restore</Button></TableCell>
+                    <TableCell className="text-right"><Button variant="outline" className="min-h-10" aria-label={`Restore ${row.name}`} onClick={() => { setSelected(row); setRestoreError(""); setRestoreOpen(true) }}><RotateCcw aria-hidden />Restore</Button></TableCell>
                   </TableRow>)}</TableBody>
                 </Table>
               </div>
@@ -103,7 +104,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
         </Card>}
       </TabsContent>)}
     </Tabs>
-    <AlertDialog open={Boolean(selected)} onOpenChange={open => { if (!pending && !open) setSelected(null) }}>
+    <AlertDialog open={restoreOpen} onOpenChange={open => { if (!pending && !open) setRestoreOpen(false) }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Restore {selected?.name}?</AlertDialogTitle>
