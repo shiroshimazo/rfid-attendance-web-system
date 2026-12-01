@@ -43,15 +43,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/Pagination"
+import { TablePagination } from "@/components/DataTable"
 import {
   Select,
   SelectContent,
@@ -152,22 +144,6 @@ function compareStudents(
     default:
       return collator.compare(a.fullName, b.fullName) * factor
   }
-}
-
-/** Page numbers around the current page, with gaps marked by `null`. */
-function pageWindow(current: number, total: number): (number | null)[] {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, index) => index + 1)
-  }
-
-  const pages = new Set([1, total, current, current - 1, current + 1])
-  const sorted = [...pages]
-    .filter((page) => page >= 1 && page <= total)
-    .sort((a, b) => a - b)
-
-  return sorted.flatMap((page, index) =>
-    index > 0 && page - sorted[index - 1] > 1 ? [null, page] : [page]
-  )
 }
 
 function SortableHeader({
@@ -277,10 +253,6 @@ export function StudentsDirectory({
     )
   }
 
-  function goToPage(next: number) {
-    setPage(Math.min(Math.max(next, 1), pageCount))
-  }
-
   const filtersActive =
     query.length > 0 ||
     program !== "all" ||
@@ -305,11 +277,13 @@ export function StudentsDirectory({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          <div className="relative">
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="w-full min-w-0 sm:w-60">
             <SearchTagInput
               id="student-search"
               label="Search students"
+              size="sm"
+              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
               value={query}
               onValueChange={setQuery}
               placeholder="Search name, ID, or RFID"
@@ -317,12 +291,14 @@ export function StudentsDirectory({
           </div>
 
           <Select value={program} onValueChange={setProgram}>
-            <SelectTrigger aria-label="Filter by program" className="w-full">
+            <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {program === "all"
-                  ? "All programs"
-                  : (programs.find((option) => String(option.id) === program)
-                      ?.code ?? "All programs")}
+                <span className="block min-w-0 truncate">
+                  {program === "all"
+                    ? "All programs"
+                    : (programs.find((option) => String(option.id) === program)
+                        ?.code ?? "All programs")}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -336,9 +312,11 @@ export function StudentsDirectory({
           </Select>
 
           <Select value={yearLevel} onValueChange={setYearLevel}>
-            <SelectTrigger aria-label="Filter by year level" className="w-full">
+            <SelectTrigger aria-label="Filter by year level" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {yearLevel === "all" ? "All year levels" : yearLevel}
+                <span className="block min-w-0 truncate">
+                  {yearLevel === "all" ? "All year levels" : yearLevel}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -352,9 +330,11 @@ export function StudentsDirectory({
           </Select>
 
           <Select value={section} onValueChange={setSection}>
-            <SelectTrigger aria-label="Filter by section" className="w-full">
+            <SelectTrigger aria-label="Filter by section" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {section === "all" ? "All sections" : section}
+                <span className="block min-w-0 truncate">
+                  {section === "all" ? "All sections" : section}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -368,11 +348,13 @@ export function StudentsDirectory({
           </Select>
 
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger aria-label="Filter by status" className="w-full">
+            <SelectTrigger aria-label="Filter by status" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
               <SelectValue>
-                {status === "all"
-                  ? "All statuses"
-                  : accountStatusLabels[status as StudentView["status"]]}
+                <span className="block min-w-0 truncate">
+                  {status === "all"
+                    ? "All statuses"
+                    : accountStatusLabels[status as StudentView["status"]]}
+                </span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -587,64 +569,7 @@ export function StudentsDirectory({
             {filtersActive ? " matching" : ""} students
           </p>
 
-          {pageCount > 1 ? (
-            <Pagination className="mx-0 w-auto justify-end">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    href="#"
-                    aria-disabled={currentPage <= 1}
-                    className={
-                      currentPage <= 1
-                        ? "pointer-events-none opacity-50"
-                        : undefined
-                    }
-                    onClick={(event) => {
-                      event.preventDefault()
-                      goToPage(currentPage - 1)
-                    }}
-                  />
-                </PaginationItem>
-
-                {pageWindow(currentPage, pageCount).map((entry, index) => (
-                  <PaginationItem key={entry ?? `gap-${index}`}>
-                    {entry === null ? (
-                      <PaginationEllipsis />
-                    ) : (
-                      <PaginationLink
-                        href="#"
-                        isActive={entry === currentPage}
-                        aria-label={`Go to page ${entry}`}
-                        className="tabular-nums"
-                        onClick={(event) => {
-                          event.preventDefault()
-                          goToPage(entry)
-                        }}
-                      >
-                        {entry}
-                      </PaginationLink>
-                    )}
-                  </PaginationItem>
-                ))}
-
-                <PaginationItem>
-                  <PaginationNext
-                    href="#"
-                    aria-disabled={currentPage >= pageCount}
-                    className={
-                      currentPage >= pageCount
-                        ? "pointer-events-none opacity-50"
-                        : undefined
-                    }
-                    onClick={(event) => {
-                      event.preventDefault()
-                      goToPage(currentPage + 1)
-                    }}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          ) : null}
+          <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
         </CardFooter>
       ) : null}
 
