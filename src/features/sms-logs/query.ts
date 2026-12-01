@@ -3,7 +3,8 @@ import { schoolDateKey } from "@/lib/SchoolTime"
 export const smsStatuses = ["Pending", "Sent", "Failed"] as const
 export type SmsStatus = typeof smsStatuses[number]
 export type SmsLogParams = Record<string, string | string[] | undefined>
-export interface SmsLogQuery { status: SmsStatus | "all"; from: string; to: string; page: number }
+export const smsSearchLimit = 100
+export interface SmsLogQuery { search: string; status: SmsStatus | "all"; from: string; to: string; page: number }
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? ""
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
 
@@ -13,6 +14,7 @@ export function parseSmsLogQuery(params: SmsLogParams, now = new Date()): SmsLog
   const status = first(params.status)
   const page = Number(first(params.page))
   return {
+    search: first(params.search).trim().slice(0, smsSearchLimit),
     status: smsStatuses.includes(status as SmsStatus) ? status as SmsStatus : "all",
     from: from <= to ? from : to,
     to: from <= to ? to : from,

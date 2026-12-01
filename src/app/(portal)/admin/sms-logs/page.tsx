@@ -4,15 +4,14 @@ import { CreditsCard } from "./components/CreditsCard"
 import Link from "next/link"
 import { redirect, unstable_rethrow } from "next/navigation"
 import { requireRole } from "@/features/auth/Server"
-import { deliveryResultLabel, parseSmsLogQuery, smsLogPageUrl, smsStatuses, smsStatusLabel, type SmsLogParams } from "@/features/sms-logs/Query"
+import { deliveryResultLabel, parseSmsLogQuery, smsLogPageUrl, smsStatusLabel, type SmsLogParams } from "@/features/sms-logs/Query"
 import { fetchSmsLogs } from "@/services/sms/Logs"
 import { DataErrorCard } from "@/components/DataErrorCard"
 import { LiveRefresh } from "@/components/LiveRefresh"
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent } from "@/components/ui/Card"
-import { DatePickerField } from "@/components/ui/DatePickerField"
-import { Label } from "@/components/ui/Label"
+import { SmsLogFilters } from "./components/SmsLogFilters"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { formatDateValue, formatTimestamp } from "@/lib/Format"
 
@@ -36,15 +35,8 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
     <Suspense fallback={<Card><CardContent className="pt-6 text-sm text-muted-foreground" role="status">Loading SMS credits…</CardContent></Card>}>
       <CreditsCard />
     </Suspense>
-    <Card><CardContent className="pt-6">
-      <form key={JSON.stringify(query)} action="/admin/sms-logs" method="get" className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="space-y-2"><Label htmlFor="sms-status">SMS status</Label><select id="sms-status" name="status" defaultValue={query.status} className="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="all">All statuses</option>{smsStatuses.map(status => <option key={status} value={status}>{smsStatusLabel(status)}</option>)}</select></div>
-        <div className="space-y-2"><Label htmlFor="sms-from">From date</Label><DatePickerField id="sms-from" name="from" defaultValue={query.from} className="h-10" /></div>
-        <div className="space-y-2"><Label htmlFor="sms-to">To date</Label><DatePickerField id="sms-to" name="to" defaultValue={query.to} className="h-10" /></div>
-        <div className="flex gap-2"><Button type="submit" className="min-h-10">Apply filters</Button><Button asChild variant="outline" className="min-h-10"><Link href="/admin/sms-logs">Reset</Link></Button></div>
-      </form>
-    </CardContent></Card>
     {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4 pt-6">
+      <SmsLogFilters key={JSON.stringify(query)} query={query} />
       <div className="space-y-1 text-sm text-muted-foreground">
         <p className="tabular-nums">{result.count.toLocaleString()} matching notifications</p>
         <p>Sent means the SMS provider accepted the message, not that the phone received it. Pending may mean the result is unknown.</p>
@@ -70,7 +62,7 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
             </div>
           </details></TableCell>
         </TableRow>)}</TableBody>
-      </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching SMS logs</h2><p className="mt-1 text-sm text-muted-foreground">Change the dates or status to find recorded notifications.</p></div>}
+      </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching SMS logs</h2><p className="mt-1 text-sm text-muted-foreground">Change the search or filters to find recorded notifications.</p></div>}
       <nav aria-label="SMS log pages" className="flex items-center justify-end gap-3">
         {query.page > 1 && <Button asChild variant="outline"><Link href={smsLogPageUrl(query, query.page - 1)}>Previous</Link></Button>}
         <span className="text-sm tabular-nums">Page {query.page} of {result.pageCount}</span>
