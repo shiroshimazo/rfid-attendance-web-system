@@ -104,7 +104,7 @@ function ComboboxContent({
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   > & { container?: ComboboxPrimitive.Portal.Props["container"] }) {
   return (
-    <ComboboxPrimitive.Portal container={container}>
+    <ComboboxPrimitive.Portal container={container} className={container ? "contents" : undefined}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
