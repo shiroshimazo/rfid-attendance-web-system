@@ -31,8 +31,8 @@ async function MonitoringPanel({ from, to }: { from: string; to: string }) {
   }
 
   return errorMessage !== null
-    ? <DataErrorCard title="Live monitoring could not be loaded" message={errorMessage} />
-    : <MonitoringTable rows={rows} />
+    ? <div className="space-y-3"><MonitoringDateFilter from={from} to={to} /><DataErrorCard title="Live monitoring could not be loaded" message={errorMessage} /></div>
+    : <MonitoringTable rows={rows} from={from} to={to} />
 }
 
 export default async function LiveMonitoringPage({ searchParams }: { searchParams: Promise<MonitoringParams> }) {
@@ -50,11 +50,6 @@ export default async function LiveMonitoringPage({ searchParams }: { searchParam
       </div>
       <UsbAttendanceReader />
       <MonitoringUpdateProvider>
-        <MonitoringDateFilter key={`${from}:${to}`} from={from} to={to} />
-        {/* No key on this boundary: a keyed sibling plus a keyed Suspense boundary
-            replaced in the same commit leaves the old filter in the DOM, so the
-            panel would render two date filters. The boundary still shows the
-            table skeleton while the new range loads. */}
         <Suspense fallback={<MonitoringPanelSkeleton />}>
           <MonitoringPanel from={from} to={to} />
         </Suspense>

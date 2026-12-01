@@ -57,6 +57,7 @@ const presets = [
 
 interface DateRangePickerProps {
   id?: string
+  showMobilePresets?: boolean
   autoApply?: boolean
   value?: DateRange
   onChange?: (range: DateRange | undefined) => void
@@ -70,6 +71,7 @@ interface DateRangePickerProps {
 export function DateRangePicker({
   id,
   autoApply = false,
+  showMobilePresets = false,
   value,
   onChange,
   onApply,
@@ -146,15 +148,15 @@ export function DateRangePicker({
         align="end"
         className="max-h-[var(--radix-popover-content-available-height)] w-auto overflow-x-hidden overflow-y-auto rounded-xl p-0"
       >
-        <div className={cn("flex", autoApply && "flex-col sm:flex-row")}>
+        <div className={cn("flex", (autoApply || showMobilePresets) && "flex-col sm:flex-row")}>
 
           {/* Presets */}
-          <div className={cn("w-40 border-r bg-muted/20 p-3", autoApply ? "w-full sm:w-40" : "hidden sm:block")}>
+          <div className={cn("w-40 border-r bg-muted/20 p-3", autoApply || showMobilePresets ? "w-full sm:w-40" : "hidden sm:block")}>
             <div className="mb-2 px-2 text-xs font-medium text-muted-foreground">
               Presets
             </div>
 
-            <div className={autoApply ? "grid grid-cols-2 sm:block" : "space-y-1"}>
+            <div className={autoApply || showMobilePresets ? "grid grid-cols-2 sm:block" : "space-y-1"}>
               {autoApply && <Button type="button" variant="ghost" size="sm" onClick={() => { updateRange(undefined); setOpen(false) }}>All dates</Button>}
               {presets.map((preset) => (
                 <button

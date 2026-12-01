@@ -7,7 +7,8 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Search01Icon } from "@hugeicons/core-free-icons"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/Tabs"
 import { Button } from "@/components/ui/Button"
-import { Input } from "@/components/ui/Input"
+import { DateRangePicker } from "@/components/ui/DateRangePicker"
+import { calendarDate, calendarDateKey } from "@/features/calendar/AdminView"
 import { Label } from "@/components/ui/Label"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/Select"
 import { Badge } from "@/components/ui/Badge"
@@ -39,6 +40,11 @@ export function DeliveryTable({ panel, today }: { panel: CalendarDeliveryPanel; 
     from: panel.filters.from ?? "",
     to: panel.filters.to ?? "",
   }
+  const { from, to } = current
+  const range = React.useMemo(() => from || to ? {
+    from: from ? calendarDate(from) : undefined,
+    to: to ? calendarDate(to) : undefined,
+  } : undefined, [from, to])
   function navigate(patch: Record<string, string | string[]>) {
     const next = new URLSearchParams(params.toString())
     for (const [key, value] of Object.entries(patch)) {
@@ -66,12 +72,24 @@ export function DeliveryTable({ panel, today }: { panel: CalendarDeliveryPanel; 
         <CardAction><div className="flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" onClick={() => router.refresh()}>Refresh</Button><DeliveryControl today={today} /></div></CardAction>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div role="search" aria-label="Filter email deliveries">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]">
-            <div className="space-y-2"><span className="block text-sm leading-none font-medium select-none">Search</span><SearchTagInput id="delivery-search" label="Search email deliveries" value={search} onValueChange={applySearch} placeholder="ID, title, recipient, or role" leading={<HugeiconsIcon icon={Search01Icon} size={16} />} /></div>
-            {([['type', 'Type', calendarEmailTypes], ['status', 'Status', calendarEmailStatuses]] as const).map(([name, label, options]) => <div className="space-y-2" key={name}><Label htmlFor={`delivery-${name}`}>{label}</Label><Select name={name} defaultValue={current[name] || "all"} onValueChange={value => applyFilters(name === "type" ? { type: value === "all" ? "" : value } : { status: value === "all" ? "" : value })}><SelectTrigger id={`delivery-${name}`} className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem>{options.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>)}
-            {([['from', 'From date'], ['to', 'To date']] as const).map(([name, label]) => <div className="space-y-2" key={name}><Label htmlFor={`delivery-${name}`}>{label}</Label><Input id={`delivery-${name}`} type="date" name={name} defaultValue={current[name]} onChange={event => applyFilters(name === "from" ? { from: event.currentTarget.value } : { to: event.currentTarget.value })} /></div>)}
-            <div className="space-y-2"><span aria-hidden className="block text-sm leading-none font-medium select-none">&nbsp;</span><Button type="button" variant="outline" onClick={() => router.replace(`${pathname}?tab=deliveries`)}>Reset</Button></div>
+        <div role="search" aria-label="Filter email deliveries" className="flex flex-wrap items-end gap-3">
+          <div className="w-64 max-w-full space-y-1.5">
+            <Label htmlFor="delivery-search">Search</Label>
+            <SearchTagInput id="delivery-search" size="sm" label="Search email deliveries" value={search} onValueChange={applySearch} placeholder="ID, title, recipient, or role" leading={<HugeiconsIcon icon={Search01Icon} size={16} />} />
+          </div>
+          {([["type", "Type", calendarEmailTypes], ["status", "Status", calendarEmailStatuses]] as const).map(([name, label, options]) => (
+            <div className="max-w-full space-y-1.5" key={name}>
+              <Label htmlFor={`delivery-${name}`}>{label}</Label>
+              <Select name={name} defaultValue={current[name] || "all"} onValueChange={value => applyFilters({ [name]: value === "all" ? "" : value })}>
+                <SelectTrigger id={`delivery-${name}`} size="sm" className="min-w-28 max-w-full"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="all">All</SelectItem>{options.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          ))}
+          <div className="max-w-full space-y-1.5">
+            <Label htmlFor="delivery-dates">Dates</Label>
+            <DateRangePicker id="delivery-dates" className="h-8 max-w-full" value={range} autoApply allowFuture numberOfMonths={1}
+              onChange={dates => applyFilters({ from: dates?.from ? calendarDateKey(dates.from) : "", to: dates?.to ? calendarDateKey(dates.to) : "" })} />
           </div>
         </div>
         {panel.deliveries.length === 0 ? <EmptyState icon={MailX} title="No email deliveries" description="Clear the filters or choose more dates." /> : <div className="overflow-x-auto rounded-lg border">
