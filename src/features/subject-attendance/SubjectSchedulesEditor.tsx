@@ -334,7 +334,7 @@ export function SubjectSchedulesEditor({
           />
         ) : (
           <div className="min-w-0 overflow-x-auto rounded-lg border">
-            <Table aria-label="Subject schedules">
+            <Table aria-label="Subject schedules" className="min-w-[50rem] table-fixed sm:min-w-[57rem] lg:min-w-[66rem]">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader
@@ -356,43 +356,43 @@ export function SubjectSchedulesEditor({
                     label="Section"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 sm:table-cell"
+                    className="w-28 hidden px-3 sm:table-cell"
                   />
                   <SortableHeader
                     column="campus"
                     label="Campus"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 lg:table-cell"
+                    className="w-36 hidden px-3 lg:table-cell"
                   />
                   <SortableHeader
                     column="day"
                     label="Day"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-28 px-3"
                   />
                   <SortableHeader
                     column="time"
                     label="Time"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-52 px-3"
                   />
                   <SortableHeader
                     column="status"
                     label="Status"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-28 px-3"
                   />
-                  <TableHead className="px-3 text-right">Actions</TableHead>
+                  <TableHead className="w-20 px-3 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {visible.map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell className="px-3">
+                    <TableCell className="whitespace-normal wrap-anywhere px-3">
                       <p className="font-medium">
                         {row.teacher?.full_name ?? "—"}
                       </p>
@@ -400,7 +400,7 @@ export function SubjectSchedulesEditor({
                         {row.section} · {row.campus}
                       </p>
                     </TableCell>
-                    <TableCell className="px-3">
+                    <TableCell className="whitespace-normal wrap-anywhere px-3">
                       <p className="font-medium">
                         {row.course?.course_code ?? "—"}
                       </p>
@@ -408,10 +408,10 @@ export function SubjectSchedulesEditor({
                         {row.course?.course_name ?? ""}
                       </p>
                     </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums sm:table-cell">
+                    <TableCell className="whitespace-normal wrap-anywhere hidden px-3 tabular-nums sm:table-cell">
                       {row.section}
                     </TableCell>
-                    <TableCell className="hidden px-3 lg:table-cell">
+                    <TableCell className="whitespace-normal wrap-anywhere hidden px-3 lg:table-cell">
                       {row.campus}
                     </TableCell>
                     <TableCell className="px-3">
