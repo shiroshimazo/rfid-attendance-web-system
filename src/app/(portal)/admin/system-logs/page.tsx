@@ -3,26 +3,22 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/Dialog"
 import { LogPagination } from "./components/LogPagination"
 import type { Metadata } from "next"
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { requireRole } from "@/features/auth/Server"
 import { fetchSystemLogs } from "@/services/audit/Directory"
-import { logEntities, logOutcomes, logLabel, logPageUrl, parseLogQuery, type LogParams } from "@/features/system-logs/Query"
+import { logLabel, logPageUrl, parseLogQuery, type LogParams } from "@/features/system-logs/Query"
 import { DataErrorCard } from "@/components/DataErrorCard"
 import { LiveRefresh } from "@/components/LiveRefresh"
 import { Button } from "@/components/ui/Button"
-import { DatePickerField } from "@/components/ui/DatePickerField"
-import { Label } from "@/components/ui/Label"
 import { Badge } from "@/components/ui/Badge"
 import { Card, CardContent } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { formatTimestamp } from "@/lib/Format"
 
-import { LogSearchField } from "./components/LogSearchField"
+import { LogFilters } from "./components/LogFilters"
 
 export const metadata: Metadata = { title: "System logs" }
 export const dynamic = "force-dynamic"
-const selectClass = "h-10 w-full rounded-md border bg-background px-3 text-sm"
 
 export default async function SystemLogsPage({ searchParams }: { searchParams: Promise<LogParams> }) {
   await requireRole("admin")
@@ -39,14 +35,7 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
       <p className="text-sm text-muted-foreground">Track system changes and results in Philippine time (PHT). Records start when logging is enabled.</p>
     </div>
     <Card className="min-w-0"><CardContent className="space-y-4 pt-6">
-      <form key={JSON.stringify(query)} action="/admin/system-logs" method="get" className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        <LogSearchField defaultTerms={query.search} />
-        <div className="space-y-2"><Label htmlFor="log-entity">Category</Label><select id="log-entity" name="entity" defaultValue={query.entity} className={selectClass}><option value="all">All categories</option>{logEntities.map(entity => <option key={entity} value={entity}>{logLabel(entity)}</option>)}</select></div>
-        <div className="space-y-2"><Label htmlFor="log-outcome">Result</Label><select id="log-outcome" name="outcome" defaultValue={query.outcome} className={selectClass}><option value="all">All results</option>{logOutcomes.map(outcome => <option key={outcome} value={outcome}>{logLabel(outcome)}</option>)}</select></div>
-        <div className="space-y-2"><Label htmlFor="log-from">From date</Label><DatePickerField id="log-from" name="from" defaultValue={query.from} className="h-10" /></div>
-        <div className="space-y-2"><Label htmlFor="log-to">To date</Label><DatePickerField id="log-to" name="to" defaultValue={query.to} className="h-10" /></div>
-        <div className="flex gap-2 sm:col-span-2"><Button type="submit" className="min-h-10">Apply filters</Button><Button asChild variant="outline" className="min-h-10"><Link href="/admin/system-logs">Reset</Link></Button></div>
-      </form>
+      <LogFilters key={JSON.stringify(query)} query={query} />
       {loadError ? <DataErrorCard title="System logs could not be loaded" message={loadError} /> : result && <>
         <p className="text-sm text-muted-foreground tabular-nums">{result.count.toLocaleString()} matching events</p>
         {result.rows.length ? <div className="overflow-x-auto rounded-lg border"><Table aria-label="System activity logs">
