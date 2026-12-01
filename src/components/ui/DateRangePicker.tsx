@@ -56,6 +56,8 @@ const presets = [
 ]
 
 interface DateRangePickerProps {
+  id?: string
+  autoApply?: boolean
   value?: DateRange
   onChange?: (range: DateRange | undefined) => void
   /** Fired when Apply is pressed, so callers commit only a finished range. */
@@ -66,6 +68,8 @@ interface DateRangePickerProps {
 }
 
 export function DateRangePicker({
+  id,
+  autoApply = false,
   value,
   onChange,
   onApply,
@@ -95,6 +99,7 @@ export function DateRangePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant="outline"
           className={cn(
@@ -141,21 +146,23 @@ export function DateRangePicker({
         align="end"
         className="max-h-[var(--radix-popover-content-available-height)] w-auto overflow-x-hidden overflow-y-auto rounded-xl p-0"
       >
-        <div className="flex">
+        <div className={cn("flex", autoApply && "flex-col sm:flex-row")}>
 
           {/* Presets */}
-          <div className="hidden w-40 border-r bg-muted/20 p-3 sm:block">
+          <div className={cn("w-40 border-r bg-muted/20 p-3", autoApply ? "w-full sm:w-40" : "hidden sm:block")}>
             <div className="mb-2 px-2 text-xs font-medium text-muted-foreground">
               Presets
             </div>
 
-            <div className="space-y-1">
+            <div className={autoApply ? "grid grid-cols-2 sm:block" : "space-y-1"}>
+              {autoApply && <Button type="button" variant="ghost" size="sm" onClick={() => { updateRange(undefined); setOpen(false) }}>All dates</Button>}
               {presets.map((preset) => (
                 <button
                   key={preset.label}
                   type="button"
                   onClick={() => {
                     updateRange(preset.getRange())
+                    if (autoApply) setOpen(false)
                   }}
                   className={cn(
                     "w-full rounded-md px-2.5 py-2 text-left text-sm",
@@ -209,7 +216,7 @@ export function DateRangePicker({
             />
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t px-4 py-3">
+            {!autoApply && <div className="flex items-center justify-between border-t px-4 py-3">
               <div className="text-xs text-muted-foreground">
                 {range?.from && range?.to ? (
                   <>
@@ -232,7 +239,7 @@ export function DateRangePicker({
               >
                 Apply
               </Button>
-            </div>
+            </div>}
           </div>
         </div>
       </PopoverContent>

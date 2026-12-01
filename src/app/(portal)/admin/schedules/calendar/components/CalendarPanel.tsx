@@ -10,6 +10,7 @@ import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from "@
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
+import { DateRangePicker } from "@/components/ui/DateRangePicker"
 import { DatePicker } from "@/components/ui/DatePicker"
 import { SlidingNumber } from "@/components/motion-primitives/SlidingNumber"
 import { PortalLink } from "@/components/PortalLink"
@@ -17,7 +18,7 @@ import { Label } from "@/components/ui/Label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import { TablePagination } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
-import { calendarDate, calendarDays, calendarLabels } from "@/features/calendar/AdminView"
+import { calendarDate, calendarDateKey, calendarDays, calendarLabels, parseAdminCalendarQuery } from "@/features/calendar/AdminView"
 import { calendarTags, calendarStatuses, calendarAudiences, calendarAttendanceImpacts } from "@/features/calendar/Schema"
 import type { AdminCalendarPanel } from "@/features/calendar/Admin"
 import { EntryFormDialog } from "./EntryFormDialog"
@@ -46,9 +47,9 @@ function EntryDetails({ entry, today, campuses }: { entry: CalendarEntryRow; tod
   </TableRow>
 }
 
-function FilterSelect({ name, label, value, options }: { name: string; label: string; value: string; options: readonly string[] }) {
+function FilterSelect({ name, label, value, options, onChange }: { onChange: (value: string) => void; name: string; label: string; value: string; options: readonly string[] }) {
   return <div className="space-y-1.5"><Label htmlFor={`calendar-${name}`}>{label}</Label>
-    <Select name={name} defaultValue={value}><SelectTrigger id={`calendar-${name}`} className="w-full"><SelectValue /></SelectTrigger>
+    <Select name={name} value={value} onValueChange={onChange}><SelectTrigger size="sm" id={`calendar-${name}`} className="max-w-full"><SelectValue /></SelectTrigger>
       <SelectContent><SelectItem value="all">All {label.toLowerCase()}</SelectItem>{options.map(option => <SelectItem key={option} value={option}>{calendarLabels[option] ?? option}</SelectItem>)}</SelectContent>
     </Select>
   </div>
@@ -58,17 +59,26 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
   const { query, kpis } = panel
   const router = useRouter(), pathname = usePathname(), searchParams = useSearchParams()
   const [pending, startTransition] = React.useTransition()
+  const [paramsText, setParamsText] = React.useOptimistic(searchParams.toString())
+  const filters = new URLSearchParams(paramsText)
+  const filterQuery = parseAdminCalendarQuery(Object.fromEntries(filters))
+  const { from, to } = filterQuery
+  const range = React.useMemo(() => from || to ? { from: from ? calendarDate(from) : undefined, to: to ? calendarDate(to) : undefined } : undefined, [from, to])
   const days = React.useMemo(() => calendarDays(panel.entries, query.month), [panel.entries, query.month])
   function navigationUrl(patch: Record<string, string | null>) {
-    const params = new URLSearchParams(searchParams.toString())
+    const params = new URLSearchParams(paramsText)
     for (const [key, value] of Object.entries(patch)) {
-      if (!value || value === "all") params.delete(key)
+      if (!value || (value === "all" && key !== "search")) params.delete(key)
       else params.set(key, value)
     }
     return `${pathname}?${params}`
   }
   function navigate(patch: Record<string, string | null>) {
-    startTransition(() => router.replace(navigationUrl(patch), { scroll: false }))
+    const url = navigationUrl(patch)
+    startTransition(() => {
+      setParamsText(url.slice(url.indexOf("?") + 1))
+      router.replace(url, { scroll: false })
+    })
   }
   function selectDate(date: string) { navigate({ date, month: date.slice(0, 7), tab: "calendar" }) }
   const summary = [
@@ -109,17 +119,21 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
         </div>
       </TabsContent>
       <TabsContent value="list" className="mt-4 space-y-4">
-        <Card><CardHeader><CardTitle>Find announcements</CardTitle><CardDescription>Search all dates. Campus filters also include announcements for all campuses.</CardDescription></CardHeader><CardContent>
-          <form role="search" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); navigate({ ...Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value)])), page: null }) }}>
-            <div className="space-y-1.5"><Label htmlFor="calendar-search">Search titles</Label><Input id="calendar-search" name="search" defaultValue={query.search} maxLength={160} placeholder="Search announcements" /></div>
-            <FilterSelect name="status" label="Status" value={query.status} options={calendarStatuses} /><FilterSelect name="tag" label="Tags" value={query.tag} options={calendarTags} /><FilterSelect name="impact" label="Attendance" value={query.impact} options={calendarAttendanceImpacts} />
-            <FilterSelect name="campus" label="Campuses" value={query.campus} options={[...new Set([...panel.campuses, ...(query.campus !== "all" ? [query.campus] : [])])]} /><FilterSelect name="audience" label="Audiences" value={query.audience} options={calendarAudiences} />
-            <div className="space-y-1.5"><Label htmlFor="calendar-from">From date</Label><Input id="calendar-from" name="from" type="date" defaultValue={query.from} /></div><div className="space-y-1.5"><Label htmlFor="calendar-to">To date</Label><Input id="calendar-to" name="to" type="date" defaultValue={query.to} /></div>
-            <div className="flex gap-2 sm:col-span-2 xl:col-span-4"><Button type="submit" disabled={pending}>Apply filters</Button><Button type="button" variant="outline" disabled={pending} onClick={() => navigate({ search: null, status: null, tag: null, impact: null, campus: null, audience: null, from: null, to: null, page: null })}>Clear filters</Button></div>
-          </form>
-        </CardContent></Card>
-        <Card className="min-w-0"><CardHeader><CardTitle>All announcements</CardTitle><CardDescription><SlidingNumber value={panel.list.total} /> matching announcements</CardDescription></CardHeader><CardContent>
-          {!panel.list.entries.length ? <EmptyState icon={CalendarOff} title="No matching announcements" description="Clear filters or choose a wider date range." /> : <Table><TableHeader><TableRow>{["Title", "Tags", "Attendance", "Audience", "Campuses", "Dates", "Status", "Published", "Email status", "Actions"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader><TableBody>
+        <Card className="min-w-0"><CardHeader><CardTitle>All announcements</CardTitle><CardDescription><SlidingNumber value={panel.list.total} /> matching announcements. Campus filters include announcements for all campuses.</CardDescription></CardHeader><CardContent className="space-y-4">
+          <div role="search" aria-label="Announcement filters" className="flex flex-wrap items-end gap-3 [&>div]:max-w-full">
+            <div className="w-52 space-y-1.5"><Label htmlFor="calendar-search">Search titles</Label><Input id="calendar-search" className="h-8" value={filters.get("search") ?? ""} onChange={event => navigate({ search: event.target.value, page: null })} maxLength={160} placeholder="Search announcements" /></div>
+            <FilterSelect name="status" label="Status" value={filterQuery.status} onChange={value => navigate({ status: value, page: null })} options={calendarStatuses} />
+            <FilterSelect name="tag" label="Tags" value={filterQuery.tag} onChange={value => navigate({ tag: value, page: null })} options={calendarTags} />
+            <FilterSelect name="impact" label="Attendance" value={filterQuery.impact} onChange={value => navigate({ impact: value, page: null })} options={calendarAttendanceImpacts} />
+            <FilterSelect name="campus" label="Campuses" value={filterQuery.campus} onChange={value => navigate({ campus: value, page: null })} options={[...new Set([...panel.campuses, ...(filterQuery.campus !== "all" ? [filterQuery.campus] : [])])]} />
+            <FilterSelect name="audience" label="Audiences" value={filterQuery.audience} onChange={value => navigate({ audience: value, page: null })} options={calendarAudiences} />
+            <div className="space-y-1.5">
+              <Label htmlFor="announcement-dates">Dates</Label>
+              <DateRangePicker id="announcement-dates" className="h-8 max-w-full" value={range} allowFuture autoApply numberOfMonths={1}
+                onChange={dates => navigate({ from: dates?.from ? calendarDateKey(dates.from) : null, to: dates?.to ? calendarDateKey(dates.to) : null, page: null })} />
+            </div>
+          </div>
+          {!panel.list.entries.length ? <EmptyState icon={CalendarOff} title="No matching announcements" description="Adjust filters or choose a wider date range." /> : <Table><TableHeader><TableRow>{["Title", "Tags", "Attendance", "Audience", "Campuses", "Dates", "Status", "Published", "Email status", "Actions"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader><TableBody>
             {panel.list.entries.map(entry => <TableRow key={entry.id}>
               <TableCell><Button variant="link" className="h-auto max-w-64 justify-start whitespace-normal px-0 text-left" onClick={() => selectDate(entry.starts_on)}>{entry.title}</Button>{entry.is_pinned && <Badge variant="outline" className="ml-2">Pinned</Badge>}</TableCell>
               <TableCell><div className="flex max-w-48 flex-wrap gap-1">{entry.tags.map(tag => <Badge variant="secondary" key={tag}>{calendarLabels[tag] ?? tag}</Badge>)}</div></TableCell>
