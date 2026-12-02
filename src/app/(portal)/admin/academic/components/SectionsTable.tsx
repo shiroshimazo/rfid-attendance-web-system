@@ -137,7 +137,7 @@ export function SectionsTable({
 }) {
   const [search, setSearch] = React.useState<string[]>([])
   const [program, setProgram] = React.useState("all")
-  const [status, setStatus] = React.useState<CatalogStatusFilter>("current")
+  const [status, setStatus] = React.useState<CatalogStatusFilter>("all")
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "section",
     direction: "asc",
@@ -217,7 +217,7 @@ export function SectionsTable({
         <FiltersBar
           idPrefix="section"
           searchLabel="Search sections"
-          searchPlaceholder="Search section, year level, or campus"
+          searchPlaceholder="Search sections"
           search={search}
           onSearchChange={(value) => {
             setSearch(value)
@@ -237,7 +237,7 @@ export function SectionsTable({
           onClear={() => {
             setSearch([])
             setProgram("all")
-            setStatus("current")
+            setStatus("all")
             setPage(1)
           }}
         />
