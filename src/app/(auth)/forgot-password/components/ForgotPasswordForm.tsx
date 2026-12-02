@@ -37,6 +37,7 @@ export function ForgotPasswordForm({
   const [busy, setBusy] = React.useState(false)
   const [message, setMessage] = React.useState("")
   const [error, setError] = React.useState("")
+  const [codeInvalid, setCodeInvalid] = React.useState(false)
   const [remaining, setRemaining] = React.useState(0)
   const firstInput = React.useRef<HTMLInputElement>(null)
 
@@ -61,7 +62,7 @@ export function ForgotPasswordForm({
     router.refresh()
   }
 
-  async function perform(action: (flow: PasswordRecovery) => Promise<void>) {
+  async function perform(action: (flow: PasswordRecovery) => Promise<void>, verifyingCode = false) {
     if (busy) return
     setBusy(true)
     setError("")
@@ -69,7 +70,9 @@ export function ForgotPasswordForm({
     try {
       recovery.current ??= new PasswordRecovery(createRecoverySupabaseClient().auth)
       await action(recovery.current)
+      setCodeInvalid(false)
     } catch (cause) {
+      setCodeInvalid(verifyingCode)
       setError(recoveryErrorMessage(cause))
     } finally {
       if (recovery.current) {
@@ -100,7 +103,7 @@ export function ForgotPasswordForm({
         await flow.finish()
         goToLogin()
       }
-    })
+    }, state.step === "code")
   }
 
   const description = state.step === "email"
@@ -133,7 +136,8 @@ export function ForgotPasswordForm({
                   <Label htmlFor="recovery-code-0">Six-digit code</Label>
                   <CodeInput id="recovery-code" label="Six-digit code" autoFocus animateTyping
                     className="[--code-input-focus-ink:var(--primary-foreground)] [&_input:focus-visible]:bg-primary [&_input:focus-visible]:text-primary-foreground"
-                    value={code} onChange={setCode} />
+                    aria-invalid={codeInvalid} aria-describedby={codeInvalid ? "recovery-error" : undefined}
+                    value={code} onChange={(value) => { setCode(value); if (codeInvalid) { setCodeInvalid(false); setError("") } }} />
                 </div>
               )}
               {state.step === "password" && (
@@ -151,7 +155,7 @@ export function ForgotPasswordForm({
                     onChange={(event) => setConfirmPassword(event.target.value)} />
                 </>
               )}
-              {error && <p role="alert" className="text-sm text-destructive text-pretty">{error}</p>}
+              {error && <p id="recovery-error" role="alert" className="text-sm text-destructive text-pretty">{error}</p>}
               {message && <p role="status" className="text-sm text-muted-foreground text-pretty">{message}</p>}
               <Button type="submit" className="w-full cursor-pointer" disabled={(state.step === "email" && remaining > 0) || (state.step === "code" && code.length !== 6)}>
                 {busy ? "Please wait..." : state.step === "email"

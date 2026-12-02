@@ -183,7 +183,7 @@ function CodeInput({
       data-slot="code-input"
       role="group"
       aria-label={label}
-      className={cn("flex items-center justify-center gap-2", animateTyping && "relative", className)}
+      className={cn("flex items-center justify-center gap-2", animateTyping && "relative", isInvalid && "text-destructive [--code-input-focus-ink:var(--destructive)]!", className)}
       {...props}
     >
       {Array.from({ length }, (_, index) => (
@@ -209,7 +209,7 @@ function CodeInput({
             "h-11 w-9 rounded-md border border-input bg-transparent text-center text-lg font-semibold tabular-nums shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground sm:h-12 sm:w-11",
             "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
             "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-            isInvalid && "border-destructive ring-destructive/20 dark:ring-destructive/40",
+            isInvalid && "border! border-destructive! text-destructive! focus-visible:bg-background! focus-visible:ring-destructive/20",
             "dark:bg-input/30"
           )}
         />
