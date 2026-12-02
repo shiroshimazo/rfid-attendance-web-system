@@ -4,7 +4,6 @@ import * as React from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { RotateCcw } from "lucide-react"
 
-import { ProgramCombobox } from "@/components/ProgramCombobox"
 import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
 import { DatePicker, toDateKey } from "@/components/ui/DatePicker"
@@ -104,21 +103,6 @@ export function FiltersBar({
         />
       </div>
 
-      <div className="w-full sm:w-44">
-        <Label htmlFor="attendance-date" className="sr-only">
-          Attendance date
-        </Label>
-        <DatePicker
-          id="attendance-date"
-          value={query.date}
-          className="h-8 pointer-coarse:min-h-11"
-          max={toDateKey(new Date())}
-          clearable={false}
-          placeholder="Pick a date"
-          onChange={(date) => applyParams({ date })}
-        />
-      </div>
-
       <Select
         value={query.status}
         onValueChange={(value) =>
@@ -143,17 +127,22 @@ export function FiltersBar({
         </SelectContent>
       </Select>
 
-      <div className="w-full min-w-0 sm:w-48 [&_[data-slot=input-group]]:h-8 pointer-coarse:[&_[data-slot=input-group]]:min-h-11">
-        <Label htmlFor="attendance-program" className="sr-only">
-          Filter by program
-        </Label>
-        <ProgramCombobox
-          id="attendance-program"
-          programs={options.programs}
-          value={query.programId === null ? "" : String(query.programId)}
-          onChange={(value) => applyParams({ program: value || null })}
-        />
-      </div>
+      <Select
+        value={query.programId === null ? "all" : String(query.programId)}
+        onValueChange={(value) => applyParams({ program: value === "all" ? null : value })}
+      >
+        <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11">
+          <SelectValue placeholder="All programs" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All programs</SelectItem>
+          {options.programs.map((program) => (
+            <SelectItem key={program.id} value={String(program.id)}>
+              {program.code}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <Select
         value={query.yearLevel ?? "all"}
@@ -192,6 +181,21 @@ export function FiltersBar({
           ))}
         </SelectContent>
       </Select>
+
+      <div className="w-full sm:w-44">
+        <Label htmlFor="attendance-date" className="sr-only">
+          Attendance date
+        </Label>
+        <DatePicker
+          id="attendance-date"
+          value={query.date}
+          className="h-8 pointer-coarse:min-h-11"
+          max={toDateKey(new Date())}
+          clearable={false}
+          placeholder="Pick a date"
+          onChange={(date) => applyParams({ date })}
+        />
+      </div>
 
       {filtersActive ? (
         <Button
