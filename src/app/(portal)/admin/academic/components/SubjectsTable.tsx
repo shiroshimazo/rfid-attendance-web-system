@@ -133,7 +133,7 @@ export function SubjectsTable({
 }) {
   const [search, setSearch] = React.useState<string[]>([])
   const [program, setProgram] = React.useState("all")
-  const [status, setStatus] = React.useState<CatalogStatusFilter>("current")
+  const [status, setStatus] = React.useState<CatalogStatusFilter>("all")
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "program",
     direction: "asc",
@@ -228,7 +228,7 @@ export function SubjectsTable({
           onClear={() => {
             setSearch([])
             setProgram("all")
-            setStatus("current")
+            setStatus("all")
             setPage(1)
           }}
         />
