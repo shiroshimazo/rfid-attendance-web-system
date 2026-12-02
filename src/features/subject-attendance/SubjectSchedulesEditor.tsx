@@ -241,10 +241,12 @@ export function SubjectSchedulesEditor({
           </p>
         ) : null}
 
-        <div role="search" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative">
+        <div role="search" className="flex flex-wrap items-start gap-2">
+          <div className="w-full min-w-0 sm:w-64">
             <SearchTagInput
               id="subject-schedule-search"
+              size="sm"
+              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
               label="Search subject schedules"
               value={search}
               onValueChange={setSearch}
@@ -253,7 +255,7 @@ export function SubjectSchedulesEditor({
           </div>
 
           <Select value={day} onValueChange={setDay}>
-            <SelectTrigger aria-label="Filter by weekday" className="w-full">
+            <SelectTrigger aria-label="Filter by weekday" size="sm" className="w-36 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
               <SelectValue>
                 {day === "all" ? "All days" : weekdayLabel(Number(day))}
               </SelectValue>
@@ -269,7 +271,7 @@ export function SubjectSchedulesEditor({
           </Select>
 
           <Select value={campus} onValueChange={setCampus}>
-            <SelectTrigger aria-label="Filter by campus" className="w-full">
+            <SelectTrigger aria-label="Filter by campus" size="sm" className="w-44 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
               <SelectValue>
                 {campus === "all" ? "All campuses" : campus}
               </SelectValue>
@@ -284,9 +286,9 @@ export function SubjectSchedulesEditor({
             </SelectContent>
           </Select>
 
-          <div className="flex gap-2">
+          <div className="flex max-w-full flex-wrap gap-2">
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger aria-label="Filter by status" className="w-full">
+              <SelectTrigger aria-label="Filter by status" size="sm" className="w-36 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
                 <SelectValue>
                   {status === "all"
                     ? "All statuses"
@@ -308,7 +310,8 @@ export function SubjectSchedulesEditor({
             {isFiltered ? (
               <Button
                 variant="outline"
-                size="icon"
+                size="icon-sm"
+                className="pointer-coarse:size-11"
                 aria-label="Clear filters"
                 onClick={resetFilters}
               >
