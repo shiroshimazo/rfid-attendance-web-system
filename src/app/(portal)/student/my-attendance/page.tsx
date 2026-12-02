@@ -1,7 +1,5 @@
-import Link from "next/link"
 import { unstable_rethrow } from "next/navigation"
-import { Button } from "@/components/ui/Button"
-import { parseAttendancePanelQuery, attendanceStatusLabel, type AttendanceSearchParams } from "@/features/attendance/Schema"
+import { parseAttendancePanelQuery, type AttendanceSearchParams } from "@/features/attendance/Schema"
 import { SubjectHistoryPanel } from "@/features/subject-attendance/ServerPanels"
 import { Suspense } from "react"
 import type { Metadata } from "next"
@@ -45,18 +43,7 @@ async function AttendanceContent({ status }: { status: string }) {
       </div>
       <KpiCards kpis={data.kpis} />
       <StatusChart kpis={data.kpis} />
-      <div className="flex flex-wrap gap-2"><Button asChild variant="outline" size="sm"><Link href="/student/my-attendance?status=NoClasses">No classes ({data.kpis.noClasses})</Link></Button><Button asChild variant="outline" size="sm"><Link href="/student/my-attendance?status=OnlineManual">Online / manual ({data.kpis.onlineManual})</Link></Button></div>
-      {status !== "all" ? (
-        <p className="text-sm text-muted-foreground">
-          {attendanceStatusLabel(status)}.{" "}
-          <Link href="/student/my-attendance" className="text-primary underline underline-offset-4">Show all</Link>
-        </p>
-      ) : null}
-      <AttendanceHistoryTable filtered={status !== "all"} rows={data.rows.filter((row) =>
-        status === "all" || (status === "Attended"
-          ? row.status === "Present" || row.status === "Late"
-          : row.status === status)
-      )} />
+      <AttendanceHistoryTable rows={data.rows} initialStatus={status} />
       <SubjectHistoryPanel />
     </div>
   )

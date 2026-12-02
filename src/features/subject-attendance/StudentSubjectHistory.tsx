@@ -49,6 +49,7 @@ function FilterSelect({ label, value, options, onChange, compact = false, allLab
 }
 
 export function StudentSubjectHistory({ rows, studentView = true, adminRange }: { adminRange?: AdminRange; rows: SubjectAttendanceRow[]; studentView?: boolean }) {
+  const compact = studentView || Boolean(adminRange)
   const id = useId()
   const [filters, setFilters] = useState<SubjectHistoryFilters>(emptySubjectFilters)
   const [sort, setSort] = useState<SortState<SubjectHistorySort>>({ column: "date", direction: "desc" })
@@ -71,26 +72,37 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-live="polite">
         {[["Present", totals.present], ["Late", totals.late], ["Absent", totals.absent], ["Attendance rate", totals.rate === null ? "No confirmations" : `${totals.rate.toFixed(1)}%`]].map(([label, value]) => <div key={label} className={`rounded-lg border p-4 ${label === "Attendance rate" ? "bg-muted/50" : ""}`}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd></div>)}
       </dl>
-      <div className={adminRange ? "flex flex-wrap items-end gap-2" : "grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_auto_160px_150px_auto]"} role="search" aria-label="Filter subject attendance">
-        <div className={adminRange ? "w-full min-w-0 sm:w-80" : "relative"}>
+      <div className={compact ? "flex flex-wrap items-end gap-2" : "grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_auto_160px_150px_auto]"} role="search" aria-label="Filter subject attendance">
+        <div className={compact ? "w-full min-w-0 sm:w-80" : "relative"}>
           <SearchTagInput
             id={`${id}-search`}
             label="Search subject attendance"
-            className={adminRange ? "[&_[data-leading]]:min-h-11 sm:[&_[data-leading]]:min-h-[calc(2rem-2px)] [&_[data-leading]>span[aria-hidden=true]]:whitespace-normal" : undefined}
+            className={compact ? "[&_[data-leading]]:min-h-11 sm:[&_[data-leading]]:min-h-[calc(2rem-2px)] [&_[data-leading]>span[aria-hidden=true]]:whitespace-normal" : undefined}
             value={filters.search}
             onValueChange={changeSearch}
             placeholder={adminRange ? "Search Subject, Teacher, Student, Section" : "Search student, subject, section…"}
-            size={adminRange ? "sm" : "lg"}
+            size={compact ? "sm" : "lg"}
           />
         </div>
-        {!adminRange && <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10">Date range{filters.from || filters.to ? " · Active" : ""}</Button></PopoverTrigger><PopoverContent className="w-80 space-y-3" align="start"><div className="space-y-1"><Label htmlFor={`${id}-from`}>From date</Label><DatePicker id={`${id}-from`} value={filters.from} max={filters.to || undefined} onChange={value => change("from", value)} /></div><div className="space-y-1"><Label htmlFor={`${id}-to`}>To date</Label><DatePicker id={`${id}-to`} value={filters.to} min={filters.from || undefined} onChange={value => change("to", value)} /></div><p className="text-xs text-muted-foreground">Includes both dates. Leave blank for all dates.</p></PopoverContent></Popover>}
+        {!compact && <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10">Date range{filters.from || filters.to ? " · Active" : ""}</Button></PopoverTrigger><PopoverContent className="w-80 space-y-3" align="start"><div className="space-y-1"><Label htmlFor={`${id}-from`}>From date</Label><DatePicker id={`${id}-from`} value={filters.from} max={filters.to || undefined} onChange={value => change("from", value)} /></div><div className="space-y-1"><Label htmlFor={`${id}-to`}>To date</Label><DatePicker id={`${id}-to`} value={filters.to} min={filters.from || undefined} onChange={value => change("to", value)} /></div><p className="text-xs text-muted-foreground">Includes both dates. Leave blank for all dates.</p></PopoverContent></Popover>}
         {adminRange && <FilterSelect compact label="Campus" allLabel="All Campus" value={filters.campus} options={pilotCampuses} onChange={value => change("campus", value)} />}
-        {!adminRange && <FilterSelect label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />}
-        <FilterSelect compact={Boolean(adminRange)} label="Results" value={filters.result} options={["Present", "Late", "Absent"]} onChange={value => change("result", value)} />
-        {!adminRange && <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10"><SlidersHorizontal aria-hidden />More filters</Button></PopoverTrigger><PopoverContent className="space-y-3" align="end"><FilterSelect label="Campuses" value={filters.campus} options={options("campus")} onChange={value => change("campus", value)} /><FilterSelect label="Teachers" value={filters.teacher} options={options("teacher_name")} onChange={value => change("teacher", value)} /></PopoverContent></Popover>}
+        {!adminRange && <FilterSelect compact={compact} label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />}
+        <FilterSelect compact={compact} label="Results" value={filters.result} options={["Present", "Late", "Absent"]} onChange={value => change("result", value)} />
+        {!compact && <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10"><SlidersHorizontal aria-hidden />More filters</Button></PopoverTrigger><PopoverContent className="space-y-3" align="end"><FilterSelect label="Campuses" value={filters.campus} options={options("campus")} onChange={value => change("campus", value)} /><FilterSelect label="Teachers" value={filters.teacher} options={options("teacher_name")} onChange={value => change("teacher", value)} /></PopoverContent></Popover>}
+        {studentView && !adminRange && <DateRangePicker
+          id={`${id}-date-range`}
+          autoApply
+          allowFuture
+          className="h-8 w-72 max-w-full shrink-0 gap-1 px-2 pointer-coarse:min-h-11 [&_div]:gap-1"
+          value={filters.from || filters.to ? { from: filters.from ? parseISO(filters.from) : undefined, to: filters.to ? parseISO(filters.to) : undefined } : undefined}
+          onChange={range => {
+            setFilters(old => ({ ...old, from: range?.from ? toDateKey(range.from) : "", to: range?.to ? toDateKey(range.to) : "" }))
+            setPage(1)
+          }}
+        />}
         {adminRange && <AdminDateFilter range={adminRange} resetPage={() => setPage(1)} />}
       </div>
-      {!adminRange && active.length > 0 && <div className="flex flex-wrap items-center gap-2">{active.map(key => <Button key={key} variant="secondary" size="sm" className="h-10 max-w-full rounded-full" onClick={() => key === "search" ? changeSearch([]) : change(key, "")} aria-label={`Remove ${labels[key]} filter`}><span className="truncate">{labels[key]}: {key === "search" ? filters.search.join(", ") : filters[key]}</span><X aria-hidden className="size-3" /></Button>)}<Button variant="ghost" className="h-10" onClick={() => { setFilters(emptySubjectFilters); setPage(1) }}>Clear all</Button></div>}
+      {!compact && active.length > 0 && <div className="flex flex-wrap items-center gap-2">{active.map(key => <Button key={key} variant="secondary" size="sm" className="h-10 max-w-full rounded-full" onClick={() => key === "search" ? changeSearch([]) : change(key, "")} aria-label={`Remove ${labels[key]} filter`}><span className="truncate">{labels[key]}: {key === "search" ? filters.search.join(", ") : filters[key]}</span><X aria-hidden className="size-3" /></Button>)}<Button variant="ghost" className="h-10" onClick={() => { setFilters(emptySubjectFilters); setPage(1) }}>Clear all</Button></div>}
       {invalidRange && <p role="alert" className="text-sm text-destructive">From date must be on or before To date.</p>}
       <div className="overflow-hidden rounded-lg border">
         <Table><TableHeader><TableRow className="bg-muted/40">{([['date','Date / session'],['subject','Subject / teacher'],['student','Student'],['placement','Section / campus'],['result','Result']] as const).map(([column,label]) => <SortableHeader key={column} column={column} label={label} sort={sort} onSort={onSort} />)}<TableHead>RFID</TableHead></TableRow></TableHeader>

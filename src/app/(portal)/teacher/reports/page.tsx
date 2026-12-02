@@ -85,7 +85,7 @@ function ReportsContent({ data }: { data: ReturnType<typeof getTeacherReportsDat
         {data => <SectionAttendanceTable rows={data.bySection} rangeLabel={data.rangeLabel} />}
       </ReportBox>
       <ReportBox data={data} fallback={<TableCardSkeleton title="Subject Attendance" columns={Array<string>(6).fill("")} multiline><SubjectSummarySkeleton teacher /></TableCardSkeleton>}>
-        {data => <StudentSubjectHistory rows={data.subjectAttendance} />}
+        {data => <StudentSubjectHistory studentView={false} rows={data.subjectAttendance} />}
       </ReportBox>
       <ReportBox data={data} fallback={<TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
         {data => <RecentLogsTable logs={data.attendanceLogs} recentLogs={data.recentLogs} />}

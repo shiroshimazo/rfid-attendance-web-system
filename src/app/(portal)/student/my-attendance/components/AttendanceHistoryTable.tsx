@@ -13,6 +13,9 @@ import {
   nextSortState,
   type SortState,
 } from "@/components/DataTable"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { attendanceStatusLabel } from "@/features/attendance/Schema"
+import { smsStatuses } from "@/features/sms-logs/Query"
 import { EmptyState } from "@/components/EmptyState"
 import { SmsStatusBadge } from "@/components/SmsStatusBadge"
 import { Button } from "@/components/ui/Button"
@@ -90,9 +93,9 @@ function compareRows(
 
 export function AttendanceHistoryTable({
   rows,
-  filtered = false,
+  initialStatus = "all",
 }: {
-  filtered?: boolean
+  initialStatus?: string
   rows: StudentAttendanceRow[]
 }) {
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
@@ -104,15 +107,18 @@ export function AttendanceHistoryTable({
     null
   )
 
-  const sorted = React.useMemo(
-    () =>
-      [...rows].sort((a, b) => compareRows(a, b, sort.column, sort.direction)),
-    [rows, sort]
-  )
+  const [status, setStatus] = React.useState(initialStatus)
+  const [sms, setSms] = React.useState("all")
+  const filtered = status !== "all" || sms !== "all"
+  const sorted = React.useMemo(() => rows.filter(row => {
+    const matchesStatus = status === "all" || row.status === status ||
+      (status === "Attended" && (row.status === "Present" || row.status === "Late"))
+    return matchesStatus && (sms === "all" || (row.smsStatus ?? "none") === sms)
+  }).sort((a, b) => compareRows(a, b, sort.column, sort.direction)), [rows, sort, status, sms])
 
   React.useEffect(() => {
     setPage(1)
-  }, [rows])
+  }, [rows, status, sms])
 
   const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize))
   const currentPage = Math.min(page, pageCount)
@@ -132,12 +138,31 @@ export function AttendanceHistoryTable({
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger size="sm" aria-label="Attendance status" className="w-48 max-w-full pointer-coarse:min-h-11"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All status</SelectItem>
+              {["Attended", ...Object.keys(statusOrder), ...(status === "NoRecord" ? ["NoRecord"] : [])].map(value =>
+                <SelectItem key={value} value={value}>{attendanceStatusLabel(value)}</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+          <Select value={sms} onValueChange={setSms}>
+            <SelectTrigger size="sm" aria-label="SMS status" className="w-36 max-w-full pointer-coarse:min-h-11"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">SMS status</SelectItem>
+              {smsStatuses.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}
+              <SelectItem value="none">No SMS</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         {visible.length === 0 ? (
           <EmptyState
             icon={CalendarX2}
             title={filtered ? "No matches" : "No records yet"}
-            description={filtered ? "Select Show all to clear the filter." : "Check again after a tap or calendar update."}
+            description={filtered ? "Change the attendance or SMS status." : "Check again after a tap or calendar update."}
           />
         ) : (
           <div className="rounded-lg border">
