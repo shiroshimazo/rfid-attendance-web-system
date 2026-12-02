@@ -94,7 +94,10 @@ export class PasswordRecovery {
         token,
         type: "recovery",
       })
-      if (error) authError(error, "This code is invalid or has expired. Try again or request a new code.")
+      if (error?.code === "otp_expired") {
+        fail("Code not accepted. Enter the six digits from your latest email or request a new code.")
+      }
+      if (error) authError(error, "Unable to verify the code. Try again.")
       if (!data.session || !data.user) fail("This code could not be verified. Request a new code.")
       this.state.step = "password"
     })

@@ -41,7 +41,16 @@ export function EmailCodeForm({ email, onBack }: { email: string; onBack: () => 
       <div className="flex justify-between gap-2">
         <Button variant="outline" disabled={busy} onClick={async () => {
           setBusy(true)
-          try { const result = await resendEmailLogin(); if (!("error" in result)) setCodeInvalid(false); setMessage("error" in result ? result.error : "New code sent.") }
+          try {
+            const result = await resendEmailLogin()
+            if ("error" in result) {
+              setMessage(result.error)
+              return
+            }
+            setCode("")
+            setCodeInvalid(false)
+            setMessage("Code sent successfully")
+          }
           catch { setMessage("Could not connect. Try again.") }
           finally { setBusy(false) }
         }}>Resend code</Button>

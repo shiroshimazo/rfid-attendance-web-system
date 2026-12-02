@@ -12,12 +12,15 @@ import { createServerSupabaseClient } from "@/services/supabase/Server"
 import { dashboardPathByRole, isUserRole } from "./Roles"
 
 const cookieName = "login-email-challenge"
-const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" as const, path: "/", maxAge: 600 }
+const codeLifetimeMs = 10 * 60_000
+const challengeLifetimeSeconds = 30 * 60
+const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" as const, path: "/", maxAge: challengeLifetimeSeconds }
 const trustCookieName = "login-email-trust"
 const trustSeconds = 3 * 24 * 60 * 60
 const credentials = z.object({ email: z.string().email().max(254), password: z.string().min(6).max(1024) })
 const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 const authClient = () => createAnonymousAuthClient()
+const verificationExpired = { error: "Verification expired. Sign in again to get a new code." }
 const unavailable = { error: "Unable to complete verification. Please try again or contact your administrator." }
 
 async function activateVerifiedSession(session: Session, userId: string) {
@@ -72,7 +75,7 @@ export async function beginEmailLogin(input: { email: string; password: string }
       const tokenHash = hash(token)
       const { error: saveError } = await admin.from("login_email_challenges").insert({
         token_hash: tokenHash, user_id: data.user.id, email: data.user.email,
-        expires_at: new Date(Date.now() + 600_000).toISOString(),
+        expires_at: new Date(Date.now() + challengeLifetimeSeconds * 1000).toISOString(),
       })
       if (saveError) return unavailable
       const { error: sendError } = await auth.auth.signInWithOtp({ email: data.user.email, options: { shouldCreateUser: false } })
@@ -97,21 +100,35 @@ export async function verifyEmailLogin(code: string) {
     try {
       const jar = await cookies()
       const token = jar.get(cookieName)?.value
-      if (!token) return { error: "Verification expired. Start again with your email and password." }
+      if (!token) return verificationExpired
       const admin = createAdminSupabaseClient()
       // Atomic attempt reservation prevents concurrent requests bypassing the limit.
       const { data: attempts, error: attemptError } = await admin.rpc("claim_email_attempt", { challenge_hash: hash(token) })
       const challenge = attempts?.[0]
-      if (attemptError || !challenge) return { error: "Code expired or attempt limit reached. Start again with your email and password." }
+      if (attemptError) return unavailable
+      if (!challenge) {
+        const { data: active, error } = await admin.from("login_email_challenges").select("attempts")
+          .eq("token_hash", hash(token)).gt("expires_at", new Date().toISOString()).maybeSingle()
+        if (error) return unavailable
+        if (!active) return verificationExpired
+        return { error: "Attempt limit reached. Sign in again to get a new code." }
+      }
+      const codeExpiresAt = Date.parse(challenge.sent_at) + codeLifetimeMs
+      if (Date.now() >= codeExpiresAt) return { error: "Code expired. Select Resend code." }
       auth = authClient()
       const { data, error } = await auth.auth.verifyOtp({ email: challenge.email, token: code, type: "email" })
-      if (error || !data.session || !data.user || data.user.id !== challenge.user_id) return { error: "Invalid or expired code. Check your email and try again." }
+      if (error?.code === "otp_expired") {
+        if (Date.now() >= codeExpiresAt) return { error: "Code expired. Select Resend code." }
+        return { error: "Code not accepted. Enter the six digits from your latest email or resend the code." }
+      }
+      if (error || !data.session || !data.user || data.user.id !== challenge.user_id) return unavailable
       const { data: account, error: accountError } = await admin.from("users").select("role,status").eq("id", data.user.id).maybeSingle()
       if (accountError) return { error: "Account verification is unavailable. Ask your administrator to check database permissions." }
       if (!account || account.status !== "active" || !isUserRole(account.role)) return { error: "This account is no longer active." }
       // Consume password proof once, even if two requests verified concurrently.
       const { data: consumed, error: consumeError } = await admin.from("login_email_challenges").delete().eq("token_hash", hash(token)).gt("expires_at", new Date().toISOString()).select("user_id")
-      if (consumeError || consumed?.length !== 1) return { error: "Verification expired. Please sign in again." }
+      if (consumeError) return unavailable
+      if (consumed?.length !== 1) return verificationExpired
       const remembered = randomBytes(32).toString("hex")
       const expiresAt = new Date(Date.now() + trustSeconds * 1000)
       const { error: trustError } = await admin.from("login_email_trust").insert({
@@ -147,13 +164,13 @@ export async function resendEmailLogin() {
   return auditActivity("resend_email_login", "authentication", async () => {
     try {
       const token = (await cookies()).get(cookieName)?.value
-      if (!token) return { error: "Verification expired. Please start again." }
+      if (!token) return verificationExpired
       const now = Date.now()
       const { data, error } = await createAdminSupabaseClient().from("login_email_challenges")
         .update({ sent_at: new Date(now).toISOString() }).eq("token_hash", hash(token))
         .gt("expires_at", new Date(now).toISOString()).lt("attempts", 5)
         .lt("sent_at", new Date(now - 60_000).toISOString()).select("email").maybeSingle()
-      if (error || !data) return { error: "Wait 60 seconds before resending. If verification expired, start again." }
+      if (error || !data) return { error: "Wait 60 seconds between codes. If your sign-in session ended, start again." }
       const { error: sendError } = await authClient().auth.signInWithOtp({ email: data.email, options: { shouldCreateUser: false } })
       if (sendError) return { error: "Unable to resend the code. Please wait and try again." }
       return { sent: true }
