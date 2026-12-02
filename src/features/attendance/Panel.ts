@@ -1,7 +1,8 @@
+import { eachDayOfInterval, parseISO } from "date-fns"
 import { createCalendarAttendanceResolver, type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
 import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
 import type { AttendanceDisplayStatus } from "@/features/attendance/Status"
-import { recordStatus } from "@/features/attendance/Schema"
+import { attendanceRangeError, recordStatus, toDateKey } from "@/features/attendance/Schema"
 import type { ProgramOption } from "@/features/teachers/Directory"
 import {
   fetchAttendancePanelSnapshot,
@@ -27,6 +28,7 @@ export interface AttendancePanelKpis {
 }
 
 export interface AttendancePanelRow {
+  date: string
   id: number
   studentId: string
   name: string
@@ -74,17 +76,14 @@ export function buildAttendancePanelData(
   const { query, students, attendance, programs, placements } = snapshot
   const resolve = createCalendarAttendanceResolver({ today: calendar?.today ?? date, effectiveDays: calendar?.effectiveDays ?? [], marks: calendar?.marks ?? [] })
 
-  const recordsByStudent = new Map(
-    attendance
-      .filter((record) => record.attendance_date === date)
-      .map((record) => [record.student_id, record])
-  )
-
-  const cohort: AttendancePanelRow[] = students.map((student) => {
-    const record = recordsByStudent.get(student.id)
-    const state = resolve(student.id, student.campus, date)
+  const records = new Map(attendance.map(record => [`${record.attendance_date}:${record.student_id}`, record]))
+  const days = eachDayOfInterval({ start: parseISO(query.fromDate ?? date), end: parseISO(date) }).map(toDateKey)
+  const rows = days.reverse().flatMap(day => students.map((student): AttendancePanelRow => {
+    const record = records.get(`${day}:${student.id}`)
+    const state = resolve(student.id, student.campus, day)
 
     return {
+      date: day,
       id: student.id,
       studentId: student.student_id,
       name: student.full_name,
@@ -97,8 +96,9 @@ export function buildAttendancePanelData(
       timeIn: record?.time_in ?? null,
       timeOut: record?.time_out ?? null,
     }
-  })
+  }))
 
+  const cohort = rows.filter(row => row.date === date)
   const totalStudents = cohort.length
   const present = cohort.filter((row) => isAttended(row.status)).length
   const late = cohort.filter((row) => row.status === "Late").length
@@ -121,8 +121,8 @@ export function buildAttendancePanelData(
     },
     rows:
       query.status === "all"
-        ? cohort
-        : cohort.filter((row) =>
+        ? rows
+        : rows.filter((row) =>
             query.status === "Attended" ? isAttended(row.status) : row.status === query.status
           ),
     cohortSize: totalStudents,
@@ -148,6 +148,9 @@ export async function getAttendancePanelData(
   query: AttendancePanelQuery,
   now = new Date(),
 ): Promise<AttendancePanelData> {
-  const [snapshot, calendar] = await Promise.all([fetchAttendancePanelSnapshot(query), fetchCalendarAttendanceState(query.date, query.date, now)])
+  const from = query.fromDate ?? query.date
+  const rangeError = attendanceRangeError(parseISO(from), parseISO(query.date))
+  if (rangeError) throw new Error(rangeError)
+  const [snapshot, calendar] = await Promise.all([fetchAttendancePanelSnapshot(query), fetchCalendarAttendanceState(from, query.date, now)])
   return buildAttendancePanelData(snapshot, query.date, calendar)
 }

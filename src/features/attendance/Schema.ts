@@ -1,4 +1,4 @@
-import { format, isValid, parseISO } from "date-fns"
+import { differenceInCalendarDays, format, isValid, parseISO } from "date-fns"
 
 import { schoolDateKey } from "@/lib/SchoolTime"
 import { searchTagsFromParams } from "@/lib/SearchTags"
@@ -55,6 +55,12 @@ export type AttendanceSearchParams = Record<
 >
 
 const dateKeyPattern = /^\d{4}-\d{2}-\d{2}$/
+
+export function attendanceRangeError(from: Date, to: Date) {
+  return differenceInCalendarDays(to, from) >= 366
+    ? "Choose an attendance range of 366 days or fewer."
+    : null
+}
 
 export function toDateKey(value: Date) {
   return format(value, "yyyy-MM-dd")

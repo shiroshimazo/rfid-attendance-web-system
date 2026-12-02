@@ -31,6 +31,7 @@ import type { AttendancePanelRow } from "@/features/attendance/Panel"
 import { formatClockTime, formatNumber } from "@/lib/Format"
 
 type SortColumn =
+  | "date"
   | "name"
   | "program"
   | "yearLevel"
@@ -70,6 +71,8 @@ function compareRows(
   const factor = direction === "asc" ? 1 : -1
 
   switch (column) {
+    case "date":
+      return a.date.localeCompare(b.date) * factor
     case "program":
       return collator.compare(a.programCode, b.programCode) * factor
     case "yearLevel":
@@ -151,6 +154,7 @@ export function AttendanceTable({
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
+                  <SortableHeader column="date" label="Date" sort={sort} onSort={toggleSort} className="px-3" />
                   <SortableHeader
                     column="name"
                     label="Student name"
@@ -204,7 +208,8 @@ export function AttendanceTable({
               </TableHeader>
               <TableBody>
                 {visible.map((row) => (
-                  <TableRow key={row.id}>
+                  <TableRow key={`${row.date}-${row.id}`}>
+                    <TableCell className="px-3 tabular-nums">{row.date}</TableCell>
                     <TableCell className="px-3">
                       <p className="font-medium">{row.name}</p>
                       <p className="text-xs text-muted-foreground tabular-nums">
@@ -251,7 +256,7 @@ export function AttendanceTable({
           >
             Showing {formatNumber(start + 1)} to{" "}
             {formatNumber(start + visible.length)} of{" "}
-            {formatNumber(sorted.length)} students
+            {formatNumber(sorted.length)} student-days
           </p>
           <TablePagination
             page={currentPage}

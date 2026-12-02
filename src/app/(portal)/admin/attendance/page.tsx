@@ -52,7 +52,7 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
       <KpiCards kpis={data.kpis} readableDate={readableDate} />
       <AttendanceTable
         rows={data.rows}
-        readableDate={readableDate}
+        readableDate={query.fromDate && query.fromDate !== data.date ? `${readableDateOf(query.fromDate)} ? ${readableDate}` : readableDate}
         hasStudents={data.hasStudents}
       >
         <FiltersBar query={data.query} options={data.options} />
@@ -68,10 +68,13 @@ export default async function AdminAttendancePage({
 }) {
   const params = await searchParams
   const query = parseAttendancePanelQuery(params)
+  const start = parseAttendancePanelQuery({ date: params.recordsFrom ?? query.date }).date
+  query.fromDate = start <= query.date ? start : query.date
   const from = parseAttendancePanelQuery({ date: params.subjectFrom ?? query.date }).date
   const to = parseAttendancePanelQuery({ date: params.subjectTo ?? from }).date
   const suspenseKey = [
     query.date,
+    query.fromDate,
     query.status,
     query.programId ?? "",
     query.yearLevel ?? "",

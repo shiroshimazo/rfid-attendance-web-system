@@ -6,7 +6,9 @@ import { RotateCcw } from "lucide-react"
 
 import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
-import { DatePicker, toDateKey } from "@/components/ui/DatePicker"
+import { parseISO } from "date-fns"
+import { DateRangePicker } from "@/components/ui/DateRangePicker"
+import { schoolDateKey } from "@/lib/SchoolTime"
 import { Label } from "@/components/ui/Label"
 import {
   Select,
@@ -17,6 +19,8 @@ import {
 } from "@/components/ui/Select"
 import type { AttendancePanelOptions } from "@/features/attendance/Panel"
 import {
+  attendanceRangeError,
+  toDateKey,
   attendanceDisplayStatuses,
   attendanceStatusLabel,
   isAttendancePanelFiltered,
@@ -83,6 +87,7 @@ export function FiltersBar({
     return () => clearTimeout(timer)
   }, [search, query.search, applyParams])
 
+  const [rangeError, setRangeError] = React.useState<string | null>(null)
   const filtersActive = isAttendancePanelFiltered(query)
 
   return (
@@ -182,19 +187,26 @@ export function FiltersBar({
         </SelectContent>
       </Select>
 
-      <div className="w-full sm:w-44">
+      <div className="w-full sm:w-auto">
         <Label htmlFor="attendance-date" className="sr-only">
           Attendance date
         </Label>
-        <DatePicker
+        <DateRangePicker
           id="attendance-date"
-          value={query.date}
-          className="h-8 pointer-coarse:min-h-11"
-          max={toDateKey(new Date())}
-          clearable={false}
-          placeholder="Pick a date"
-          onChange={(date) => applyParams({ date })}
+          showMobilePresets
+          value={{ from: parseISO(query.fromDate ?? query.date), to: parseISO(query.date) }}
+          className="h-8 gap-1 px-2 pointer-coarse:min-h-11 [&_div]:gap-1"
+          onApply={range => {
+            if (!range?.from || !range.to) return
+            const today = schoolDateKey(new Date())
+            const end = toDateKey(range.to)
+            const error = attendanceRangeError(range.from, parseISO(end > today ? today : end))
+            setRangeError(error)
+            if (error) return
+            applyParams({ recordsFrom: toDateKey(range.from), date: end > today ? today : end })
+          }}
         />
+        {rangeError && <p role="alert" className="text-sm text-destructive">{rangeError}</p>}
       </div>
 
       {filtersActive ? (

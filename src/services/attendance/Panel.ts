@@ -12,6 +12,7 @@ export type AttendanceFilterStatus = AttendanceStatus | "NoRecord" | "NoClasses"
 
 export interface AttendancePanelFilters {
   date: string
+  fromDate?: string
   status?: AttendanceFilterStatus
   programId?: number | null
   yearLevel?: string | null
@@ -22,6 +23,7 @@ export interface AttendancePanelFilters {
 
 export interface AttendancePanelQuery {
   date: string
+  fromDate?: string
   status: AttendanceFilterStatus
   programId: number | null
   yearLevel: string | null
@@ -109,6 +111,7 @@ function toSearchConditions(searches: string[]) {
 function resolveQuery(filters: AttendancePanelFilters): AttendancePanelQuery {
   return {
     date: filters.date,
+    fromDate: filters.fromDate,
     status: filters.status ?? "all",
     programId: filters.programId ?? null,
     yearLevel: filters.yearLevel?.trim() || null,
@@ -155,7 +158,9 @@ export async function fetchAttendancePanelSnapshot(
         .select(
           "student_id, attendance_date, time_in, time_out, attendance_status"
         )
-        .eq("attendance_date", query.date)
+        .gte("attendance_date", query.fromDate ?? query.date)
+        .lte("attendance_date", query.date)
+        .order("attendance_date", { ascending: true })
         .order("student_id", { ascending: true })
         .range(from, to)
         .returns<AttendancePanelAttendanceRow[]>()
