@@ -49,14 +49,20 @@ export function FiltersBar({
   onProgramChange?: (value: string) => void
   onClear: () => void
 }) {
+  const isProgramsTable = idPrefix === "program"
+  const statusOptions = isProgramsTable
+    ? [{ value: "all", label: "All Status" }, ...catalogStatusFilters.filter(option => option.value !== "current" && option.value !== "all")]
+    : catalogStatusFilters
   const isFiltered =
-    search.length > 0 || status !== "current" || program !== "all"
+    search.length > 0 || status !== (isProgramsTable ? "all" : "current") || program !== "all"
 
   return (
-    <div role="search" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="relative sm:col-span-2">
+    <div role="search" className={isProgramsTable ? "flex flex-wrap items-start gap-2" : "grid gap-2 sm:grid-cols-2 lg:grid-cols-4"}>
+      <div className={isProgramsTable ? "w-full min-w-0 sm:w-52" : "relative sm:col-span-2"}>
         <SearchTagInput
           id={`${idPrefix}-search`}
+          size={isProgramsTable ? "sm" : "md"}
+          className={isProgramsTable ? "pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]" : undefined}
           label={searchLabel}
           value={search}
           onValueChange={onSearchChange}
@@ -90,14 +96,14 @@ export function FiltersBar({
           value={status}
           onValueChange={(value) => onStatusChange(value as CatalogStatusFilter)}
         >
-          <SelectTrigger aria-label="Filter by status" className="w-full">
+          <SelectTrigger aria-label="Filter by status" size={isProgramsTable ? "sm" : "default"} className={isProgramsTable ? "w-36 pointer-coarse:min-h-11" : "w-full"}>
             <SelectValue>
-              {catalogStatusFilters.find((option) => option.value === status)
+              {statusOptions.find((option) => option.value === status)
                 ?.label ?? "Active and inactive"}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {catalogStatusFilters.map((option) => (
+            {statusOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -109,6 +115,7 @@ export function FiltersBar({
           <Button
             variant="outline"
             size="icon"
+            className={isProgramsTable ? "size-8 pointer-coarse:size-11" : undefined}
             aria-label="Clear filters"
             onClick={onClear}
           >

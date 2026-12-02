@@ -108,7 +108,7 @@ function archiveTarget(program: ProgramView): ArchiveTarget {
 
 export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
   const [search, setSearch] = React.useState<string[]>([])
-  const [status, setStatus] = React.useState<CatalogStatusFilter>("current")
+  const [status, setStatus] = React.useState<CatalogStatusFilter>("all")
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "code",
     direction: "asc",
@@ -160,7 +160,7 @@ export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
         <FiltersBar
           idPrefix="program"
           searchLabel="Search programs"
-          searchPlaceholder="Search code, name, or department"
+          searchPlaceholder="Search programs"
           search={search}
           onSearchChange={(value) => {
             setSearch(value)
@@ -173,7 +173,7 @@ export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
           }}
           onClear={() => {
             setSearch([])
-            setStatus("current")
+            setStatus("all")
             setPage(1)
           }}
         />
