@@ -49,8 +49,6 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
-      <p className="text-sm text-muted-foreground">RFID taps record campus attendance. Teachers confirm subject attendance separately.</p>
       <KpiCards kpis={data.kpis} readableDate={readableDate} />
       <AttendanceTable
         rows={data.rows}
@@ -68,7 +66,10 @@ export default async function AdminAttendancePage({
 }: {
   searchParams: Promise<AttendanceSearchParams>
 }) {
-  const query = parseAttendancePanelQuery(await searchParams)
+  const params = await searchParams
+  const query = parseAttendancePanelQuery(params)
+  const from = parseAttendancePanelQuery({ date: params.subjectFrom ?? query.date }).date
+  const to = parseAttendancePanelQuery({ date: params.subjectTo ?? from }).date
   const suspenseKey = [
     query.date,
     query.status,
@@ -96,8 +97,8 @@ export default async function AdminAttendancePage({
       <Suspense key={suspenseKey} fallback={<PanelSkeleton />}>
         <AttendanceContent query={query} />
       </Suspense>
-      <Suspense key={`history-${query.date}`} fallback={<PanelSkeleton />}>
-        <SubjectHistoryPanel from={query.date} to={query.date} />
+      <Suspense fallback={<PanelSkeleton />}>
+        <SubjectHistoryPanel from={from} to={to < from ? from : to} />
       </Suspense>
     </div>
   )

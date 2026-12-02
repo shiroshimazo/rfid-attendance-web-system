@@ -18,7 +18,7 @@ export async function SubjectHistoryPanel({ from, to, summaryOnly = false }: { f
   let rows
   try { rows = await fetchSubjectAttendance({ from, to }) }
   catch (error) { return errorPanel(error) }
-  if (!summaryOnly) return <StudentSubjectHistory rows={rows} studentView={account.role === "student"} />
+  if (!summaryOnly) return <StudentSubjectHistory adminRange={account.role === "admin" && from && to ? { from, to } : undefined} rows={rows} studentView={account.role === "student"} />
   return <SubjectRecords rows={rows} summaryOnly={summaryOnly} />
 }
 

@@ -1,5 +1,8 @@
 "use client"
 
+import { parseISO } from "date-fns"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { DateRangePicker } from "@/components/ui/DateRangePicker"
 import { useId, useState } from "react"
 import { SlidersHorizontal, X } from "lucide-react"
 import { AttendanceStatusBadge } from "@/components/AttendanceStatusBadge"
@@ -7,7 +10,7 @@ import { SortableHeader, TablePagination, nextSortState, type SortState } from "
 import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
-import { DatePicker } from "@/components/ui/DatePicker"
+import { DatePicker, toDateKey } from "@/components/ui/DatePicker"
 import { Label } from "@/components/ui/Label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
@@ -16,14 +19,36 @@ import { formatClockTime } from "@/lib/Format"
 import { subjectTotals, type SubjectAttendanceRow } from "@/features/subject-attendance/Model"
 import { emptySubjectFilters, filterSubjectHistory, type SubjectHistoryFilters, type SubjectHistorySort } from "@/features/subject-attendance/StudentHistoryModel"
 
-function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (value: string) => void }) {
+type AdminRange = { from: string; to: string }
+
+function AdminDateFilter({ range, resetPage }: { range: AdminRange; resetPage: () => void }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+  return <DateRangePicker
+    showMobilePresets
+    numberOfMonths={1}
+    className="h-8 max-w-full gap-1 px-2 sm:w-auto pointer-coarse:min-h-11 [&_div]:gap-1"
+    value={{ from: parseISO(range.from), to: parseISO(range.to) }}
+    onApply={value => {
+      if (!value?.from || !value.to) return
+      const next = new URLSearchParams(params)
+      next.set("subjectFrom", toDateKey(value.from))
+      next.set("subjectTo", toDateKey(value.to))
+      resetPage()
+      router.replace(`${pathname}?${next}`, { scroll: false })
+    }}
+  />
+}
+
+function FilterSelect({ label, value, options, onChange, compact = false }: { compact?: boolean; label: string; value: string; options: string[]; onChange: (value: string) => void }) {
   return <Select value={value || "__all"} onValueChange={value => onChange(value === "__all" ? "" : value)}>
-    <SelectTrigger aria-label={label} className="w-full data-[size=default]:h-10"><SelectValue placeholder={label} /></SelectTrigger>
+    <SelectTrigger aria-label={label} size={compact ? "sm" : "default"} className={compact ? "w-full min-w-0 sm:w-36 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate" : "w-full data-[size=default]:h-10"}><SelectValue placeholder={label} /></SelectTrigger>
     <SelectContent><SelectItem value="__all">All {label.toLowerCase()}</SelectItem>{options.map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
   </Select>
 }
 
-export function StudentSubjectHistory({ rows, studentView = true }: { rows: SubjectAttendanceRow[]; studentView?: boolean }) {
+export function StudentSubjectHistory({ rows, studentView = true, adminRange }: { adminRange?: AdminRange; rows: SubjectAttendanceRow[]; studentView?: boolean }) {
   const id = useId()
   const [filters, setFilters] = useState<SubjectHistoryFilters>(emptySubjectFilters)
   const [sort, setSort] = useState<SortState<SubjectHistorySort>>({ column: "date", direction: "desc" })
@@ -46,12 +71,12 @@ export function StudentSubjectHistory({ rows, studentView = true }: { rows: Subj
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-live="polite">
         {[["Present", totals.present], ["Late", totals.late], ["Absent", totals.absent], ["Attendance rate", totals.rate === null ? "No confirmations" : `${totals.rate.toFixed(1)}%`]].map(([label, value]) => <div key={label} className={`rounded-lg border p-4 ${label === "Attendance rate" ? "bg-muted/50" : ""}`}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd></div>)}
       </dl>
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_auto_160px_150px_auto]" role="search" aria-label="Filter subject attendance">
-        <div className="relative"><SearchTagInput id={`${id}-search`} label="Search subject attendance" value={filters.search} onValueChange={changeSearch} placeholder="Search student, subject, section…" size="lg" /></div>
-        <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10">Date range{filters.from || filters.to ? " · Active" : ""}</Button></PopoverTrigger><PopoverContent className="w-80 space-y-3" align="start"><div className="space-y-1"><Label htmlFor={`${id}-from`}>From date</Label><DatePicker id={`${id}-from`} value={filters.from} max={filters.to || undefined} onChange={value => change("from", value)} /></div><div className="space-y-1"><Label htmlFor={`${id}-to`}>To date</Label><DatePicker id={`${id}-to`} value={filters.to} min={filters.from || undefined} onChange={value => change("to", value)} /></div><p className="text-xs text-muted-foreground">Includes both dates. Leave blank for all dates.</p></PopoverContent></Popover>
-        <FilterSelect label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />
-        <FilterSelect label="Results" value={filters.result} options={["Present", "Late", "Absent"]} onChange={value => change("result", value)} />
-        <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10"><SlidersHorizontal aria-hidden />More filters</Button></PopoverTrigger><PopoverContent className="space-y-3" align="end"><FilterSelect label="Campuses" value={filters.campus} options={options("campus")} onChange={value => change("campus", value)} /><FilterSelect label="Teachers" value={filters.teacher} options={options("teacher_name")} onChange={value => change("teacher", value)} /></PopoverContent></Popover>
+      <div className={adminRange ? "flex flex-wrap items-start gap-2" : "grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_auto_160px_150px_auto]"} role="search" aria-label="Filter subject attendance">
+        <div className={adminRange ? "w-full min-w-0 sm:w-56" : "relative"}><SearchTagInput id={`${id}-search`} label="Search subject attendance" value={filters.search} onValueChange={changeSearch} placeholder={adminRange ? "Search attendance" : "Search student, subject, section…"} size={adminRange ? "sm" : "lg"} /></div>
+        {adminRange ? <AdminDateFilter range={adminRange} resetPage={() => setPage(1)} /> : <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10">Date range{filters.from || filters.to ? " · Active" : ""}</Button></PopoverTrigger><PopoverContent className="w-80 space-y-3" align="start"><div className="space-y-1"><Label htmlFor={`${id}-from`}>From date</Label><DatePicker id={`${id}-from`} value={filters.from} max={filters.to || undefined} onChange={value => change("from", value)} /></div><div className="space-y-1"><Label htmlFor={`${id}-to`}>To date</Label><DatePicker id={`${id}-to`} value={filters.to} min={filters.from || undefined} onChange={value => change("to", value)} /></div><p className="text-xs text-muted-foreground">Includes both dates. Leave blank for all dates.</p></PopoverContent></Popover>}
+        <FilterSelect compact={Boolean(adminRange)} label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />
+        <FilterSelect compact={Boolean(adminRange)} label="Results" value={filters.result} options={["Present", "Late", "Absent"]} onChange={value => change("result", value)} />
+        {!adminRange && <Popover><PopoverTrigger asChild><Button variant="outline" className="h-10"><SlidersHorizontal aria-hidden />More filters</Button></PopoverTrigger><PopoverContent className="space-y-3" align="end"><FilterSelect label="Campuses" value={filters.campus} options={options("campus")} onChange={value => change("campus", value)} /><FilterSelect label="Teachers" value={filters.teacher} options={options("teacher_name")} onChange={value => change("teacher", value)} /></PopoverContent></Popover>}
       </div>
       {active.length > 0 && <div className="flex flex-wrap items-center gap-2">{active.map(key => <Button key={key} variant="secondary" size="sm" className="h-10 max-w-full rounded-full" onClick={() => key === "search" ? changeSearch([]) : change(key, "")} aria-label={`Remove ${labels[key]} filter`}><span className="truncate">{labels[key]}: {key === "search" ? filters.search.join(", ") : filters[key]}</span><X aria-hidden className="size-3" /></Button>)}<Button variant="ghost" className="h-10" onClick={() => { setFilters(emptySubjectFilters); setPage(1) }}>Clear all</Button></div>}
       {invalidRange && <p role="alert" className="text-sm text-destructive">From date must be on or before To date.</p>}
