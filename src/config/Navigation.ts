@@ -94,15 +94,11 @@ export const roleMeta: Record<
 export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
   admin: [
     {
-      label: "Administration",
+      label: "Workspace",
       items: [
         { title: "Dashboard", url: "/admin/dashboard", icon: DashboardIcon },
         { title: "Live monitoring", url: "/admin/live-monitoring", icon: RfidIcon },
-        { title: "Teachers", url: "/admin/teachers", icon: TeachersIcon },
-        { title: "Students", url: "/admin/students", icon: StudentsIcon },
-        { title: "RFID cards", url: "/admin/rfid-cards", icon: RfidIcon },
         { title: "Attendance", url: "/admin/attendance", icon: AttendanceIcon },
-        { title: "Academic setup", url: "/admin/academic", icon: AcademicIcon },
         {
           title: "Schedules", url: "/admin/schedules", icon: SchedulesIcon,
           items: [
@@ -113,6 +109,20 @@ export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
           ],
         },
         { title: "Reports", url: "/admin/reports", icon: ReportsIcon },
+      ],
+    },
+    {
+      label: "Users",
+      items: [
+        { title: "Teachers", url: "/admin/teachers", icon: TeachersIcon },
+        { title: "Students", url: "/admin/students", icon: StudentsIcon },
+        { title: "RFID cards", url: "/admin/rfid-cards", icon: RfidIcon },
+        { title: "Academic setup", url: "/admin/academic", icon: AcademicIcon },
+      ],
+    },
+    {
+      label: "System",
+      items: [
         { title: "Archives", url: "/admin/archives", icon: ArchivesIcon },
         { title: "System logs", url: "/admin/system-logs", icon: SystemLogsIcon },
         { title: "SMS logs", url: "/admin/sms-logs", icon: SmsLogsIcon },
@@ -122,7 +132,7 @@ export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
   ],
   teacher: [
     {
-      label: "Teaching",
+      label: "Workspace",
       items: [
         { title: "Dashboard", url: "/teacher/dashboard", icon: DashboardIcon },
         { title: "My Schedule", url: "/teacher/my-schedule", icon: SchedulesIcon },
@@ -135,20 +145,35 @@ export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
             { title: "Confirm Attendance by Subject", url: "/teacher/attendance/confirm" },
           ],
         },
-        { title: "Students", url: "/teacher/students", icon: StudentsIcon },
         { title: "Reports", url: "/teacher/reports", icon: ReportsIcon },
+      ],
+    },
+    {
+      label: "Users",
+      items: [
+        { title: "Students", url: "/teacher/students", icon: StudentsIcon },
+      ],
+    },
+    {
+      label: "Account",
+      items: [
         { title: "Settings", url: "/teacher/settings", icon: SettingsIcon },
       ],
     },
   ],
   student: [
     {
-      label: "Student Portal",
+      label: "Workspace",
       items: [
         { title: "Home", url: "/student/dashboard", icon: Home },
         { title: "Current Enrollment", url: "/student/current-enrollment", icon: GraduationCap },
         { title: "Attendance", url: "/student/my-attendance", icon: ClipboardCheck },
         { title: "Calendar", url: "/student/calendar", icon: CalendarDays },
+      ],
+    },
+    {
+      label: "Account",
+      items: [
         { title: "Profile", url: "/student/profile", icon: UserRound },
       ],
     },

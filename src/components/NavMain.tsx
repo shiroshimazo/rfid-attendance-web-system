@@ -14,6 +14,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/Collapsible"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/DropdownMenu"
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -57,7 +58,8 @@ export function NavMain({
   const queryClient = useContext(QueryClientContext)
   const prefetchSubjects = () => { void queryClient?.prefetchQuery(subjectReportQuery(parseReportsRange({}))) }
   const pathname = usePathname()
-  const { isMobile, setOpenMobile } = useSidebar()
+  const { isMobile, setOpenMobile, state } = useSidebar()
+  const isCollapsed = state === "collapsed" && !isMobile
 
   const closeMobile = () => {
     if (isMobile) setOpenMobile(false)
@@ -74,7 +76,28 @@ export function NavMain({
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => (
+        {items.map((item) => item.items?.length && isCollapsed ? (
+          <SidebarMenuItem key={item.title}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton aria-label={item.title} isActive={shouldBeOpen(item)} className={`${navigationHighlight} h-10 cursor-pointer`}>
+                  {shouldBeOpen(item) && <NavigationHighlight />}
+                  {item.icon && <NavigationIcon icon={item.icon} isActive={shouldBeOpen(item)} />}
+                  <span>{item.title}</span>
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="start" sideOffset={8}>
+                {item.items.map((subItem) => (
+                  <DropdownMenuItem key={subItem.url} asChild className="min-h-11 cursor-pointer data-[active=true]:bg-accent" data-active={isActivePath(subItem.url)}>
+                    <Link href={subItem.url} onNavigate={closeMobile} aria-current={pathname === subItem.url ? "page" : undefined}>
+                      {subItem.title}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        ) : (
           <Collapsible
             key={`${item.title}-${pathname}`}
             asChild
