@@ -54,18 +54,18 @@
   gap: 4px;
   min-height: calc(var(--control-height) - 2px);
   box-sizing: border-box;
-  padding: 4px 12px;
+  padding: var(--tag-input-padding, 4px 12px);
   cursor: text;
 }
 /* A leading glyph sits where the other search fields put theirs. */
 .content[data-leading="true"] {
-  padding-left: 32px;
+  padding-left: var(--tag-input-leading-padding, 32px);
 }
 .leading {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 10px;
+  left: var(--tag-input-icon-left, 10px);
   display: flex;
   align-items: center;
   color: var(--muted-foreground);
@@ -73,10 +73,10 @@
 }
 /* The taller fields keep the wider gutter their old inputs had. */
 .field[data-size="lg"] .content[data-leading="true"] {
-  padding-left: 36px;
+  padding-left: var(--tag-input-leading-padding, 36px);
 }
 .field[data-size="lg"] .leading {
-  left: 12px;
+  left: var(--tag-input-icon-left, 12px);
 }
 /* The tag reads as a chip of the app: a secondary badge with a remove button. */
 .tag {

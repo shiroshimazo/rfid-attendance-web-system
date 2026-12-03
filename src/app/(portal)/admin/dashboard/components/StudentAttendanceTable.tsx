@@ -12,7 +12,6 @@ import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -38,6 +37,7 @@ import type { StudentAttendanceRow } from "@/features/attendance/Dashboard"
 import { formatClockTime, formatNumber } from "@/lib/Format"
 import { matchesAnySearchTagIn } from "@/lib/SearchTags"
 
+const searchPlaceholder = "Search name, ID, or section"
 const pageSize = 10
 
 const statusFilters = ["All", "Present", "Late", "Absent", "NoRecord", "NoClasses", "OnlineManual"] as const
@@ -75,20 +75,23 @@ export function StudentAttendanceTable({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-col items-start">
         <CardTitle>Student attendance</CardTitle>
         <CardDescription>
           Live RFID attendance for {today}
         </CardDescription>
-        <CardAction className="col-start-1 row-start-3 flex w-full flex-col gap-2 justify-self-stretch sm:col-start-2 sm:row-start-1 sm:w-auto sm:flex-row sm:items-center sm:justify-self-end">
-          <div className="relative w-full sm:w-56">
+        <div className="flex w-full flex-wrap items-start gap-x-4 gap-y-1">
+          <div className="relative grid max-w-full items-start py-[7px] text-sm">
+            <label htmlFor="student-search" aria-hidden="true" className="absolute inset-0 cursor-text" />
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pl-[41px] pr-[13px]">{searchPlaceholder}</span>
             <SearchTagInput
               id="student-search"
               label="Search students"
               value={query}
               onValueChange={setQuery}
-              placeholder="Search name, ID, or section"
+              placeholder={searchPlaceholder}
               size="sm"
+              className="col-start-1 row-start-1 [--tag-input-padding:4px_12px] [--tag-input-leading-padding:40px] [--tag-input-icon-left:12px] [&_[data-slot=tag-input-control]]:[--control-height:30px] [&_[data-slot=tag-input-control]]:rounded-lg! [&_[data-slot=tag-input-control]:focus-within]:border-muted-foreground! [&_[data-slot=tag-input-control]:focus-within]:shadow-none!"
             />
           </div>
           <Select
@@ -98,7 +101,7 @@ export function StudentAttendanceTable({
             <SelectTrigger
               size="sm"
               aria-label="Filter by attendance status"
-              className="w-full sm:w-48"
+              className="relative my-[7px] w-[calc(15ch+3.75rem)] gap-[12px] rounded-lg px-3 py-0 after:absolute after:-inset-y-[7px] after:inset-x-0 data-[size=sm]:h-[30px]"
             >
               <SelectValue />
             </SelectTrigger>
@@ -110,7 +113,7 @@ export function StudentAttendanceTable({
               ))}
             </SelectContent>
           </Select>
-        </CardAction>
+        </div>
       </CardHeader>
 
       <CardContent>
