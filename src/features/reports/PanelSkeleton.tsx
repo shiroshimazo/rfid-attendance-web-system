@@ -4,7 +4,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader 
 import { Skeleton } from "@/components/ui/Skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 
-export function ReportsHeaderSkeleton() {
+export function ReportsHeaderSkeleton({ compact = false }: { compact?: boolean }) {
   return (
     <div aria-busy="true" aria-label="Loading report controls" className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0 space-y-1">
@@ -12,8 +12,8 @@ export function ReportsHeaderSkeleton() {
         <Skeleton className="h-5 w-96 max-w-full" />
       </div>
       <div aria-hidden="true" className="flex w-full max-w-full flex-wrap items-end gap-2 sm:w-auto">
-        <Skeleton className="h-11 w-full rounded-lg sm:w-[19rem]" />
-        <Skeleton className="h-11 w-28" />
+        <div className="w-full sm:w-[19rem]"><Skeleton className={compact ? "my-[7px] h-[30px] w-72 max-w-full rounded-lg" : "h-11 w-full rounded-lg"} /></div>
+        <Skeleton className={compact ? "my-[7px] h-[30px] w-28" : "h-11 w-28"} />
       </div>
     </div>
   )
@@ -98,7 +98,7 @@ export function TableCardSkeleton({ title, columns, multiline, children }: {
   )
 }
 
-export function ChartCardSkeleton({ status = false, breakdown = false }: { status?: boolean; breakdown?: boolean }) {
+export function ChartCardSkeleton({ status = false, breakdown = false, admin = false }: { status?: boolean; breakdown?: boolean; admin?: boolean }) {
   return (
     <Card aria-label={`Loading ${status ? "Attendance Status" : breakdown ? "Attendance by Program" : "Attendance Summary"}`} className="min-w-0">
       <CardHeader className="has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]">
@@ -107,15 +107,17 @@ export function ChartCardSkeleton({ status = false, breakdown = false }: { statu
         {breakdown && <CardAction><Skeleton className="h-9 w-40 rounded-lg" /></CardAction>}
       </CardHeader>
       <CardContent className={status ? "flex flex-col gap-4" : undefined}>
-        <Skeleton className={status ? "mx-auto aspect-square w-full max-w-[300px] rounded-full" : "h-64 w-full"} />
-        {status && <div className="mx-auto grid w-full max-w-sm gap-2.5">
-          {Array.from({ length: 3 }, (_, index) => <div key={index} className="flex items-center gap-2">
-            <Skeleton className="size-2.5 shrink-0 rounded-full" />
-            <Skeleton className="h-5 flex-1" />
-            <Skeleton className="h-5 w-8" />
-            <Skeleton className="h-4 w-14" />
-          </div>)}
-        </div>}
+        {admin ? <Skeleton className={breakdown ? "h-64 w-full" : "h-[158px] w-full"} /> : <>
+          <Skeleton className={status ? "mx-auto aspect-square w-full max-w-[300px] rounded-full" : "h-64 w-full"} />
+          {status && <div className="mx-auto grid w-full max-w-sm gap-2.5">
+            {Array.from({ length: 3 }, (_, index) => <div key={index} className="flex items-center gap-2">
+              <Skeleton className="size-2.5 shrink-0 rounded-full" />
+              <Skeleton className="h-5 flex-1" />
+              <Skeleton className="h-5 w-8" />
+              <Skeleton className="h-4 w-14" />
+            </div>)}
+          </div>}
+        </>}
       </CardContent>
     </Card>
   )
@@ -134,31 +136,69 @@ export function SubjectSummarySkeleton({ teacher = false }: { teacher?: boolean 
   </> : <Skeleton className="h-6 w-full max-w-2xl" />
 }
 
+const adminTableLayout = {
+  subject: { title: "Attendance by subject", search: "Subject or teacher", controls: ["w-64", "w-72"] },
+  section: { title: "Attendance by section", search: "Program or section", controls: Array<string>(4).fill("w-40") },
+  recent: { title: "Recent attendance", search: "Name or section", controls: Array<string>(4).fill("w-40") },
+  sms: { title: "SMS records", search: "Name, ID, or phone", controls: ["w-44"] },
+}
+
+const sectionColumns = ["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell",
+  "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3"]
+
+export function AdminTableSkeleton({ card }: { card: keyof typeof adminTableLayout }) {
+  const { title, search, controls } = adminTableLayout[card]
+  return <Card aria-busy="true" aria-label={`Loading ${title}`}>
+    <CardHeader>
+      <Skeleton className="h-4 w-fit max-w-full"><span className="invisible font-semibold">{title}</span></Skeleton>
+      <Skeleton className="h-5 w-96 max-w-full" />
+    </CardHeader>
+    <CardContent className="space-y-4">
+      <div aria-hidden="true" className="flex flex-wrap items-start gap-x-4 gap-y-1">
+        <Skeleton className="my-[7px] h-[30px] max-w-full rounded-lg pl-[41px] pr-6 text-base md:text-sm">
+          <span className="invisible">{search}</span>
+        </Skeleton>
+        {controls.map((width, index) => <Skeleton key={index} className={`my-[7px] h-[30px] max-w-full rounded-lg ${width}`} />)}
+      </div>
+      {card === "section" && <TableSkeleton columns={sectionColumns} />}
+      {card === "subject" && <TableSkeleton columns={Array<string>(6).fill("")} multiline />}
+      {card === "recent" && <Skeleton className="h-[158px] w-full" />}
+      {card === "sms" && <Skeleton className="h-5 w-52 max-w-full" />}
+    </CardContent>
+    {card === "section" && <CardFooter><PaginationSkeleton /></CardFooter>}
+  </Card>
+}
+
 export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
   const admin = role === "admin"
   const subjectColumns = Array<string>(6).fill("")
-  const sectionColumns = ["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", ...(admin ? ["hidden px-3 lg:table-cell"] : []), "px-3"]
+  const teacherSectionColumns = sectionColumns.filter((_, index) => index !== 7)
 
   return (
     <div aria-busy="true" aria-label="Loading reports" className="flex min-w-0 flex-col gap-4 md:gap-6">
       {!admin && <div aria-hidden="true" className="space-y-1">
         <Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3 md:hidden" />
       </div>}
-      <Skeleton aria-hidden="true" className="h-7 w-full max-w-xl" />
+      <Skeleton aria-hidden="true" className="h-7 w-44 max-w-full" />
       <div aria-hidden="true" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => <KpiCardSkeleton key={index} />)}
       </div>
       <CalendarExceptionsSkeleton />
       <div className={admin ? "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2" : "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3"}>
-        <div className={admin ? "min-w-0" : "min-w-0 lg:col-span-2"}><ChartCardSkeleton /></div>
-        <ChartCardSkeleton status />
+        {admin ? <ChartCardSkeleton admin /> : <div className="min-w-0 lg:col-span-2"><ChartCardSkeleton /></div>}
+        <ChartCardSkeleton status admin={admin} />
       </div>
-      {admin && <ChartCardSkeleton breakdown />}
-      <TableCardSkeleton title="Attendance by Section" columns={sectionColumns} />
-      {admin && <TableCardSkeleton title="Attendance by Subject" columns={subjectColumns} multiline><Skeleton className="h-9 w-full sm:w-80" /></TableCardSkeleton>}
-      {!admin && <TableCardSkeleton title="Subject Attendance" columns={subjectColumns} multiline><SubjectSummarySkeleton teacher /></TableCardSkeleton>}
-      <TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />
-      {admin && <SmsRecordsSkeleton />}
+      {admin && <ChartCardSkeleton breakdown admin />}
+      {admin ? <>
+        <AdminTableSkeleton card="section" />
+        <AdminTableSkeleton card="subject" />
+        <AdminTableSkeleton card="recent" />
+        <AdminTableSkeleton card="sms" />
+      </> : <>
+        <TableCardSkeleton title="Attendance by Section" columns={teacherSectionColumns} />
+        <TableCardSkeleton title="Subject Attendance" columns={subjectColumns} multiline><SubjectSummarySkeleton teacher /></TableCardSkeleton>
+        <TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />
+      </>}
     </div>
   )
 }
@@ -171,17 +211,6 @@ export function CalendarExceptionsSkeleton() {
           <div className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>
         </CardHeader>
         <CardContent><TableSkeleton columns={Array<string>(4).fill("")} /></CardContent>
-      </Card>
-  )
-}
-
-export function SmsRecordsSkeleton() {
-  return (
-<Card aria-label="Loading SMS Notification Records" className="min-w-0">
-        <CardHeader><Skeleton aria-hidden="true" className="h-4 w-52 max-w-full" /><div className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div></CardHeader>
-        <CardContent>
-          <TableSkeleton columns={Array<string>(6).fill("")} multiline />
-        </CardContent>
       </Card>
   )
 }

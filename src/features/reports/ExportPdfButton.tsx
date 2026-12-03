@@ -6,7 +6,7 @@ import { gooeyToast } from "@/components/ui/GoeyToaster"
 import { Button } from "@/components/ui/Button"
 import type { ReportsRange } from "@/features/reports/Panel"
 
-export function ExportPdfButton({ range }: { range: ReportsRange }) {
+export function ExportPdfButton({ range, className = "h-11" }: { range: ReportsRange; className?: string }) {
   const [pending, setPending] = useState(false)
   async function download() {
     setPending(true)
@@ -33,7 +33,7 @@ export function ExportPdfButton({ range }: { range: ReportsRange }) {
       setPending(false)
     }
   }
-  return <Button variant="outline" size="sm" className="h-11" onClick={download} disabled={pending} aria-busy={pending}>
+  return <Button variant="outline" size="sm" className={className} onClick={download} disabled={pending} aria-busy={pending}>
     {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <FileDown className="size-4" aria-hidden />}
     {pending ? "Generating PDF…" : "Export PDF"}
   </Button>

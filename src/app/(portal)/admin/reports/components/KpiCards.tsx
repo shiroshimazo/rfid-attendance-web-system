@@ -1,3 +1,4 @@
+import { ReportDataArea } from "@/features/reports/ReportLoading"
 import type { ReactNode } from "react"
 
 import {
@@ -35,7 +36,7 @@ function KpiCard({ label, value, icon: Icon, detail }: KpiCardProps) {
           {label}
         </CardDescription>
         <CardTitle className="text-2xl font-semibold tabular-nums @[16rem]/card:text-3xl">
-          {value}
+          <ReportDataArea>{value}</ReportDataArea>
         </CardTitle>
       </CardHeader>
       <CardFooter className="text-sm text-muted-foreground text-pretty">

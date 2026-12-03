@@ -1,5 +1,6 @@
 "use client"
 
+import { ReportLoadingRow, useReportLoading } from "@/features/reports/ReportLoading"
 import { TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import * as React from "react"
 import { ScanLine } from "lucide-react"
@@ -84,6 +85,7 @@ function compareRows(
 }
 
 export function RecentLogsTable({ logs, recentLogs }: { logs: AttendanceLog[]; recentLogs: AttendanceLog[] }) {
+  const pending = useReportLoading()
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "time",
     direction: "desc",
@@ -155,7 +157,7 @@ export function RecentLogsTable({ logs, recentLogs }: { logs: AttendanceLog[]; r
             </Select>
           ))}
         </div>
-        {visible.length === 0 ? (
+        {!pending && visible.length === 0 ? (
           <EmptyState
             icon={ScanLine}
             title={logs.length ? "No matching attendance" : "No taps recorded"}
@@ -218,52 +220,54 @@ export function RecentLogsTable({ logs, recentLogs }: { logs: AttendanceLog[]; r
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="px-3">
-                      <p className="font-medium tabular-nums">
-                        {formatClockTime(log.timeIn)} / {formatClockTime(log.timeOut)}
-                      </p>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {format(parseISO(log.date), "d MMM yyyy")}
-                      </p>
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <p className="font-medium">{log.studentName}</p>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {log.studentId} ? {log.studentStatus}
-                      </p>
-                    </TableCell>
-                    <TableCell className="hidden px-3 md:table-cell">
-                      <Badge
-                        variant="outline"
-                        className="border-primary/25 bg-primary/5"
-                      >
-                        {log.program}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden px-3 lg:table-cell">
-                      {log.yearLevel}
-                    </TableCell>
-                    <TableCell className="hidden px-3 lg:table-cell">
-                      {log.section}<br />{log.campus}
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <AttendanceStatusBadge status={log.status} />{log.status !== log.recordedStatus && <p className="mt-1 text-xs text-muted-foreground">Tap status: {attendanceStatusLabel(log.recordedStatus)}</p>}{log.calendarCampus && <p className="text-xs text-muted-foreground">Calendar: {log.calendarCampus}</p>}
-                    </TableCell>
-                    <TableCell className="hidden px-3 sm:table-cell">
-                      <p className="mb-1 font-mono text-xs">{log.rfidNumber}</p>
-                      <RfidStatusBadge status={log.rfidStatus} />
-                    </TableCell>
-                  </TableRow>
-                ))}
+                <ReportLoadingRow columns={7}>
+                  {visible.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="px-3">
+                        <p className="font-medium tabular-nums">
+                          {formatClockTime(log.timeIn)} / {formatClockTime(log.timeOut)}
+                        </p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {format(parseISO(log.date), "d MMM yyyy")}
+                        </p>
+                      </TableCell>
+                      <TableCell className="px-3">
+                        <p className="font-medium">{log.studentName}</p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {log.studentId} ? {log.studentStatus}
+                        </p>
+                      </TableCell>
+                      <TableCell className="hidden px-3 md:table-cell">
+                        <Badge
+                          variant="outline"
+                          className="border-primary/25 bg-primary/5"
+                        >
+                          {log.program}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="hidden px-3 lg:table-cell">
+                        {log.yearLevel}
+                      </TableCell>
+                      <TableCell className="hidden px-3 lg:table-cell">
+                        {log.section}<br />{log.campus}
+                      </TableCell>
+                      <TableCell className="px-3">
+                        <AttendanceStatusBadge status={log.status} />{log.status !== log.recordedStatus && <p className="mt-1 text-xs text-muted-foreground">Tap status: {attendanceStatusLabel(log.recordedStatus)}</p>}{log.calendarCampus && <p className="text-xs text-muted-foreground">Calendar: {log.calendarCampus}</p>}
+                      </TableCell>
+                      <TableCell className="hidden px-3 sm:table-cell">
+                        <p className="mb-1 font-mono text-xs">{log.rfidNumber}</p>
+                        <RfidStatusBadge status={log.rfidStatus} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </ReportLoadingRow>
               </TableBody>
             </Table>
           </div>
         )}
       </CardContent>
 
-      {visible.length > 0 ? (
+      {!pending && visible.length > 0 ? (
         <CardFooter className="flex-wrap justify-between gap-3">
           <p
             aria-live="polite"

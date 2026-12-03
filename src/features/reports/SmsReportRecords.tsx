@@ -1,5 +1,6 @@
 "use client"
 
+import { ReportLoadingRow, useReportLoading } from "@/features/reports/ReportLoading"
 import { TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import { useState } from "react"
 import { TablePagination } from "@/components/DataTable"
@@ -15,6 +16,7 @@ type SmsRecord = Pick<ReportsData["smsLogs"][number],
 const pageSize = 10
 
 export function SmsReportRecords({ records }: { records: SmsRecord[] }) {
+  const pending = useReportLoading()
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState("All")
   const [page, setPage] = useState(1)
@@ -45,7 +47,7 @@ export function SmsReportRecords({ records }: { records: SmsRecord[] }) {
           </SelectContent>
         </Select>
       </div>
-      {visible.length ? (
+      {pending || visible.length ? (
         <div className="rounded-lg border">
           <Table className="min-w-4xl table-fixed [&_td]:whitespace-normal [&_td]:wrap-anywhere">
             <TableHeader>
@@ -59,21 +61,23 @@ export function SmsReportRecords({ records }: { records: SmsRecord[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {visible.map(sms => (
-                <TableRow key={sms.id}>
-                  <TableCell>{sms.studentName}<div className="text-xs text-muted-foreground">{sms.studentId}</div></TableCell>
-                  <TableCell>{sms.attendanceDate}<div className="text-xs text-muted-foreground">#{sms.attendance_id}</div></TableCell>
-                  <TableCell>{sms.parent_contact_number}</TableCell>
-                  <TableCell>{sms.sms_status}</TableCell>
-                  <TableCell>{sms.created}</TableCell>
-                  <TableCell>{sms.sent}</TableCell>
-                </TableRow>
-              ))}
+              <ReportLoadingRow columns={6}>
+                {visible.map(sms => (
+                  <TableRow key={sms.id}>
+                    <TableCell>{sms.studentName}<div className="text-xs text-muted-foreground">{sms.studentId}</div></TableCell>
+                    <TableCell>{sms.attendanceDate}<div className="text-xs text-muted-foreground">#{sms.attendance_id}</div></TableCell>
+                    <TableCell>{sms.parent_contact_number}</TableCell>
+                    <TableCell>{sms.sms_status}</TableCell>
+                    <TableCell>{sms.created}</TableCell>
+                    <TableCell>{sms.sent}</TableCell>
+                  </TableRow>
+                ))}
+              </ReportLoadingRow>
             </TableBody>
           </Table>
         </div>
       ) : <p className="text-sm text-muted-foreground">{records.length ? "No matching SMS records. Change your search or status." : "No SMS records for these dates."}</p>}
-      {matches.length > 0 && <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />}
+      {!pending && matches.length > 0 && <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />}
     </CardContent>
   </Card>
 }

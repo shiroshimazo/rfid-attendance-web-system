@@ -7,11 +7,12 @@ import { TablePagination } from "@/components/DataTable"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { subjectReportQuery } from "@/features/reports/SubjectReportQuery"
 import type { SubjectSession } from "@/features/reports/SubjectBreakdown"
 import type { ReportsRange } from "@/features/reports/Range"
-import { TableCardSkeleton } from "@/features/reports/PanelSkeleton"
+import { AdminTableSkeleton } from "@/features/reports/PanelSkeleton"
+import { ReportLoadingRow, useReportLoading } from "@/features/reports/ReportLoading"
 import { DataErrorCard } from "@/components/DataErrorCard"
 
 function subjectKey(row: SubjectSession) {
@@ -19,16 +20,23 @@ function subjectKey(row: SubjectSession) {
 }
 
 export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
-  const [dates, setDates] = useState(() => ({ from: parseISO(range.from), to: parseISO(range.to) }))
-  const { data: rows, error } = useQuery(subjectReportQuery({
-    from: format(dates.from, "yyyy-MM-dd"),
-    to: format(dates.to, "yyyy-MM-dd"),
-  }))
+  const reportPending = useReportLoading()
+  const rangeKey = `${range.from}/${range.to}`
+  const [initialRangeKey] = useState(rangeKey)
+  const [selection, setSelection] = useState({ rangeKey, ...range })
+  const dates = selection.rangeKey === rangeKey ? selection : range
+  if (selection.rangeKey !== rangeKey) setSelection({ rangeKey, ...range })
+  const { data, error, isFetching } = useQuery({
+    ...subjectReportQuery(dates),
+    placeholderData: keepPreviousData,
+  })
+  const pending = reportPending || isFetching || !data
   const [search, setSearch] = useState("")
   const [subject, setSubject] = useState("all")
   const [page, setPage] = useState(1)
   if (error) return <DataErrorCard title="Could not load subject attendance" message="Try loading the report again." />
-  if (!rows) return <TableCardSkeleton title="Attendance by subject" columns={Array<string>(6).fill("")} multiline />
+  if (!data && !reportPending && rangeKey === initialRangeKey) return <AdminTableSkeleton card="subject" />
+  const rows = data ?? []
   const subjects = [...new Map(rows.map(row => [subjectKey(row), `${row.course_code} — ${row.course_name}`])).entries()]
     .sort((a, b) => a[1].localeCompare(b[1]))
   const selectedSubject = subjects.some(([key]) => key === subject) ? subject : "all"
@@ -60,9 +68,9 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
             {subjects.map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
           </SelectContent>
         </Select>
-        <TableDateRangeFilter value={dates} onApply={next => {
+        <TableDateRangeFilter value={{ from: parseISO(dates.from), to: parseISO(dates.to) }} onApply={next => {
           if (!next?.from || !next.to) return
-          setDates({ from: next.from, to: next.to })
+          setSelection({ rangeKey, from: format(next.from, "yyyy-MM-dd"), to: format(next.to, "yyyy-MM-dd") })
           setPage(1)
         }} />
       </div>
@@ -75,19 +83,21 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
             <TableHead>Present</TableHead><TableHead>Late</TableHead><TableHead>Absent</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {!visible.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No matching attendance. Adjust your filters.</TableCell></TableRow>}
-            {visible.map(row => <TableRow key={row.key}>
-              <TableCell>{row.attendance_date}<br />{row.time_start}–{row.time_end} PHT</TableCell>
-              <TableCell>{row.course_code} — {row.course_name}<br /><span className="text-muted-foreground">{row.teacher_name}</span></TableCell>
-              <TableCell>{row.program_code} {row.year_level}<br />{row.section} · {row.campus}</TableCell>
-              <TableCell className="tabular-nums">{row.present}</TableCell>
-              <TableCell className="tabular-nums">{row.late}</TableCell>
-              <TableCell className="tabular-nums">{row.absent}</TableCell>
-            </TableRow>)}
+            <ReportLoadingRow columns={6} pending={pending}>
+              {!visible.length && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No matching attendance. Adjust your filters.</TableCell></TableRow>}
+              {visible.map(row => <TableRow key={row.key}>
+                <TableCell>{row.attendance_date}<br />{row.time_start}–{row.time_end} PHT</TableCell>
+                <TableCell>{row.course_code} — {row.course_name}<br /><span className="text-muted-foreground">{row.teacher_name}</span></TableCell>
+                <TableCell>{row.program_code} {row.year_level}<br />{row.section} · {row.campus}</TableCell>
+                <TableCell className="tabular-nums">{row.present}</TableCell>
+                <TableCell className="tabular-nums">{row.late}</TableCell>
+                <TableCell className="tabular-nums">{row.absent}</TableCell>
+              </TableRow>)}
+            </ReportLoadingRow>
           </TableBody>
         </Table>
       </div>
-      {sessions.length > 0 && <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />}
+      {!pending && sessions.length > 0 && <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />}
     </CardContent>
   </Card>
 }

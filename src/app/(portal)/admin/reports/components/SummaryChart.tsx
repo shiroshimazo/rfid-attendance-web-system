@@ -2,6 +2,7 @@
 
 import { LineChartIcon } from "lucide-react"
 
+import { ReportDataArea } from "@/features/reports/ReportLoading"
 import { EmptyState } from "@/components/EmptyState"
 import {
   Card,
@@ -34,15 +35,17 @@ export function SummaryChart({
         </CardDescription>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-4">
-        {summary.some(point => point.rate !== null) ? (
-          <AttendanceCalendarChart {...heatmap} />
-        ) : (
-          <EmptyState
-            icon={LineChartIcon}
-            title="No attendance in this range"
-            description="Choose another date range."
-          />
-        )}
+        <ReportDataArea>
+          {summary.some(point => point.rate !== null) ? (
+            <AttendanceCalendarChart {...heatmap} />
+          ) : (
+            <EmptyState
+              icon={LineChartIcon}
+              title="No attendance in this range"
+              description="Choose another date range."
+            />
+          )}
+        </ReportDataArea>
       </CardContent>
     </Card>
   )

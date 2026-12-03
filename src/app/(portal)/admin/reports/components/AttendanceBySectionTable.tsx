@@ -1,5 +1,6 @@
 "use client"
 
+import { ReportLoadingRow, useReportLoading } from "@/features/reports/ReportLoading"
 import { TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import * as React from "react"
 import { LayoutGrid } from "lucide-react"
@@ -90,6 +91,7 @@ export function AttendanceBySectionTable({
   rows: SectionBreakdown[]
   rangeLabel: string
 }) {
+  const pending = useReportLoading()
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "program",
     direction: "asc",
@@ -155,7 +157,7 @@ export function AttendanceBySectionTable({
             </Select>
           ))}
         </div>
-        {visible.length === 0 ? (
+        {!pending && visible.length === 0 ? (
           <EmptyState
             icon={LayoutGrid}
             title={rows.length ? "No matching sections" : "No sections to report"}
@@ -232,43 +234,45 @@ export function AttendanceBySectionTable({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map((row) => (
-                  <TableRow key={row.key}>
-                    <TableCell className="px-3">
-                      <Badge
-                        variant="outline"
-                        className="border-primary/25 bg-primary/5"
-                      >
-                        {row.program}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="px-3">{row.yearLevel}</TableCell>
-                    <TableCell className="px-3">{row.campus}</TableCell>
-                    <TableCell className="px-3">{row.section}</TableCell>
-                    <TableCell className="hidden px-3 tabular-nums md:table-cell">
-                      {formatNumber(row.total)}
-                    </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums lg:table-cell">
-                      {formatNumber(row.present)}
-                    </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums lg:table-cell">
-                      {formatNumber(row.late)}
-                    </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums lg:table-cell">
-                      {formatNumber(row.absent)}
-                    </TableCell>
-                    <TableCell className="px-3 tabular-nums">
-                      {row.rate === null ? "—" : formatPercent(row.rate)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                <ReportLoadingRow columns={9}>
+                  {visible.map((row) => (
+                    <TableRow key={row.key}>
+                      <TableCell className="px-3">
+                        <Badge
+                          variant="outline"
+                          className="border-primary/25 bg-primary/5"
+                        >
+                          {row.program}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-3">{row.yearLevel}</TableCell>
+                      <TableCell className="px-3">{row.campus}</TableCell>
+                      <TableCell className="px-3">{row.section}</TableCell>
+                      <TableCell className="hidden px-3 tabular-nums md:table-cell">
+                        {formatNumber(row.total)}
+                      </TableCell>
+                      <TableCell className="hidden px-3 tabular-nums lg:table-cell">
+                        {formatNumber(row.present)}
+                      </TableCell>
+                      <TableCell className="hidden px-3 tabular-nums lg:table-cell">
+                        {formatNumber(row.late)}
+                      </TableCell>
+                      <TableCell className="hidden px-3 tabular-nums lg:table-cell">
+                        {formatNumber(row.absent)}
+                      </TableCell>
+                      <TableCell className="px-3 tabular-nums">
+                        {row.rate === null ? "—" : formatPercent(row.rate)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </ReportLoadingRow>
               </TableBody>
             </Table>
           </div>
         )}
       </CardContent>
 
-      {visible.length > 0 ? (
+      {!pending && visible.length > 0 ? (
         <CardFooter className="flex-wrap justify-between gap-3">
           <p
             aria-live="polite"
