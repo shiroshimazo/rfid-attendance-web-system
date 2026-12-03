@@ -5,17 +5,19 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/Utils";
 import { useChartPortalContainer } from "./ChartContext";
 import { useHeatmap } from "./HeatmapContext";
-import { getHeatmapColumnMonthAnchor } from "./HeatmapUtils";
+import { getHeatmapColumnMonthAnchor, isHeatmapGhostBin, type HeatmapDisplayRange } from "./HeatmapUtils";
 
 export interface HeatmapXAxisProps {
   /** Additional class name for labels */
   className?: string;
+  displayRange?: HeatmapDisplayRange;
 }
 
 const monthFmt = new Intl.DateTimeFormat("en-US", { month: "short" });
 
 export const HeatmapXAxis = memo(function HeatmapXAxis({
   className,
+  displayRange,
 }: HeatmapXAxisProps) {
   const { containerRef, data, margin, xScale } = useHeatmap();
 
@@ -29,7 +31,10 @@ export const HeatmapXAxis = memo(function HeatmapXAxis({
         continue;
       }
 
-      const monthAnchor = getHeatmapColumnMonthAnchor(column);
+      const bins = displayRange
+        ? column.bins.filter(bin => !isHeatmapGhostBin(bin, displayRange))
+        : column.bins;
+      const monthAnchor = getHeatmapColumnMonthAnchor({ ...column, bins });
       if (!monthAnchor) {
         continue;
       }
@@ -48,7 +53,7 @@ export const HeatmapXAxis = memo(function HeatmapXAxis({
     }
 
     return ticks;
-  }, [data, margin.left, xScale]);
+  }, [data, displayRange, margin.left, xScale]);
 
   const container = useChartPortalContainer(containerRef);
   if (!container) {

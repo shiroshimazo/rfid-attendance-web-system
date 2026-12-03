@@ -30,6 +30,7 @@ import {
   isHeatmapGhostBin,
   isHeatmapHoverEffectEnabled,
   resolveHeatmapDisplayRange,
+  type HeatmapDisplayRange,
   resolveHeatmapHoverStyle,
   resolveHeatmapRowOpacity,
 } from "./HeatmapUtils";
@@ -185,6 +186,7 @@ export interface HeatmapCellsProps {
   interactive?: boolean;
   /** Hide out-of-range bins (GitHub-style ghost cells). Default: true */
   hideGhostCells?: boolean;
+  displayRange?: HeatmapDisplayRange;
 }
 
 interface HeatmapCellRectProps {
@@ -519,6 +521,7 @@ export const HeatmapCells = memo(function HeatmapCells({
   rowOpacity,
   interactive = true,
   hideGhostCells = true,
+  displayRange: selectedRange,
 }: HeatmapCellsProps) {
   const {
     data,
@@ -595,8 +598,8 @@ export const HeatmapCells = memo(function HeatmapCells({
     cellsInteractive && hoveredLegendLevel !== null && inactiveEnabled;
 
   const displayRange = useMemo(
-    () => (hideGhostCells ? resolveHeatmapDisplayRange(data) : null),
-    [data, hideGhostCells]
+    () => selectedRange ?? (hideGhostCells ? resolveHeatmapDisplayRange(data) : null),
+    [data, hideGhostCells, selectedRange]
   );
 
   // Same cells visx HeatmapRect built (see heatmap-rect-cells.ts); they only

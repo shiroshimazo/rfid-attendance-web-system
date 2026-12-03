@@ -183,7 +183,7 @@ export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
       <div aria-hidden="true" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => <KpiCardSkeleton key={index} />)}
       </div>
-      <CalendarExceptionsSkeleton />
+      {!admin && <CalendarExceptionsSkeleton />}
       <div className={admin ? "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2" : "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3"}>
         {admin ? <ChartCardSkeleton admin /> : <div className="min-w-0 lg:col-span-2"><ChartCardSkeleton /></div>}
         <ChartCardSkeleton status admin={admin} />

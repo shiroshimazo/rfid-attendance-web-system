@@ -26,5 +26,6 @@ export function buildAttendanceHeatmap(history: readonly TrendPoint[], range: Tr
     }),
   }))
 
+  if (typeof range === "object") return { columns, points, displayRange: { start, end } }
   return { columns, points }
 }

@@ -6,7 +6,7 @@ import { HeatmapCells, HeatmapChart, HeatmapInteractionBoundary, HeatmapInteract
 import { formatNumber } from "@/lib/Format"
 import type { buildAttendanceHeatmap } from "@/features/attendance/AttendanceHeatmap"
 
-export function AttendanceCalendarChart({ columns, points, referenceWeeks = 26 }: ReturnType<typeof buildAttendanceHeatmap> & { referenceWeeks?: number }) {
+export function AttendanceCalendarChart({ columns, points, displayRange, referenceWeeks = 26 }: ReturnType<typeof buildAttendanceHeatmap> & { referenceWeeks?: number }) {
   const byDate = React.useMemo(() => new Map(points.map(point => [point.key, point])), [points])
   const tooltipLabel = React.useCallback((_level: number, date: Date) => {
     const point = byDate.get(format(date, "yyyy-MM-dd"))
@@ -25,8 +25,8 @@ export function AttendanceCalendarChart({ columns, points, referenceWeeks = 26 }
             maxWidth: columns.length * 28 + 56,
           }}>
             <HeatmapChart data={columns} layout="fluid" className="[--heatmap-enter-transform:none]">
-              <HeatmapCells />
-              <HeatmapXAxis />
+              <HeatmapCells displayRange={displayRange} />
+              <HeatmapXAxis displayRange={displayRange} />
               <HeatmapYAxis />
               <HeatmapTooltip formatLabel={tooltipLabel} />
             </HeatmapChart>
