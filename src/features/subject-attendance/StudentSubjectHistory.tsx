@@ -3,14 +3,15 @@
 import { parseISO } from "date-fns"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useId, useState } from "react"
-import { SlidersHorizontal, X } from "lucide-react"
+import { CalendarIcon, ChevronDown, SlidersHorizontal, X } from "lucide-react"
 import { pilotCampuses } from "@/features/academic/Pilot"
 import { AttendanceStatusBadge } from "@/components/AttendanceStatusBadge"
-import { TableDateFilter, TableDateRangeFilter, TableFilterSelect, TableSearch, tableFilterClassName } from "@/components/TableFilters"
+import { TableDateFilter, TableDateRangeFilter, TableFilterSelect, TableSearch, tableDateRangeClassName, tableFilterClassName } from "@/components/TableFilters"
 import { SortableHeader, TablePagination, nextSortState, type SortState } from "@/components/DataTable"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { toDateKey } from "@/components/ui/DatePicker"
+import { DateRangeLabel } from "@/components/ui/DateRangePicker"
 import { Label } from "@/components/ui/Label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover"
 import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
@@ -88,7 +89,31 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
           onValueChange={changeSearch}
           placeholder="Name, subject, or section"
         />
-        {!compact && <Popover><PopoverTrigger asChild><Button variant="outline" className={tableFilterClassName}>Date range{filters.from || filters.to ? " · Active" : ""}</Button></PopoverTrigger><PopoverContent className="w-72 max-w-[calc(100vw-2rem)] space-y-3" align="start"><div className="space-y-1"><Label htmlFor={`${id}-from`}>From date</Label><TableDateFilter id={`${id}-from`} className="w-full" value={filters.from} max={filters.to || undefined} onChange={value => change("from", value)} /></div><div className="space-y-1"><Label htmlFor={`${id}-to`}>To date</Label><TableDateFilter id={`${id}-to`} className="w-full" value={filters.to} min={filters.from || undefined} onChange={value => change("to", value)} /></div><p className="text-xs text-muted-foreground">Includes both dates. Leave blank for all dates.</p></PopoverContent></Popover>}
+        {!compact && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className={tableDateRangeClassName}>
+                <span className="sr-only">Date range</span>
+                <div className="flex min-w-0 items-center gap-3">
+                  <CalendarIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+                  <DateRangeLabel from={filters.from ? formatDateValue(filters.from) : undefined} to={filters.to ? formatDateValue(filters.to) : undefined} />
+                </div>
+                <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 max-w-[calc(100vw-2rem)] space-y-3" align="start">
+              <div className="space-y-1">
+                <Label htmlFor={`${id}-from`}>From date</Label>
+                <TableDateFilter id={`${id}-from`} className="w-full" value={filters.from} max={filters.to || undefined} onChange={value => change("from", value)} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`${id}-to`}>To date</Label>
+                <TableDateFilter id={`${id}-to`} className="w-full" value={filters.to} min={filters.from || undefined} onChange={value => change("to", value)} />
+              </div>
+              <p className="text-xs text-muted-foreground">Includes both dates. Leave blank for all dates.</p>
+            </PopoverContent>
+          </Popover>
+        )}
         {adminRange && <FilterSelect label="Campus" allLabel="All campuses" className="w-44" value={filters.campus} options={pilotCampuses} onChange={value => change("campus", value)} />}
         {!adminRange && <FilterSelect label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />}
         <FilterSelect label="Results" className="w-36" value={filters.result} options={["Present", "Late", "Absent"]} onChange={value => change("result", value)} />

@@ -12,6 +12,9 @@ import { cn } from "@/lib/Utils"
 
 export const tableFilterClassName = "relative my-[7px] h-[30px] rounded-lg after:absolute after:-inset-y-[7px] after:inset-x-0"
 export const tableFilterIconClassName = `${tableFilterClassName} mx-[7px] w-[30px] after:-inset-x-[7px]`
+export const tableDateRangeClassName = cn(tableFilterClassName,
+  "@container/table-date w-72 max-w-full justify-between gap-[12px] py-0 font-normal tabular-nums",
+  "[&>div>svg]:@max-[15rem]/table-date:hidden [&_[data-slot=date-range-label]]:@max-[16rem]/table-date:text-xs")
 
 export function TableSearch({ id, placeholder, ...props }: Omit<ComponentProps<typeof SearchTagInput>, "size" | "className"> & { placeholder: string }) {
   const defaultId = useId()
@@ -75,7 +78,7 @@ export function TableDateRangeFilter({ className, numberOfMonths, ...props }: Co
       {...props}
       showMobilePresets
       numberOfMonths={isMobile ? 1 : numberOfMonths ?? 2}
-      className={cn(tableFilterClassName, "w-72 max-w-full gap-[12px] py-0 [&>div]:min-w-0 [&>div]:gap-[12px] [&>div>div]:min-w-0 [&>div>div>span]:truncate", className)}
+      className={cn(tableDateRangeClassName, className)}
     />
   )
 }

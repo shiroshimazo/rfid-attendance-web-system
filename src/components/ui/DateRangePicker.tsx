@@ -55,6 +55,19 @@ const presets = [
   },
 ]
 
+export function DateRangeLabel({ from, to }: { from?: string; to?: string }) {
+  return (
+    <span data-slot="date-range-label" className="flex items-center gap-1.5 text-sm whitespace-nowrap">
+      <span className={cn("whitespace-nowrap", !from && "text-muted-foreground")}>{from || "From"}</span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" className="text-muted-foreground">→</span>
+        {to && <span className="sr-only">to</span>}
+        <span className={cn(!to && "text-muted-foreground")}>{to || "To"}</span>
+      </span>
+    </span>
+  )
+}
+
 interface DateRangePickerProps {
   id?: string
   showMobilePresets?: boolean
@@ -112,34 +125,9 @@ export function DateRangePicker({
             className
           )}
         >
-          <div className="flex items-center gap-3">
-            <CalendarIcon className="size-4 text-muted-foreground" />
-
-            <div className="flex items-center gap-2 text-sm">
-              <span
-                className={cn(
-                  !range?.from && "text-muted-foreground"
-                )}
-              >
-                {range?.from
-                  ? formatDate(range.from)
-                  : "From"}
-              </span>
-
-              <span className="text-muted-foreground">
-                →
-              </span>
-
-              <span
-                className={cn(
-                  !range?.to && "text-muted-foreground"
-                )}
-              >
-                {range?.to
-                  ? formatDate(range.to)
-                  : "To"}
-              </span>
-            </div>
+          <div className="flex min-w-0 items-center gap-3">
+            <CalendarIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+            <DateRangeLabel from={formatDate(range?.from)} to={formatDate(range?.to)} />
           </div>
 
           <ChevronDown className="size-4 text-muted-foreground" />
