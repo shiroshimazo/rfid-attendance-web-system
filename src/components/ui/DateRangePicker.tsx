@@ -66,6 +66,7 @@ interface DateRangePickerProps {
   className?: string
   allowFuture?: boolean
   numberOfMonths?: number
+  resetOnSelect?: boolean
 }
 
 export function DateRangePicker({
@@ -78,6 +79,7 @@ export function DateRangePicker({
   className,
   allowFuture = false,
   numberOfMonths = 2,
+  resetOnSelect,
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -211,6 +213,7 @@ export function DateRangePicker({
               selected={range}
               onSelect={updateRange}
               numberOfMonths={numberOfMonths}
+              resetOnSelect={resetOnSelect}
               defaultMonth={range?.from}
               disabled={allowFuture ? undefined : { after: new Date() }}
               autoFocus
