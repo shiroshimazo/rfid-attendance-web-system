@@ -18,6 +18,8 @@ import { useMonitoringUpdate } from "./MonitoringUpdateProvider"
 
 const pageSize = 20
 const emptyFilters: LiveMonitoringFilters = { search: [], tap: "all", program: "all", section: "all" }
+const searchPlaceholder = "Name, student ID, or RFID"
+const filterTriggerClassName = "relative my-[7px] w-full gap-[12px] rounded-lg py-0 after:absolute after:-inset-y-[7px] after:inset-x-0 data-[size=sm]:h-[30px]"
 
 export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[]; from: string; to: string }) {
   const [filters, setFilters] = useState(emptyFilters)
@@ -42,24 +44,26 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
 
   return (
     <Card aria-busy={isPending}>
-      <CardHeader>
+      <CardHeader className="flex flex-col items-start">
         <CardTitle>Student taps</CardTitle>
-        <CardDescription>One row per daily record. Filter by time out to find incomplete or completed records.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div role="search" aria-label="Filter live monitoring" className="flex flex-wrap items-end gap-2">
-          <div className="w-full min-w-0 space-y-1 sm:w-56">
+        <CardDescription>
+          Student taps for {formatDateValue(from)}{from !== to ? ` – ${formatDateValue(to)}` : ""}. One row per daily record.
+        </CardDescription>
+        <div role="search" aria-label="Filter live monitoring" className="flex w-full flex-wrap items-end gap-x-4 gap-y-2">
+          <div className="grid max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-search">Search</Label>
-            <div className="relative">
+            <div className="relative grid grid-cols-1 items-start py-[7px] text-sm">
+              <label htmlFor="monitoring-search" aria-hidden="true" className="absolute inset-0 cursor-text" />
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pl-[41px] pr-[13px]">{searchPlaceholder}</span>
               <SearchTagInput id="monitoring-search" label="Search" size="sm"
-                className="[&_[data-leading]]:min-h-[calc(2rem-2px)] [&_[data-leading]]:py-0.5 pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
-                value={filters.search} onValueChange={value => updateFilters({ search: value })} placeholder="Name, student ID, or RFID" />
+                className="col-start-1 row-start-1 [--tag-input-padding:4px_12px] [--tag-input-leading-padding:40px] [--tag-input-icon-left:12px] [&_[data-slot=tag-input-control]]:[--control-height:30px] [&_[data-slot=tag-input-control]]:rounded-lg! [&_[data-slot=tag-input-control]:focus-within]:border-muted-foreground! [&_[data-slot=tag-input-control]:focus-within]:shadow-none!"
+                value={filters.search} onValueChange={value => updateFilters({ search: value })} placeholder={searchPlaceholder} />
             </div>
           </div>
-          <div className="w-full min-w-0 space-y-1 sm:w-48">
+          <div className="grid w-48 max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-tap">Time out</Label>
             <Select value={filters.tap} onValueChange={value => updateFilters({ tap: value as LiveMonitoringFilters["tap"] })}>
-              <SelectTrigger id="monitoring-tap" size="sm" className="w-full pointer-coarse:min-h-11"><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+              <SelectTrigger id="monitoring-tap" size="sm" className={filterTriggerClassName}><SelectValue className="min-w-0 truncate" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All taps</SelectItem>
                 <SelectItem value="in">Awaiting time out</SelectItem>
@@ -67,20 +71,20 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
               </SelectContent>
             </Select>
           </div>
-          <div className="w-full min-w-0 space-y-1 sm:w-40">
+          <div className="grid w-40 max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-program">Program</Label>
             <Select value={filters.program} onValueChange={value => updateFilters({ program: value })}>
-              <SelectTrigger id="monitoring-program" size="sm" className="w-full pointer-coarse:min-h-11"><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+              <SelectTrigger id="monitoring-program" size="sm" className={filterTriggerClassName}><SelectValue className="min-w-0 truncate" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All programs</SelectItem>
                 {programs.map(program => <SelectItem key={program.id} value={program.id}>{program.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-          <div className="w-full min-w-0 space-y-1 sm:w-40">
+          <div className="grid w-40 max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-section">Section</Label>
             <Select value={filters.section} onValueChange={value => updateFilters({ section: value })}>
-              <SelectTrigger id="monitoring-section" size="sm" className="w-full pointer-coarse:min-h-11"><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+              <SelectTrigger id="monitoring-section" size="sm" className={filterTriggerClassName}><SelectValue className="min-w-0 truncate" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All sections</SelectItem>
                 {sections.map(section => <SelectItem key={section} value={section}>{section}</SelectItem>)}
@@ -88,8 +92,10 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
             </Select>
           </div>
           <MonitoringDateFilter from={from} to={to} />
-          <Button size="sm" variant="outline" className="self-end pointer-coarse:min-h-11" disabled={!filtersActive} onClick={() => updateFilters(emptyFilters)}>Clear filters</Button>
+          <Button size="sm" variant="outline" className="relative my-[7px] h-[30px] rounded-lg after:absolute after:-inset-y-[7px] after:inset-x-0" disabled={!filtersActive} onClick={() => updateFilters(emptyFilters)}>Clear filters</Button>
         </div>
+      </CardHeader>
+      <CardContent>
         {!isPending && visible.length === 0 ? (
           <EmptyState icon={ScanLine} title={filtersActive ? "No matching taps" : "No taps in this date range"}
             description={filtersActive ? "Change or clear the filters." : "Students appear when their RFID taps are recorded."} />

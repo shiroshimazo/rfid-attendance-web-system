@@ -6,7 +6,6 @@ import { LiveRefresh } from "@/components/LiveRefresh"
 import { requireRole } from "@/features/auth/Server"
 import { buildLiveMonitoringRows, parseMonitoringRange, type MonitoringParams } from "@/features/attendance/LiveMonitoring"
 import { fetchLiveMonitoringRecords } from "@/services/attendance/LiveMonitoring"
-import { formatDateValue } from "@/lib/Format"
 import { MonitoringTable } from "./components/MonitoringTable"
 import { MonitoringDateFilter } from "./components/MonitoringDateFilter"
 import { MonitoringPanelSkeleton } from "./components/MonitoringPanelSkeleton"
@@ -45,7 +44,7 @@ export default async function LiveMonitoringPage({ searchParams }: { searchParam
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Live monitoring</h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Student taps for {formatDateValue(from)}{from !== to ? ` – ${formatDateValue(to)}` : ""}. Latest tap first. Updates live. All times use Philippine time (PHT).
+          Latest tap first. Updates live. All times use Philippine time (PHT).
         </p>
       </div>
       <UsbAttendanceReader />

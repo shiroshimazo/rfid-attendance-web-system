@@ -12,14 +12,14 @@ export function MonitoringDateFilter({ from, to }: { from: string; to: string })
   if (!update) throw Error("Monitoring date filter requires MonitoringUpdateProvider")
 
   return (
-    <div className="w-full min-w-0 space-y-1 sm:w-72">
+    <div className="grid w-72 max-w-full grid-cols-1 gap-1">
       <Label htmlFor="monitoring-dates">Date range</Label>
       <DateRangePicker
         id="monitoring-dates"
         value={value}
         numberOfMonths={1}
         showMobilePresets
-        className="h-8 gap-1 px-2 pointer-coarse:min-h-11 [&_div]:gap-1"
+        className="relative my-[7px] h-[30px] gap-[12px] py-0 after:absolute after:-inset-y-[7px] after:inset-x-0 [&>div]:min-w-0 [&>div]:gap-[12px] [&>div>div]:min-w-0 [&>div>div>span]:truncate"
         onApply={range => {
           if (range?.from) update.applyRange(format(range.from, "yyyy-MM-dd"), format(range.to ?? range.from, "yyyy-MM-dd"))
         }}
