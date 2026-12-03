@@ -52,7 +52,7 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
       <KpiCards kpis={data.kpis} readableDate={readableDate} />
       <AttendanceTable
         rows={data.rows}
-        readableDate={query.fromDate && query.fromDate !== data.date ? `${readableDateOf(query.fromDate)} ? ${readableDate}` : readableDate}
+        readableDate={query.fromDate && query.fromDate !== data.date ? `${readableDateOf(query.fromDate)} to ${readableDate}` : readableDate}
         hasStudents={data.hasStudents}
       >
         <FiltersBar query={data.query} options={data.options} />
@@ -85,17 +85,9 @@ export default async function AdminAttendancePage({
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-admin-attendance" />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Attendance
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Campus RFID attendance for{" "}
-            {readableDateOf(query.date)}.
-          </p>
-        </div>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        Attendance
+      </h1>
 
       <Suspense key={suspenseKey} fallback={<PanelSkeleton />}>
         <AttendanceContent query={query} />

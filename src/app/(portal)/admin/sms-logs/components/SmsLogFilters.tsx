@@ -1,12 +1,11 @@
 "use client"
 
+import { TableDateRangeFilter, TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import { format, parseISO } from "date-fns"
 import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import type { DateRange } from "react-day-picker"
-import { DateRangePicker } from "@/components/ui/DateRangePicker"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
-import { Input } from "@/components/ui/Input"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { smsLogPageUrl, smsSearchLimit, smsStatuses, smsStatusLabel, type SmsLogQuery } from "@/features/sms-logs/Query"
 
 const searchDelayMs = 300
@@ -35,23 +34,22 @@ export function SmsLogFilters({ query }: { query: SmsLogQuery }) {
     }, 1), { scroll: false })
   }
 
-  return <form ref={form} role="search" className="grid items-center gap-2 md:grid-cols-[minmax(13rem,20rem)_10rem_minmax(14rem,18rem)]"
+  return <form ref={form} role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1"
     onSubmit={event => { event.preventDefault(); apply() }}>
-    <Input name="search" type="search" aria-label="Search by student name or recipient number"
-      placeholder="Search by name or number" maxLength={smsSearchLimit}
-      defaultValue={query.search} className="h-11 min-w-0"
+    <TableSearchInput name="search" aria-label="Search by student name or recipient number"
+      placeholder="Name or number" maxLength={smsSearchLimit}
+      defaultValue={query.search}
       onChange={() => {
         clearTimeout(timer.current)
         timer.current = setTimeout(() => apply(), searchDelayMs)
       }} />
     <Select name="status" defaultValue={query.status} onValueChange={value => apply(undefined, value)}>
-      <SelectTrigger aria-label="SMS status" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+      <TableFilterSelect aria-label="SMS status" className="w-44"><SelectValue /></TableFilterSelect>
       <SelectContent>
         <SelectItem value="all">All statuses</SelectItem>
         {smsStatuses.map(status => <SelectItem key={status} value={status}>{smsStatusLabel(status)}</SelectItem>)}
       </SelectContent>
     </Select>
-    <DateRangePicker value={{ from: parseISO(query.from), to: parseISO(query.to) }}
-      className="min-h-11" onApply={range => { if (range?.from && range.to) apply(range) }} />
+    <TableDateRangeFilter value={{ from: parseISO(query.from), to: parseISO(query.to) }} onApply={range => { if (range?.from && range.to) apply(range) }} />
   </form>
 }

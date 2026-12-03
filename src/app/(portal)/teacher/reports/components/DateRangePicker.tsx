@@ -1,11 +1,11 @@
 "use client"
 
+import { TableDateRangeFilter } from "@/components/TableFilters"
 import * as React from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { format, isValid, parseISO } from "date-fns"
 import type { DateRange } from "react-day-picker"
 
-import { DateRangePicker as DateRangePickerField } from "@/components/ui/DateRangePicker"
 
 const dateKeyPattern = /^\d{4}-\d{2}-\d{2}$/
 
@@ -60,7 +60,7 @@ export function DateRangePicker({ from, to }: { from: string; to: string }) {
       data-print="hide"
       aria-busy={isPending}
     >
-      <DateRangePickerField value={range} onChange={setRange} onApply={apply} />
+      <TableDateRangeFilter value={range} onChange={setRange} onApply={apply} />
     </div>
   )
 }

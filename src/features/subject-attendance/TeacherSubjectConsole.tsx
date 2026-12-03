@@ -1,14 +1,13 @@
 "use client"
 
+import { TableDateFilter, TableNativeSelect, TableSearch } from "@/components/TableFilters"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
 import { Button } from "@/components/ui/Button"
-import { DatePicker } from "@/components/ui/DatePicker"
 import { Label } from "@/components/ui/Label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { confirmSubjectAction } from "@/features/subject-attendance/Actions"
 import { formatDateValue, formatClockTime } from "@/lib/Format"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
@@ -61,16 +60,16 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
       <CardDescription>Check each student&apos;s attendance for this class, then mark Present, Late or Absent. Campus taps do not confirm subject attendance. You can mark students without an RFID card; this does not add campus time-in or time-out records.</CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="space-y-2"><Label htmlFor="subject-date">Session date (PHT)</Label>
-          <DatePicker id="subject-date" value={date} clearable={false} disabled={pending} onChange={value => {
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="max-w-full space-y-1"><Label htmlFor="subject-date">Session date (PHT)</Label>
+          <TableDateFilter id="subject-date" value={date} clearable={false} disabled={pending} onChange={value => {
             if (value) openDate(value)
           }} /></div>
-        <div className="space-y-2"><Label htmlFor="subject-schedule">Scheduled subject</Label>
-          <select id="subject-schedule" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={schedule ? String(schedule.id) : ""} disabled={pending} onChange={e => { setSelected(e.target.value) }}>
+        <div className="max-w-full space-y-1"><Label htmlFor="subject-schedule">Scheduled subject</Label>
+          <TableNativeSelect id="subject-schedule" value={schedule ? String(schedule.id) : ""} disabled={pending} onChange={e => { setSelected(e.target.value) }}>
             {!available.length && <option value="">No scheduled subject for this date</option>}
             {available.map(row => <option key={row.id} value={row.id}>{row.course?.course_code} · {row.section} · {row.campus} · {row.time_start}–{row.time_end}</option>)}
-          </select></div>
+          </TableNativeSelect></div>
       </div>
       <nav aria-label="Browse scheduled class days" className="space-y-3">
         <div className="flex flex-wrap gap-2">
@@ -98,7 +97,7 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
           <p className="text-sm text-muted-foreground">Each class date has a separate sheet. Changing the date keeps your saved confirmations.</p>
         </div>
         <p className="text-sm">{roster.length} students · {unconfirmed} unconfirmed. Students without a confirmation are not marked absent.</p>
-        <SearchTagInput label="Search students in this subject" value={search} onValueChange={setSearch} placeholder="Search student name or ID" />
+        <TableSearch label="Search students in this subject" value={search} onValueChange={setSearch} placeholder="Search student name or ID" />
         <Table><TableHeader><TableRow><TableHead>No.</TableHead><TableHead>Student</TableHead><TableHead>Campus RFID taps</TableHead><TableHead>Subject attendance</TableHead><TableHead>Mark attendance</TableHead></TableRow></TableHeader>
           <TableBody>{filtered.map((student, index) => <TableRow key={student.id}>
             <TableCell className="tabular-nums">{index + 1}</TableCell>

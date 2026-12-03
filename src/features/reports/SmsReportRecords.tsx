@@ -1,9 +1,9 @@
 "use client"
 
+import { TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import { useState } from "react"
 import { TablePagination } from "@/components/DataTable"
-import { Input } from "@/components/ui/Input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import type { ReportsData } from "@/features/reports/Panel"
@@ -35,11 +35,11 @@ export function SmsReportRecords({ records }: { records: SmsRecord[] }) {
       </CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Input type="search" aria-label="Search by student name, ID, or phone" placeholder="Search by student name, ID, or phone" className="w-full sm:max-w-xs"
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+        <TableSearchInput aria-label="Search by student name, ID, or phone" placeholder="Name, ID, or phone"
           value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} />
         <Select value={status} onValueChange={value => { setStatus(value); setPage(1) }}>
-          <SelectTrigger aria-label={`Status: ${status}`}>Status: <SelectValue /></SelectTrigger>
+          <TableFilterSelect className="w-44" aria-label={`Status: ${status}`}><SelectValue>{`Status: ${status}`}</SelectValue></TableFilterSelect>
           <SelectContent>
             {["All", "Failed", "Sent", "Pending"].map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
           </SelectContent>

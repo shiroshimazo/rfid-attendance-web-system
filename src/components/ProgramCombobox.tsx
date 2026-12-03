@@ -27,6 +27,7 @@ export function ProgramCombobox({
   value,
   onChange,
   disabled,
+  className,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
 }: {
@@ -35,6 +36,7 @@ export function ProgramCombobox({
   value: string
   onChange: (value: string) => void
   disabled?: boolean
+  className?: string
   "aria-invalid"?: boolean
   "aria-describedby"?: string
 }) {
@@ -58,6 +60,7 @@ export function ProgramCombobox({
     >
       <ComboboxInput
         id={id}
+        className={className}
         placeholder="Search programs"
         disabled={disabled}
         aria-invalid={ariaInvalid}

@@ -8,7 +8,7 @@ import {
   RfidStatusBadge,
 } from "@/components/AttendanceStatusBadge"
 import { EmptyState } from "@/components/EmptyState"
-import { SearchTagInput } from "@/components/SearchTagInput"
+import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import { Button } from "@/components/ui/Button"
 import {
   Card,
@@ -22,7 +22,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -81,30 +80,23 @@ export function StudentAttendanceTable({
           Live RFID attendance for {today}
         </CardDescription>
         <div className="flex w-full flex-wrap items-start gap-x-4 gap-y-1">
-          <div className="relative grid max-w-full items-start py-[7px] text-sm">
-            <label htmlFor="student-search" aria-hidden="true" className="absolute inset-0 cursor-text" />
-            <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pl-[41px] pr-[13px]">{searchPlaceholder}</span>
-            <SearchTagInput
-              id="student-search"
-              label="Search students"
-              value={query}
-              onValueChange={setQuery}
-              placeholder={searchPlaceholder}
-              size="sm"
-              className="col-start-1 row-start-1 [--tag-input-padding:4px_12px] [--tag-input-leading-padding:40px] [--tag-input-icon-left:12px] [&_[data-slot=tag-input-control]]:[--control-height:30px] [&_[data-slot=tag-input-control]]:rounded-lg! [&_[data-slot=tag-input-control]:focus-within]:border-muted-foreground! [&_[data-slot=tag-input-control]:focus-within]:shadow-none!"
-            />
-          </div>
+          <TableSearch
+            id="student-search"
+            label="Search students"
+            value={query}
+            onValueChange={setQuery}
+            placeholder={searchPlaceholder}
+          />
           <Select
             value={status}
             onValueChange={(value) => setStatus(value as StatusFilter)}
           >
-            <SelectTrigger
-              size="sm"
+            <TableFilterSelect
               aria-label="Filter by attendance status"
-              className="relative my-[7px] w-[calc(15ch+3.75rem)] gap-[12px] rounded-lg px-3 py-0 after:absolute after:-inset-y-[7px] after:inset-x-0 data-[size=sm]:h-[30px]"
+              className="w-[calc(15ch+3.75rem)]"
             >
               <SelectValue />
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent align="end">
               {statusFilters.map((option) => (
                 <SelectItem key={option} value={option}>

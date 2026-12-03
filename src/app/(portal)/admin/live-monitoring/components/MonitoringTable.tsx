@@ -4,11 +4,11 @@ import { useMemo, useState } from "react"
 import { Loader2, ScanLine } from "lucide-react"
 import { EmptyState } from "@/components/EmptyState"
 import { TablePagination } from "@/components/DataTable"
-import { SearchTagInput } from "@/components/SearchTagInput"
+import { TableFilterSelect, TableSearch, tableFilterClassName } from "@/components/TableFilters"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Label } from "@/components/ui/Label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { filterLiveMonitoringRows, type LiveMonitoringFilters, type LiveMonitoringRow } from "@/features/attendance/LiveMonitoring"
 import { formatClockTime, formatDateValue, formatNumber } from "@/lib/Format"
@@ -19,7 +19,6 @@ import { useMonitoringUpdate } from "./MonitoringUpdateProvider"
 const pageSize = 20
 const emptyFilters: LiveMonitoringFilters = { search: [], tap: "all", program: "all", section: "all" }
 const searchPlaceholder = "Name, student ID, or RFID"
-const filterTriggerClassName = "relative my-[7px] w-full gap-[12px] rounded-lg py-0 after:absolute after:-inset-y-[7px] after:inset-x-0 data-[size=sm]:h-[30px]"
 
 export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[]; from: string; to: string }) {
   const [filters, setFilters] = useState(emptyFilters)
@@ -52,18 +51,13 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
         <div role="search" aria-label="Filter live monitoring" className="flex w-full flex-wrap items-end gap-x-4 gap-y-2">
           <div className="grid max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-search">Search</Label>
-            <div className="relative grid grid-cols-1 items-start py-[7px] text-sm">
-              <label htmlFor="monitoring-search" aria-hidden="true" className="absolute inset-0 cursor-text" />
-              <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pl-[41px] pr-[13px]">{searchPlaceholder}</span>
-              <SearchTagInput id="monitoring-search" label="Search" size="sm"
-                className="col-start-1 row-start-1 [--tag-input-padding:4px_12px] [--tag-input-leading-padding:40px] [--tag-input-icon-left:12px] [&_[data-slot=tag-input-control]]:[--control-height:30px] [&_[data-slot=tag-input-control]]:rounded-lg! [&_[data-slot=tag-input-control]:focus-within]:border-muted-foreground! [&_[data-slot=tag-input-control]:focus-within]:shadow-none!"
-                value={filters.search} onValueChange={value => updateFilters({ search: value })} placeholder={searchPlaceholder} />
-            </div>
+            <TableSearch id="monitoring-search" label="Search"
+              value={filters.search} onValueChange={value => updateFilters({ search: value })} placeholder={searchPlaceholder} />
           </div>
           <div className="grid w-48 max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-tap">Time out</Label>
             <Select value={filters.tap} onValueChange={value => updateFilters({ tap: value as LiveMonitoringFilters["tap"] })}>
-              <SelectTrigger id="monitoring-tap" size="sm" className={filterTriggerClassName}><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+              <TableFilterSelect id="monitoring-tap" className="w-full"><SelectValue /></TableFilterSelect>
               <SelectContent>
                 <SelectItem value="all">All taps</SelectItem>
                 <SelectItem value="in">Awaiting time out</SelectItem>
@@ -74,7 +68,7 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
           <div className="grid w-40 max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-program">Program</Label>
             <Select value={filters.program} onValueChange={value => updateFilters({ program: value })}>
-              <SelectTrigger id="monitoring-program" size="sm" className={filterTriggerClassName}><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+              <TableFilterSelect id="monitoring-program" className="w-full"><SelectValue /></TableFilterSelect>
               <SelectContent>
                 <SelectItem value="all">All programs</SelectItem>
                 {programs.map(program => <SelectItem key={program.id} value={program.id}>{program.label}</SelectItem>)}
@@ -84,7 +78,7 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
           <div className="grid w-40 max-w-full grid-cols-1 gap-1">
             <Label htmlFor="monitoring-section">Section</Label>
             <Select value={filters.section} onValueChange={value => updateFilters({ section: value })}>
-              <SelectTrigger id="monitoring-section" size="sm" className={filterTriggerClassName}><SelectValue className="min-w-0 truncate" /></SelectTrigger>
+              <TableFilterSelect id="monitoring-section" className="w-full"><SelectValue /></TableFilterSelect>
               <SelectContent>
                 <SelectItem value="all">All sections</SelectItem>
                 {sections.map(section => <SelectItem key={section} value={section}>{section}</SelectItem>)}
@@ -92,7 +86,7 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
             </Select>
           </div>
           <MonitoringDateFilter from={from} to={to} />
-          <Button size="sm" variant="outline" className="relative my-[7px] h-[30px] rounded-lg after:absolute after:-inset-y-[7px] after:inset-x-0" disabled={!filtersActive} onClick={() => updateFilters(emptyFilters)}>Clear filters</Button>
+          <Button size="sm" variant="outline" className={tableFilterClassName} disabled={!filtersActive} onClick={() => updateFilters(emptyFilters)}>Clear filters</Button>
         </div>
       </CardHeader>
       <CardContent>

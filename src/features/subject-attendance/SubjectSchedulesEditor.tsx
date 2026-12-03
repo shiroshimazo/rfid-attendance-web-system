@@ -1,5 +1,6 @@
 "use client"
 
+import { TableFilterSelect, TableSearch, tableFilterIconClassName } from "@/components/TableFilters"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import {
@@ -12,7 +13,6 @@ import {
   Search,
 } from "lucide-react"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
 
 import {
@@ -48,7 +48,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -241,25 +240,21 @@ export function SubjectSchedulesEditor({
           </p>
         ) : null}
 
-        <div role="search" className="flex flex-wrap items-start gap-2">
-          <div className="w-full min-w-0 sm:w-64">
-            <SearchTagInput
-              id="subject-schedule-search"
-              size="sm"
-              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
-              label="Search subject schedules"
-              value={search}
-              onValueChange={setSearch}
-              placeholder="Search teacher, subject, section"
-            />
-          </div>
+        <div role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1">
+          <TableSearch
+            id="subject-schedule-search"
+            label="Search subject schedules"
+            value={search}
+            onValueChange={setSearch}
+            placeholder="Teacher, subject, or section"
+          />
 
           <Select value={day} onValueChange={setDay}>
-            <SelectTrigger aria-label="Filter by weekday" size="sm" className="w-36 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+            <TableFilterSelect aria-label="Filter by weekday" className="w-36">
               <SelectValue>
                 {day === "all" ? "All days" : weekdayLabel(Number(day))}
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All days</SelectItem>
               {weekdays.map((label, index) => (
@@ -271,11 +266,11 @@ export function SubjectSchedulesEditor({
           </Select>
 
           <Select value={campus} onValueChange={setCampus}>
-            <SelectTrigger aria-label="Filter by campus" size="sm" className="w-44 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+            <TableFilterSelect aria-label="Filter by campus" className="w-44">
               <SelectValue>
                 {campus === "all" ? "All campuses" : campus}
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All campuses</SelectItem>
               {campuses.map((name) => (
@@ -288,7 +283,7 @@ export function SubjectSchedulesEditor({
 
           <div className="flex max-w-full flex-wrap gap-2">
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger aria-label="Filter by status" size="sm" className="w-36 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+              <TableFilterSelect aria-label="Filter by status" className="w-36">
                 <SelectValue>
                   {status === "all"
                     ? "All statuses"
@@ -296,7 +291,7 @@ export function SubjectSchedulesEditor({
                         status as (typeof accountStatuses)[number]
                       ]}
                 </SelectValue>
-              </SelectTrigger>
+              </TableFilterSelect>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
                 {accountStatuses.filter((value) => value !== "archived").map((value) => (
@@ -311,7 +306,7 @@ export function SubjectSchedulesEditor({
               <Button
                 variant="outline"
                 size="icon-sm"
-                className="pointer-coarse:size-11"
+                className={tableFilterIconClassName}
                 aria-label="Clear filters"
                 onClick={resetFilters}
               >

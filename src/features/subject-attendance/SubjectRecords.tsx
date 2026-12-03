@@ -1,10 +1,11 @@
 "use client"
 
+import { TableFilterSelect } from "@/components/TableFilters"
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { TablePagination } from "@/components/DataTable"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { subjectTotals, subjectAttendancePolicy, type SubjectAttendanceRow } from "@/features/subject-attendance/Model"
 
 export function SubjectRecords({ rows, summaryOnly = false, title = "Subject Attendance", filterSubjects = false }: { rows: SubjectAttendanceRow[]; summaryOnly?: boolean; title?: string; filterSubjects?: boolean }) {
@@ -24,7 +25,7 @@ export function SubjectRecords({ rows, summaryOnly = false, title = "Subject Att
     </CardHeader>
     <CardContent className="space-y-4">
       {filterSubjects && <Select value={selectedSubject} onValueChange={value => { setSubject(value); setPage(1) }}>
-        <SelectTrigger aria-label="Filter by subject" className="w-full sm:w-80"><SelectValue /></SelectTrigger>
+        <TableFilterSelect aria-label="Filter by subject" className="w-64"><SelectValue /></TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All subjects</SelectItem>
           {subjects.map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}

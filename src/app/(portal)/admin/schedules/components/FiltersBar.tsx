@@ -1,16 +1,15 @@
 "use client"
 
+import { TableFilterSelect, TableSearch, tableFilterIconClassName } from "@/components/TableFilters"
 import * as React from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { RotateCcw } from "lucide-react"
 
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -83,18 +82,15 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
     <div
       role="search"
       aria-busy={isPending}
-      className="flex flex-wrap items-center gap-2"
+      className="flex flex-wrap items-start gap-x-4 gap-y-1"
     >
-      <div className="w-64 max-w-full">
-        <SearchTagInput
-          id="schedule-search"
-          size="sm"
-          label="Search sections"
-          value={search}
-          onValueChange={setSearch}
-          placeholder="Search section, e.g. 21003"
-        />
-      </div>
+      <TableSearch
+        id="schedule-search"
+        label="Search sections"
+        value={search}
+        onValueChange={setSearch}
+        placeholder="Search section, e.g. 21003"
+      />
 
       <Select
         value={query.session}
@@ -102,13 +98,13 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
           applyParams({ session: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by session" size="sm" className="w-32 max-w-full">
+        <TableFilterSelect aria-label="Filter by session" className="w-36">
           <SelectValue>
             {query.session === "all"
               ? "All sessions"
               : sessionLabels[query.session]}
           </SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All sessions</SelectItem>
           {scheduleSessions.map((session) => (
@@ -126,14 +122,14 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
             applyParams({ day: value === "all" ? null : value })
           }
         >
-          <SelectTrigger aria-label="Filter by class day" size="sm" className="w-32 max-w-full">
+          <TableFilterSelect aria-label="Filter by class day" className="w-36">
             <SelectValue>
               {query.day === "all"
                 ? "All class days"
                 : (scheduleDays.find((day) => day.value === query.day)?.label ??
                   "All class days")}
             </SelectValue>
-          </SelectTrigger>
+          </TableFilterSelect>
           <SelectContent>
             <SelectItem value="all">All class days</SelectItem>
             {scheduleDays.map((day) => (
@@ -148,6 +144,7 @@ export function FiltersBar({ query }: { query: SchedulePanelQuery }) {
           <Button
             variant="outline"
             size="icon-sm"
+            className={tableFilterIconClassName}
             aria-label="Clear filters"
             onClick={() =>
               applyParams({ search: null, session: null, day: null })

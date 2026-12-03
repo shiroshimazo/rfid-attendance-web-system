@@ -1,5 +1,6 @@
 "use client"
 
+import { TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import * as React from "react"
 import { LayoutGrid } from "lucide-react"
 
@@ -11,8 +12,7 @@ import {
 } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
 import { Badge } from "@/components/ui/Badge"
-import { Input } from "@/components/ui/Input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import {
   Card,
   CardContent,
@@ -134,10 +134,10 @@ export function AttendanceBySectionTable({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap gap-2" data-print="hide">
-          <Input type="search" maxLength={200} value={search} className="h-11 w-full sm:w-80"
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1" data-print="hide">
+          <TableSearchInput maxLength={200} value={search}
             aria-label="Search by program, year level, campus, or section"
-            placeholder="Search program, year level, campus, or section"
+            placeholder="Program or section"
             onChange={event => { setSearch(event.target.value); setPage(1) }} />
           {options.map(({ key, label, all, values }) => (
             <Select key={key} value={filters[key] ? `value:${filters[key]}` : "all"}
@@ -145,9 +145,9 @@ export function AttendanceBySectionTable({
                 setFilters(current => ({ ...current, [key]: value === "all" ? "" : value.slice("value:".length) }))
                 setPage(1)
               }}>
-              <SelectTrigger aria-label={`Filter by ${label.toLowerCase()}`} className="min-h-11 w-full sm:w-auto">
+              <TableFilterSelect aria-label={`Filter by ${label.toLowerCase()}`}>
                 <SelectValue />
-              </SelectTrigger>
+              </TableFilterSelect>
               <SelectContent>
                 <SelectItem value="all">{all}</SelectItem>
                 {values.map(value => <SelectItem key={value} value={`value:${value}`}>{value}</SelectItem>)}

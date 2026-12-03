@@ -1,5 +1,6 @@
 "use client"
 
+import { TableDateRangeFilter, TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import * as React from "react"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { CalendarDays, CalendarOff } from "lucide-react"
@@ -10,12 +11,11 @@ import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from "@
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
-import { DateRangePicker } from "@/components/ui/DateRangePicker"
 import { DatePicker } from "@/components/ui/DatePicker"
 import { SlidingNumber } from "@/components/motion-primitives/SlidingNumber"
 import { PortalLink } from "@/components/PortalLink"
 import { Label } from "@/components/ui/Label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { TablePagination } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
 import { calendarDate, calendarDateKey, calendarDays, calendarLabels, parseAdminCalendarQuery } from "@/features/calendar/AdminView"
@@ -49,7 +49,7 @@ function EntryDetails({ entry, today, campuses }: { entry: CalendarEntryRow; tod
 
 function FilterSelect({ name, label, value, options, onChange }: { onChange: (value: string) => void; name: string; label: string; value: string; options: readonly string[] }) {
   return <div className="space-y-1.5"><Label htmlFor={`calendar-${name}`}>{label}</Label>
-    <Select name={name} value={value} onValueChange={onChange}><SelectTrigger size="sm" id={`calendar-${name}`} className="max-w-full"><SelectValue /></SelectTrigger>
+    <Select name={name} value={value} onValueChange={onChange}><TableFilterSelect id={`calendar-${name}`}><SelectValue /></TableFilterSelect>
       <SelectContent><SelectItem value="all">All {label.toLowerCase()}</SelectItem>{options.map(option => <SelectItem key={option} value={option}>{calendarLabels[option] ?? option}</SelectItem>)}</SelectContent>
     </Select>
   </div>
@@ -120,8 +120,8 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
       </TabsContent>
       <TabsContent value="list" className="mt-4 space-y-4">
         <Card className="min-w-0"><CardHeader><CardTitle>All announcements</CardTitle><CardDescription><SlidingNumber value={panel.list.total} /> matching announcements. Campus filters include announcements for all campuses.</CardDescription></CardHeader><CardContent className="space-y-4">
-          <div role="search" aria-label="Announcement filters" className="flex flex-wrap items-end gap-3 [&>div]:max-w-full">
-            <div className="w-52 space-y-1.5"><Label htmlFor="calendar-search">Search titles</Label><Input id="calendar-search" className="h-8" value={filters.get("search") ?? ""} onChange={event => navigate({ search: event.target.value, page: null })} maxLength={160} placeholder="Search announcements" /></div>
+          <div role="search" aria-label="Announcement filters" className="flex flex-wrap items-end gap-x-4 gap-y-2 [&>div]:max-w-full">
+            <div className="space-y-1"><Label htmlFor="calendar-search">Search titles</Label><TableSearchInput id="calendar-search" value={filters.get("search") ?? ""} onChange={event => navigate({ search: event.target.value, page: null })} maxLength={160} placeholder="Search announcements" /></div>
             <FilterSelect name="status" label="Status" value={filterQuery.status} onChange={value => navigate({ status: value, page: null })} options={calendarStatuses} />
             <FilterSelect name="tag" label="Tags" value={filterQuery.tag} onChange={value => navigate({ tag: value, page: null })} options={calendarTags} />
             <FilterSelect name="impact" label="Attendance" value={filterQuery.impact} onChange={value => navigate({ impact: value, page: null })} options={calendarAttendanceImpacts} />
@@ -129,7 +129,7 @@ export function CalendarPanel({ panel }: { panel: AdminCalendarPanel }) {
             <FilterSelect name="audience" label="Audiences" value={filterQuery.audience} onChange={value => navigate({ audience: value, page: null })} options={calendarAudiences} />
             <div className="space-y-1.5">
               <Label htmlFor="announcement-dates">Dates</Label>
-              <DateRangePicker id="announcement-dates" className="h-8 max-w-full" value={range} allowFuture autoApply numberOfMonths={1}
+              <TableDateRangeFilter id="announcement-dates" value={range} allowFuture autoApply
                 onChange={dates => navigate({ from: dates?.from ? calendarDateKey(dates.from) : null, to: dates?.to ? calendarDateKey(dates.to) : null, page: null })} />
             </div>
           </div>

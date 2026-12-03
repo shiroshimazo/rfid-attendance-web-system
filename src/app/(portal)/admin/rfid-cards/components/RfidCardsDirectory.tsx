@@ -1,5 +1,6 @@
 "use client"
 
+import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import * as React from "react"
 import {
   Eye,
@@ -19,7 +20,6 @@ import {
   type SortState,
 } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import {
@@ -43,7 +43,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -220,27 +219,23 @@ export function RfidCardsDirectory({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-start gap-2">
-          <div className="w-full min-w-0 sm:w-60">
-            <SearchTagInput
-              id="rfid-card-search"
-              label="Search RFID cards"
-              size="sm"
-              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
-              value={query}
-              onValueChange={setQuery}
-              placeholder="Search RFID, student, or ID"
-            />
-          </div>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+          <TableSearch
+            id="rfid-card-search"
+            label="Search RFID cards"
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search RFID, student, or ID"
+          />
 
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger aria-label="Filter by card status" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
+            <TableFilterSelect aria-label="Filter by card status" className="w-44">
               <SelectValue>
                 <span className="block min-w-0 truncate">
                   {status === "all" ? "All statuses" : status}
                 </span>
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All statuses</SelectItem>
               {rfidCardStatuses.map((option) => (
@@ -252,7 +247,7 @@ export function RfidCardsDirectory({
           </Select>
 
           <Select value={program} onValueChange={setProgram}>
-            <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
+            <TableFilterSelect aria-label="Filter by program">
               <SelectValue>
                 <span className="block min-w-0 truncate">
                   {program === "all"
@@ -261,7 +256,7 @@ export function RfidCardsDirectory({
                         ?.code ?? "All programs")}
                 </span>
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All programs</SelectItem>
               {programs.map((option) => (

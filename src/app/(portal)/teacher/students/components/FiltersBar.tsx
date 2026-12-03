@@ -1,14 +1,13 @@
 "use client"
 
+import { TableFilterSelect, TableSearch, tableFilterIconClassName } from "@/components/TableFilters"
 import { RotateCcw } from "lucide-react"
 
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -63,24 +62,22 @@ export function FiltersBar({
         )?.code ?? "All programs")
 
   return (
-    <div role="search" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-      <div className="relative">
-        <SearchTagInput
-          id="students-search"
-          label="Search students"
-          value={filters.search}
-          onValueChange={(value) => onChange({ ...filters, search: value })}
-          placeholder="Search name or student ID"
-        />
-      </div>
+    <div role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1">
+      <TableSearch
+        id="students-search"
+        label="Search students"
+        value={filters.search}
+        onValueChange={(value) => onChange({ ...filters, search: value })}
+        placeholder="Search name or student ID"
+      />
 
       <Select
         value={filters.program}
         onValueChange={(value) => onChange({ ...filters, program: value })}
       >
-        <SelectTrigger aria-label="Filter by program" className="w-full">
+        <TableFilterSelect aria-label="Filter by program">
           <SelectValue>{selectedProgram}</SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All programs</SelectItem>
           {options.programs.map((option) => (
@@ -95,11 +92,11 @@ export function FiltersBar({
         value={filters.yearLevel}
         onValueChange={(value) => onChange({ ...filters, yearLevel: value })}
       >
-        <SelectTrigger aria-label="Filter by year level" className="w-full">
+        <TableFilterSelect aria-label="Filter by year level">
           <SelectValue>
             {filters.yearLevel === "all" ? "All year levels" : filters.yearLevel}
           </SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All year levels</SelectItem>
           {options.yearLevels.map((yearLevel) => (
@@ -114,13 +111,13 @@ export function FiltersBar({
         value={filters.status}
         onValueChange={(value) => onChange({ ...filters, status: value })}
       >
-        <SelectTrigger aria-label="Filter by attendance status" className="w-full">
+        <TableFilterSelect aria-label="Filter by attendance status" className="w-44">
           <SelectValue>
             {filters.status === "all"
               ? "All statuses"
               : attendanceStatusLabel(filters.status)}
           </SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All statuses</SelectItem>
           {attendanceRowStatuses.map((status) => (
@@ -136,11 +133,11 @@ export function FiltersBar({
           value={filters.section}
           onValueChange={(value) => onChange({ ...filters, section: value })}
         >
-          <SelectTrigger aria-label="Filter by section" className="w-full">
+          <TableFilterSelect aria-label="Filter by section">
             <SelectValue>
               {filters.section === "all" ? "All sections" : filters.section}
             </SelectValue>
-          </SelectTrigger>
+          </TableFilterSelect>
           <SelectContent>
             <SelectItem value="all">All sections</SelectItem>
             {options.sections.map((section) => (
@@ -154,7 +151,8 @@ export function FiltersBar({
         {isStudentsFiltered(filters) ? (
           <Button
             variant="outline"
-            size="icon"
+            size="icon-sm"
+            className={tableFilterIconClassName}
             aria-label="Clear filters"
             onClick={() => onChange(emptyStudentsFilters)}
           >

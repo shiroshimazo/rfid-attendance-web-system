@@ -1,12 +1,11 @@
 "use client"
 
+import { TableDateRangeFilter, TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import { useState } from "react"
 import { format, parseISO } from "date-fns"
-import { DateRangePicker } from "@/components/ui/DateRangePicker"
-import { Input } from "@/components/ui/Input"
 import { TablePagination } from "@/components/DataTable"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { useQuery } from "@tanstack/react-query"
 import { subjectReportQuery } from "@/features/reports/SubjectReportQuery"
@@ -49,20 +48,19 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
       <CardDescription>Teachers confirm attendance for each class.</CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input type="search" value={search} maxLength={200}
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+        <TableSearchInput value={search} maxLength={200}
           aria-label="Search by subject, teacher, section, or campus"
-          placeholder="Search subject, teacher, section, or campus"
-          className="h-11 w-full sm:w-80"
+          placeholder="Subject or teacher"
           onChange={event => { setSearch(event.target.value); setPage(1) }} />
         <Select value={selectedSubject} onValueChange={value => { setSubject(value); setPage(1) }}>
-          <SelectTrigger aria-label="Filter by subject" className="w-full sm:w-64"><SelectValue /></SelectTrigger>
+          <TableFilterSelect aria-label="Filter by subject" className="w-64"><SelectValue /></TableFilterSelect>
           <SelectContent>
             <SelectItem value="all">All subjects</SelectItem>
             {subjects.map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
           </SelectContent>
         </Select>
-        <DateRangePicker value={dates} className="w-full sm:w-auto" onApply={next => {
+        <TableDateRangeFilter value={dates} onApply={next => {
           if (!next?.from || !next.to) return
           setDates({ from: next.from, to: next.to })
           setPage(1)

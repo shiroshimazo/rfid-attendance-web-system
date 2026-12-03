@@ -1,14 +1,13 @@
 "use client"
 
+import { TableFilterSelect, TableSearch, tableFilterIconClassName } from "@/components/TableFilters"
 import { RotateCcw } from "lucide-react"
 
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -57,25 +56,19 @@ export function FiltersBar({
     search.length > 0 || status !== "all" || program !== "all"
 
   return (
-    <div role="search" className="flex flex-wrap items-start gap-2">
-      <div className="w-full min-w-0 sm:w-52">
-        <SearchTagInput
-          id={`${idPrefix}-search`}
-          size="sm"
-          className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
-          label={searchLabel}
-          value={search}
-          onValueChange={onSearchChange}
-          placeholder={searchPlaceholder}
-        />
-      </div>
+    <div role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1">
+      <TableSearch
+        id={`${idPrefix}-search`}
+        label={searchLabel}
+        value={search}
+        onValueChange={onSearchChange}
+        placeholder={searchPlaceholder}
+      />
 
       {programs && onProgramChange ? (
         <Select value={program} onValueChange={onProgramChange}>
-          <SelectTrigger
+          <TableFilterSelect
             aria-label="Filter by program"
-            size="sm"
-            className="w-40 max-w-full min-w-0 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate"
           >
             <SelectValue>
               {program === "all"
@@ -83,7 +76,7 @@ export function FiltersBar({
                 : (programs.find((option) => option.value === program)?.label ??
                   "All programs")}
             </SelectValue>
-          </SelectTrigger>
+          </TableFilterSelect>
           <SelectContent>
             <SelectItem value="all">All programs</SelectItem>
             {programs.map((option) => (
@@ -100,12 +93,12 @@ export function FiltersBar({
           value={status}
           onValueChange={(value) => onStatusChange(value as CatalogStatusFilter)}
         >
-          <SelectTrigger aria-label="Filter by status" size="sm" className="w-36 pointer-coarse:min-h-11">
+          <TableFilterSelect aria-label="Filter by status" className="w-36">
             <SelectValue>
               {statusOptions.find((option) => option.value === status)
                 ?.label ?? "All Status"}
             </SelectValue>
-          </SelectTrigger>
+          </TableFilterSelect>
           <SelectContent>
             {statusOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
@@ -118,8 +111,8 @@ export function FiltersBar({
         {isFiltered ? (
           <Button
             variant="outline"
-            size="icon"
-            className="size-8 pointer-coarse:size-11"
+            size="icon-sm"
+            className={tableFilterIconClassName}
             aria-label="Clear filters"
             onClick={onClear}
           >

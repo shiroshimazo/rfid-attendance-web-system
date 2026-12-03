@@ -128,15 +128,15 @@ export function AttendanceTable({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-col items-start">
         <CardTitle>Attendance records</CardTitle>
         <CardDescription>
           RFID taps for {readableDate}.
         </CardDescription>
+        {children}
       </CardHeader>
 
-      <CardContent className="space-y-3">
-        {children}
+      <CardContent>
         {visible.length === 0 ? (
           <EmptyState
             icon={hasStudents ? Search : CalendarX2}

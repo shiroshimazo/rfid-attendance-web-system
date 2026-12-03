@@ -4,17 +4,15 @@ import * as React from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { RotateCcw } from "lucide-react"
 
-import { SearchTagInput } from "@/components/SearchTagInput"
+import { TableDateRangeFilter, TableFilterSelect, TableSearch, tableFilterIconClassName } from "@/components/TableFilters"
 import { Button } from "@/components/ui/Button"
 import { parseISO } from "date-fns"
-import { DateRangePicker } from "@/components/ui/DateRangePicker"
 import { schoolDateKey } from "@/lib/SchoolTime"
 import { Label } from "@/components/ui/Label"
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import type { AttendancePanelOptions } from "@/features/attendance/Panel"
@@ -93,20 +91,17 @@ export function FiltersBar({
   return (
     <div
       role="search"
+      aria-label="Filter attendance records"
       aria-busy={isPending}
-      className="flex flex-wrap items-start gap-2"
+      className="flex w-full flex-wrap items-start gap-x-4 gap-y-1"
     >
-      <div className="w-full min-w-0 sm:w-56">
-        <SearchTagInput
-          id="attendance-search"
-          label="Search students"
-          size="sm"
-          className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
-          value={search}
-          onValueChange={setSearch}
-          placeholder="Search name or student ID"
-        />
-      </div>
+      <TableSearch
+        id="attendance-search"
+        label="Search students"
+        value={search}
+        onValueChange={setSearch}
+        placeholder="Search name or student ID"
+      />
 
       <Select
         value={query.status}
@@ -114,13 +109,13 @@ export function FiltersBar({
           applyParams({ status: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by attendance status" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+        <TableFilterSelect aria-label="Filter by attendance status" className="w-44">
           <SelectValue>
             {query.status === "all"
               ? "All statuses"
               : attendanceStatusLabel(query.status)}
           </SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All statuses</SelectItem>
           <SelectItem value="Attended">Present and late</SelectItem>
@@ -136,9 +131,9 @@ export function FiltersBar({
         value={query.programId === null ? "all" : String(query.programId)}
         onValueChange={(value) => applyParams({ program: value === "all" ? null : value })}
       >
-        <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11">
+        <TableFilterSelect aria-label="Filter by program">
           <SelectValue placeholder="All programs" />
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All programs</SelectItem>
           {options.programs.map((program) => (
@@ -155,9 +150,9 @@ export function FiltersBar({
           applyParams({ yearLevel: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by year level" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+        <TableFilterSelect aria-label="Filter by year level">
           <SelectValue>{query.yearLevel ?? "All year levels"}</SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All year levels</SelectItem>
           {options.yearLevels.map((yearLevel) => (
@@ -174,9 +169,9 @@ export function FiltersBar({
           applyParams({ section: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by section" size="sm" className="w-full min-w-0 sm:w-44 pointer-coarse:min-h-11 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate">
+        <TableFilterSelect aria-label="Filter by section">
           <SelectValue>{query.section ?? "All sections"}</SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All sections</SelectItem>
           {options.sections.map((section) => (
@@ -187,15 +182,14 @@ export function FiltersBar({
         </SelectContent>
       </Select>
 
-      <div className="w-full sm:w-auto">
+      <div className="max-w-full">
         <Label htmlFor="attendance-date" className="sr-only">
           Attendance date
         </Label>
-        <DateRangePicker
+        <TableDateRangeFilter
           id="attendance-date"
-          showMobilePresets
+          resetOnSelect
           value={{ from: parseISO(query.fromDate ?? query.date), to: parseISO(query.date) }}
-          className="h-8 gap-1 px-2 pointer-coarse:min-h-11 [&_div]:gap-1"
           onApply={range => {
             if (!range?.from || !range.to) return
             const today = schoolDateKey(new Date())
@@ -212,8 +206,8 @@ export function FiltersBar({
       {filtersActive ? (
         <Button
           variant="outline"
-          size="icon"
-          className="size-8 pointer-coarse:size-11"
+          size="icon-sm"
+          className={tableFilterIconClassName}
           aria-label="Clear filters"
           onClick={() =>
             applyParams({

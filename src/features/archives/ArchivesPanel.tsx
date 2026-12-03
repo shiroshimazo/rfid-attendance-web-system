@@ -1,5 +1,6 @@
 "use client"
 
+import { TableSearch } from "@/components/TableFilters"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Archive, Loader2, RotateCcw } from "lucide-react"
@@ -11,7 +12,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/AlertDialog"
 import { TablePagination } from "@/components/DataTable"
 import { DataErrorCard } from "@/components/DataErrorCard"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { archiveCategories, type ArchiveCategory, type ArchiveDirectory, type ArchiveRecord } from "./Model"
 import { restoreArchiveAction } from "./Actions"
 import { formatTimestamp } from "@/lib/Format"
@@ -72,15 +72,12 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
             <CardDescription>Archive dates and reasons appear when available.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="relative max-w-md">
-              <SearchTagInput
-                label={`Search archived ${label.toLowerCase()}`}
-                value={search}
-                onValueChange={value => { setSearch(value); setPage(1) }}
-                placeholder="Search name, ID, section or reason"
-                size="lg"
-              />
-            </div>
+            <TableSearch
+              label={`Search archived ${label.toLowerCase()}`}
+              value={search}
+              onValueChange={value => { setSearch(value); setPage(1) }}
+              placeholder="Name, ID, section, or reason"
+            />
             <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">{rows.length} {rows.length === 1 ? "record" : "records"}</p>
             {rows.length ? <>
               <div className="overflow-x-auto rounded-lg border">

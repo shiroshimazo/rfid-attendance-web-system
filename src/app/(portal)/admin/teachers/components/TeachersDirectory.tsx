@@ -1,5 +1,6 @@
 "use client"
 
+import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import * as React from "react"
 import {
   ArrowDown,
@@ -20,7 +21,6 @@ import {
   accountStatusLabels,
 } from "@/components/AccountStatusBadge"
 import { EmptyState } from "@/components/EmptyState"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar"
 import { Button } from "@/components/ui/Button"
 import {
@@ -45,7 +45,6 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import {
@@ -250,27 +249,23 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-start gap-2">
-          <div className="w-full min-w-0 sm:w-64">
-            <SearchTagInput
-              id="teacher-search"
-              label="Search teachers"
-              size="sm"
-              className="pointer-coarse:[&_[data-leading]]:min-h-[calc(2.75rem-2px)]"
-              value={query}
-              onValueChange={setQuery}
-              placeholder="Search name, ID, email, or class"
-            />
-          </div>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+          <TableSearch
+            id="teacher-search"
+            label="Search teachers"
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Name, ID, email, or class"
+          />
 
           <Select value={department} onValueChange={setDepartment}>
-            <SelectTrigger aria-label="Filter by department" size="sm" className="w-full min-w-0 sm:w-48 pointer-coarse:min-h-11">
+            <TableFilterSelect aria-label="Filter by department" className="w-48">
               <SelectValue>
                 <span className="block min-w-0 truncate">
                   {department === "all" ? "All departments" : department}
                 </span>
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All departments</SelectItem>
               {departments.map((option) => (
@@ -282,7 +277,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           </Select>
 
           <Select value={program} onValueChange={setProgram}>
-            <SelectTrigger aria-label="Filter by program" size="sm" className="w-full min-w-0 sm:w-40 pointer-coarse:min-h-11">
+            <TableFilterSelect aria-label="Filter by program">
               <SelectValue>
                 <span className="block min-w-0 truncate">
                   {program === "all"
@@ -291,7 +286,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
                       ?.code ?? "All programs")}
                 </span>
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All programs</SelectItem>
               {programs.map((option) => (
@@ -303,7 +298,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           </Select>
 
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger aria-label="Filter by status" size="sm" className="w-full min-w-0 sm:w-36 pointer-coarse:min-h-11">
+            <TableFilterSelect aria-label="Filter by status" className="w-36">
               <SelectValue>
                 <span className="block min-w-0 truncate">
                   {status === "all"
@@ -311,7 +306,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
                   : accountStatusLabels[status as TeacherView["status"]]}
                 </span>
               </SelectValue>
-            </SelectTrigger>
+            </TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All statuses</SelectItem>
               {accountStatuses.filter((option) => option !== "archived").map((option) => (

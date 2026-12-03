@@ -1,19 +1,18 @@
 "use client"
 
+import { TableDateFilter, TableFilterSelect, TableSearch, tableFilterIconClassName } from "@/components/TableFilters"
 import * as React from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { RotateCcw } from "lucide-react"
 
 import { ProgramCombobox } from "@/components/ProgramCombobox"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { Button } from "@/components/ui/Button"
-import { DatePicker, toDateKey } from "@/components/ui/DatePicker"
+import { toDateKey } from "@/components/ui/DatePicker"
 import { Label } from "@/components/ui/Label"
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
 import type { TeacherAttendancePanelOptions } from "@/features/attendance/TeacherAttendance"
@@ -90,26 +89,23 @@ export function FiltersBar({
     <div
       role="search"
       aria-busy={isPending}
-      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+      className="flex flex-wrap items-start gap-x-4 gap-y-1"
     >
-      <div className="relative">
-        <SearchTagInput
-          id="attendance-search"
-          label="Search students"
-          value={search}
-          onValueChange={setSearch}
-          placeholder="Search name or student ID"
-        />
-      </div>
+      <TableSearch
+        id="attendance-search"
+        label="Search students"
+        value={search}
+        onValueChange={setSearch}
+        placeholder="Search name or student ID"
+      />
 
-      <div>
+      <div className="max-w-full">
         <Label htmlFor="attendance-date" className="sr-only">
           Attendance date
         </Label>
-        <DatePicker
+        <TableDateFilter
           id="attendance-date"
           value={query.date}
-          className="h-9"
           max={toDateKey(new Date())}
           clearable={false}
           placeholder="Pick a date"
@@ -123,13 +119,13 @@ export function FiltersBar({
           applyParams({ status: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by attendance status" className="w-full">
+        <TableFilterSelect aria-label="Filter by attendance status" className="w-44">
           <SelectValue>
             {query.status === "all"
               ? "All statuses"
               : attendanceStatusLabel(query.status)}
           </SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All statuses</SelectItem>
           <SelectItem value="Attended">Present and late</SelectItem>
@@ -141,12 +137,13 @@ export function FiltersBar({
         </SelectContent>
       </Select>
 
-      <div>
+      <div className="max-w-full">
         <Label htmlFor="attendance-program" className="sr-only">
           Filter by program
         </Label>
         <ProgramCombobox
           id="attendance-program"
+          className="my-[7px] h-[30px] w-56 max-w-full rounded-lg has-[[data-slot=input-group-control]:focus-visible]:border-muted-foreground has-[[data-slot=input-group-control]:focus-visible]:ring-0"
           programs={options.programs}
           value={query.programId === null ? "" : String(query.programId)}
           onChange={(value) => applyParams({ program: value || null })}
@@ -159,9 +156,9 @@ export function FiltersBar({
           applyParams({ yearLevel: value === "all" ? null : value })
         }
       >
-        <SelectTrigger aria-label="Filter by year level" className="w-full">
+        <TableFilterSelect aria-label="Filter by year level">
           <SelectValue>{query.yearLevel ?? "All year levels"}</SelectValue>
-        </SelectTrigger>
+        </TableFilterSelect>
         <SelectContent>
           <SelectItem value="all">All year levels</SelectItem>
           {options.yearLevels.map((yearLevel) => (
@@ -179,9 +176,9 @@ export function FiltersBar({
             applyParams({ section: value === "all" ? null : value })
           }
         >
-          <SelectTrigger aria-label="Filter by section" className="w-full">
+          <TableFilterSelect aria-label="Filter by section">
             <SelectValue>{query.section ?? "All sections"}</SelectValue>
-          </SelectTrigger>
+          </TableFilterSelect>
           <SelectContent>
             <SelectItem value="all">All sections</SelectItem>
             {options.sections.map((section) => (
@@ -195,7 +192,8 @@ export function FiltersBar({
         {filtersActive ? (
           <Button
             variant="outline"
-            size="icon"
+            size="icon-sm"
+            className={tableFilterIconClassName}
             aria-label="Clear filters"
             onClick={() =>
               applyParams({

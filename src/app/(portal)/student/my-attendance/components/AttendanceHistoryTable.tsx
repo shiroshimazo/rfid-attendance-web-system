@@ -1,5 +1,6 @@
 "use client"
 
+import { TableFilterSelect } from "@/components/TableFilters"
 import * as React from "react"
 import { CalendarX2, Eye } from "lucide-react"
 
@@ -13,7 +14,7 @@ import {
   nextSortState,
   type SortState,
 } from "@/components/DataTable"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { attendanceStatusLabel } from "@/features/attendance/Schema"
 import { smsStatuses } from "@/features/sms-logs/Query"
 import { EmptyState } from "@/components/EmptyState"
@@ -141,7 +142,7 @@ export function AttendanceHistoryTable({
       <CardContent className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger size="sm" aria-label="Attendance status" className="w-48 max-w-full pointer-coarse:min-h-11"><SelectValue /></SelectTrigger>
+            <TableFilterSelect aria-label="Attendance status" className="w-48"><SelectValue /></TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">All status</SelectItem>
               {["Attended", ...Object.keys(statusOrder), ...(status === "NoRecord" ? ["NoRecord"] : [])].map(value =>
@@ -150,7 +151,7 @@ export function AttendanceHistoryTable({
             </SelectContent>
           </Select>
           <Select value={sms} onValueChange={setSms}>
-            <SelectTrigger size="sm" aria-label="SMS status" className="w-36 max-w-full pointer-coarse:min-h-11"><SelectValue /></SelectTrigger>
+            <TableFilterSelect aria-label="SMS status" className="w-44"><SelectValue /></TableFilterSelect>
             <SelectContent>
               <SelectItem value="all">SMS status</SelectItem>
               {smsStatuses.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}

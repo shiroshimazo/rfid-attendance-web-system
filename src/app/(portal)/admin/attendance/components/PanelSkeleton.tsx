@@ -29,16 +29,16 @@ export function PanelSkeleton() {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-col items-start">
           <Skeleton className="h-5 w-44" />
-          <Skeleton className="mt-2 h-4 w-64" />
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-8 w-full" />
+          <Skeleton className="h-4 w-64 max-w-full" />
+          <div className="flex w-full flex-wrap gap-x-4 gap-y-1">
+            {["w-56", "w-44", "w-40", "w-40", "w-40", "w-72"].map((width, index) => (
+              <Skeleton key={index} className={`my-[7px] h-[30px] max-w-full rounded-lg ${width}`} />
             ))}
           </div>
+        </CardHeader>
+        <CardContent className="space-y-2">
           {Array.from({ length: 10 }, (_, index) => (
             <Skeleton key={index} className="h-11 w-full" />
           ))}

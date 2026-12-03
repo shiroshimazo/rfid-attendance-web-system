@@ -1,5 +1,6 @@
 "use client"
 
+import { TableNativeSelect, TableSearch } from "@/components/TableFilters"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
@@ -8,7 +9,6 @@ import { Label } from "@/components/ui/Label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { TablePagination } from "@/components/DataTable"
-import { SearchTagInput } from "@/components/SearchTagInput"
 import { saveSubjectEnrollmentAction } from "@/features/subject-attendance/Actions"
 import { enrolledSubjectStudents, weekdayLabel, type SubjectEnrollment, type SubjectSchedule, type SubjectStudent } from "@/features/subject-attendance/Model"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
@@ -25,12 +25,12 @@ export function SubjectEnrollmentEditor({ schedules, students, enrollments }: {
     </CardHeader>
     <CardContent className="space-y-4">
       <Label htmlFor="enrollment-schedule">Subject session</Label>
-      <select id="enrollment-schedule" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={selected} onChange={e => setSelected(e.target.value)}>
+      <TableNativeSelect id="enrollment-schedule" value={selected} onChange={e => setSelected(e.target.value)}>
         <option value="">Select a subject session</option>
         {schedules.filter(row => row.status === "active").map(row => <option key={row.id} value={row.id}>
           {row.course?.course_code} · {row.teacher?.full_name} · {row.section} · {row.campus} · {weekdayLabel(row.day_of_week)} · {row.time_start}
         </option>)}
-      </select>
+      </TableNativeSelect>
       {schedule ? <EnrollmentForm key={`${schedule.id}:${schedule.roster_version}`} schedule={schedule} students={students} enrollments={enrollments} />
         : <p className="text-sm text-muted-foreground">Select a subject session to manage enrollment.</p>}
     </CardContent>
@@ -62,7 +62,7 @@ function EnrollmentForm({ schedule, students, enrollments }: {
 
   return <div className="space-y-4">
     <p className="text-sm tabular-nums" aria-live="polite">{selected.size} students selected. Removing students keeps their attendance history.</p>
-    <SearchTagInput label="Search students for enrollment" value={search} onValueChange={value => { setSearch(value); setPage(1) }} placeholder="Search name, ID, section or campus" />
+    <TableSearch label="Search students for enrollment" value={search} onValueChange={value => { setSearch(value); setPage(1) }} placeholder="Name, ID, section, or campus" />
     <div className="overflow-x-auto rounded-lg border">
       <Table aria-label="Student subject enrollment">
         <TableHeader><TableRow><TableHead>Enrolled</TableHead><TableHead>Student</TableHead><TableHead>Current class</TableHead></TableRow></TableHeader>
