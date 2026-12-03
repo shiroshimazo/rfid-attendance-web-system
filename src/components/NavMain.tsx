@@ -27,14 +27,23 @@ import {
 } from "@/components/ui/Sidebar"
 
 // Shared by every role and both navigation levels.
-const navigationHighlight = "relative rounded-xl transition-none [--nav-glow:oklch(0.55_0.16_130)] dark:[--nav-glow:oklch(0.88_0.25_130)] before:pointer-events-none before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-[var(--nav-glow)] before:opacity-0 focus-visible:before:opacity-100 focus-visible:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring hover:bg-sidebar-accent hover:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--sidebar-foreground)_10%,transparent),inset_3px_0_0_color-mix(in_oklab,var(--nav-glow)_50%,transparent)] isolate overflow-visible data-[active=true]:bg-transparent"
+const navigationHighlight = "relative rounded-xl transition-none focus-visible:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring hover:bg-sidebar-accent isolate overflow-visible data-[active=true]:bg-sidebar-accent"
 
 function NavigationHighlight() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-sidebar-accent bg-[linear-gradient(100deg,color-mix(in_oklab,var(--nav-glow)_16%,transparent),transparent_50%),linear-gradient(to_bottom,color-mix(in_oklab,var(--sidebar-foreground)_6%,transparent),transparent)] shadow-[inset_0_1px_0_color-mix(in_oklab,var(--sidebar-foreground)_10%,transparent),inset_1px_0_0_color-mix(in_oklab,var(--nav-glow)_40%,transparent),0_3px_10px_rgb(0_0_0/0.06)] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-[var(--nav-glow)]"
+      className="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-sidebar-accent"
     />
+  )
+}
+
+function NavigationIcon({ icon: Icon, isActive }: { icon: NonNullable<NavigationItem["icon"]>; isActive: boolean }) {
+  const DisplayIcon = isActive ? Icon.activeIcon ?? Icon : Icon
+  return (
+    <span className="relative flex size-4 shrink-0 items-center justify-center">
+      <DisplayIcon className={`relative size-4${isActive ? " text-sidebar-accent-foreground" : ""}`} />
+    </span>
   )
 }
 
@@ -78,7 +87,7 @@ export function NavMain({
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton tooltip={item.title} isActive={shouldBeOpen(item)} className={`${navigationHighlight} h-10 cursor-pointer group-data-[state=open]/collapsible:bg-sidebar-accent`}>
                       {shouldBeOpen(item) && <NavigationHighlight />}
-                      {item.icon && <item.icon />}
+                      {item.icon && <NavigationIcon icon={item.icon} isActive={shouldBeOpen(item)} />}
                       <span>{item.title}</span>
                       <ChevronDown aria-hidden="true" className="ml-auto transition-transform duration-150 group-data-[state=open]/collapsible:rotate-180 motion-reduce:transition-none" />
                     </SidebarMenuButton>
@@ -103,7 +112,7 @@ export function NavMain({
                 <SidebarMenuButton asChild tooltip={item.title} className={`${navigationHighlight} h-10 cursor-pointer`} isActive={isActivePath(item.url)}>
                   <Link href={item.url} onMouseEnter={item.url === "/admin/reports" ? prefetchSubjects : undefined} onFocus={item.url === "/admin/reports" ? prefetchSubjects : undefined} onNavigate={closeMobile} aria-current={pathname === item.url ? "page" : undefined}>
                     {isActivePath(item.url) && <NavigationHighlight />}
-                    {item.icon && <item.icon />}
+                    {item.icon && <NavigationIcon icon={item.icon} isActive={isActivePath(item.url)} />}
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>
                     {isActivePath(item.url) && <ChevronRight aria-hidden="true" className="ml-auto group-data-[collapsible=icon]:hidden" />}
                   </Link>

@@ -1,15 +1,16 @@
-import { CalendarDays, ClipboardCheck, GraduationCap, Home, MessageSquareText, UserRound } from "lucide-react"
+import { CalendarDays, ClipboardCheck, GraduationCap, Home, UserRound } from "lucide-react"
 import { createElement, type ComponentType } from "react"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import {
   Analytics01Icon,
-  Archive01Icon,
-  Task01Icon,
+  ArchiveIcon,
+  Note01Icon,
+  MessageSquareTextIcon,
   CalendarCheckIcon,
   CalendarClockIcon,
   Home04Icon,
   Mortarboard01Icon,
-  ScanLineIcon,
+  ScanIcon,
   Settings02Icon,
   TeachingIcon,
   UsersIcon,
@@ -18,27 +19,49 @@ import {
 import type { UserRole } from "@/features/auth/Roles"
 
 function makeIcon(icon: typeof Home04Icon) {
-  return function NavIcon({ className }: { className?: string }) {
+  const fillShapes = icon
+    .filter(([tag, attributes]) =>
+      tag === "circle" || tag === "rect" || tag === "ellipse" ||
+      (tag === "path" && typeof attributes.d === "string" && /[zZ]\s*$/.test(attributes.d))
+    )
+    .map(([tag, attributes]) =>
+      [tag, { ...attributes, key: `${attributes.key}-fill`, fill: "currentColor", stroke: "none", opacity: 0.2 }] as const
+    )
+  const duotoneIcon: IconSvgElement = [
+    ...fillShapes,
+    ...icon.map(([tag, attributes], index) =>
+      [tag, { ...attributes, ...(index === 0 ? { opacity: 0.55 } : {}) }] as const
+    ),
+  ]
+
+  function NavIcon({ className }: { className?: string }) {
     return createElement(HugeiconsIcon, { icon, className, "aria-hidden": true })
   }
+
+  NavIcon.activeIcon = function ActiveNavIcon({ className }: { className?: string }) {
+    return createElement(HugeiconsIcon, { icon: duotoneIcon, className, "aria-hidden": true })
+  }
+
+  return NavIcon
 }
 
-const SystemLogsIcon = makeIcon(Task01Icon)
-const ArchivesIcon = makeIcon(Archive01Icon)
+const SystemLogsIcon = makeIcon(Note01Icon)
+const ArchivesIcon = makeIcon(ArchiveIcon)
 const DashboardIcon = makeIcon(Home04Icon)
 const TeachersIcon = makeIcon(TeachingIcon)
 const StudentsIcon = makeIcon(UsersIcon)
-const RfidIcon = makeIcon(ScanLineIcon)
+const RfidIcon = makeIcon(ScanIcon)
 const AttendanceIcon = makeIcon(CalendarCheckIcon)
 const SchedulesIcon = makeIcon(CalendarClockIcon)
 const AcademicIcon = makeIcon(Mortarboard01Icon)
 const ReportsIcon = makeIcon(Analytics01Icon)
 const SettingsIcon = makeIcon(Settings02Icon)
+const SmsLogsIcon = makeIcon(MessageSquareTextIcon)
 
 export interface NavigationItem {
   title: string
   url: string
-  icon?: ComponentType<{ className?: string }>
+  icon?: ComponentType<{ className?: string }> & { activeIcon?: ComponentType<{ className?: string }> }
   items?: Array<{ title: string; url: string }>
 }
 
@@ -92,7 +115,7 @@ export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
         { title: "Reports", url: "/admin/reports", icon: ReportsIcon },
         { title: "Archives", url: "/admin/archives", icon: ArchivesIcon },
         { title: "System logs", url: "/admin/system-logs", icon: SystemLogsIcon },
-        { title: "SMS logs", url: "/admin/sms-logs", icon: MessageSquareText },
+        { title: "SMS logs", url: "/admin/sms-logs", icon: SmsLogsIcon },
         { title: "Settings", url: "/admin/settings", icon: SettingsIcon },
       ],
     },
