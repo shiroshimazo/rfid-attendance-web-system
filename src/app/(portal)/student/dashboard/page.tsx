@@ -37,11 +37,6 @@ async function DashboardContent() {
         </div>
       </div>
 
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Campus attendance</h2>
-        <p className="text-sm text-muted-foreground">Teachers confirm subject attendance separately.</p>
-      </div>
-
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
         <TodayAttendanceCard attendance={data.attendance} />
         <RfidStatusCard rfid={data.rfid} />
