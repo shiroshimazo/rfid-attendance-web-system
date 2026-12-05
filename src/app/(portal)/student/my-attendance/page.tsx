@@ -37,10 +37,6 @@ async function AttendanceContent({ status }: { status: string }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Campus attendance</h2>
-        <p className="text-sm text-muted-foreground">All-time records. Teachers confirm subject attendance below.</p>
-      </div>
       <KpiCards kpis={data.kpis} />
       <StatusChart kpis={data.kpis} />
       <AttendanceHistoryTable rows={data.rows} initialStatus={status} />
