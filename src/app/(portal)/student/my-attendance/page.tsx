@@ -52,15 +52,8 @@ export default async function StudentAttendancePage({ searchParams }: {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-student-attendance" />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Attendance
-          </h1>
-        </div>
-      </div>
-
       <Suspense key={query.status} fallback={<PanelSkeleton />}>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Attendance</h1>
         <AttendanceContent status={query.status} />
       </Suspense>
     </div>
