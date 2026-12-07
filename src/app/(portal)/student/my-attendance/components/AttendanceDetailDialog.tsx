@@ -32,15 +32,17 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 
 export function AttendanceDetailDialog({
   record,
+  onCloseAutoFocus,
   onOpenChange,
 }: {
   /** Null closes the dialog; a record opens it for that date. */
   record: StudentAttendanceRow | null
+  onCloseAutoFocus: (event: Event) => void
   onOpenChange: (open: boolean) => void
 }) {
   return (
     <Dialog open={Boolean(record)} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <DialogContent onCloseAutoFocus={onCloseAutoFocus} className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         {record ? (
           <>
             <DialogHeader>

@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/Button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -99,6 +98,9 @@ export function AttendanceHistoryTable({
   initialStatus?: string
   rows: StudentAttendanceRow[]
 }) {
+  const titleId = React.useId()
+  const titleRef = React.useRef<HTMLHeadingElement>(null)
+  const detailsButtonRef = React.useRef<HTMLButtonElement>(null)
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "date",
     direction: "desc",
@@ -110,7 +112,7 @@ export function AttendanceHistoryTable({
 
   const [status, setStatus] = React.useState(initialStatus)
   const [sms, setSms] = React.useState("all")
-  const filtered = status !== "all" || sms !== "all"
+  const canClearFilters = rows.length > 0 && (status !== "all" || sms !== "all")
   const sorted = React.useMemo(() => rows.filter(row => {
     const matchesStatus = status === "all" || row.status === status ||
       (status === "Attended" && (row.status === "Present" || row.status === "Late"))
@@ -131,15 +133,12 @@ export function AttendanceHistoryTable({
   }
 
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>Attendance history</CardTitle>
-        <CardDescription>
-          View a record for details.
-        </CardDescription>
+        <CardTitle><h2 id={titleId} ref={titleRef} tabIndex={-1}>Attendance history</h2></CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-3">
+      <CardContent className="@container space-y-3 max-sm:px-4">
         <div className="flex flex-wrap gap-2">
           <Select value={status} onValueChange={setStatus}>
             <TableFilterSelect aria-label="Attendance status" className="w-48"><SelectValue /></TableFilterSelect>
@@ -160,16 +159,26 @@ export function AttendanceHistoryTable({
           </Select>
         </div>
         {visible.length === 0 ? (
-          <EmptyState
-            icon={CalendarX2}
-            title={filtered ? "No matches" : "No records yet"}
-            description={filtered ? "Change the attendance or SMS status." : "Check again after a tap or calendar update."}
-          />
+          <>
+            <EmptyState
+              icon={CalendarX2}
+              title={canClearFilters ? "No matches" : "No records yet"}
+              description={canClearFilters ? "No records match the selected filters." : "Check again after a tap or calendar update."}
+            />
+            {canClearFilters && (
+              <Button variant="outline" className="min-h-11" onClick={() => {
+                setStatus("all")
+                setSms("all")
+              }}>
+                Clear filters
+              </Button>
+            )}
+          </>
         ) : (
           <div className="rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50">
+            <Table role="table" aria-labelledby={titleId} className="@max-lg:block">
+              <TableHeader role="rowgroup" className="@max-lg:block">
+                <TableRow role="row" className="bg-muted/50 @max-lg:flex @max-lg:[&_button]:min-h-11">
                   <SortableHeader
                     column="date"
                     label="Date"
@@ -189,65 +198,73 @@ export function AttendanceHistoryTable({
                     label="Time in"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 sm:table-cell"
+                    className="hidden px-3 @lg:table-cell"
                   />
+                  <TableHead scope="col" className="sr-only @lg:hidden">Time in</TableHead>
                   <SortableHeader
                     column="timeOut"
                     label="Time out"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 sm:table-cell"
+                    className="hidden px-3 @lg:table-cell"
                   />
+                  <TableHead scope="col" className="sr-only @lg:hidden">Time out</TableHead>
                   <SortableHeader
                     column="rfidStatus"
                     label="RFID"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 md:table-cell"
+                    className="hidden px-3 @2xl:table-cell"
                   />
                   <SortableHeader
                     column="smsStatus"
                     label="SMS"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 md:table-cell"
+                    className="hidden px-3 @2xl:table-cell"
                   />
-                  <TableHead className="px-3">
+                  <TableHead scope="col" className="px-3 @max-lg:sr-only">
                     <span className="sr-only">Details</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody role="rowgroup" className="@max-lg:block">
                 {visible.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="px-3 font-medium tabular-nums">
+                  <TableRow key={row.id} role="row" className="@max-lg:grid @max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] @max-lg:items-center @max-lg:gap-x-3 @max-lg:gap-y-2 @max-lg:px-3 @max-lg:py-3">
+                    <TableHead scope="row" role="rowheader" className="h-auto px-3 py-2 tabular-nums @max-lg:col-span-2 @max-lg:p-0">
                       {formatDateValue(row.date)}
+                    </TableHead>
+                    <TableCell role="cell" className="px-3 @max-lg:col-span-2 @max-lg:col-start-1 @max-lg:row-start-2 @max-lg:p-0">
+                      {row.status === "Present" ? attendanceStatusLabel(row.status) : <AttendanceStatusBadge status={row.status} />}
                     </TableCell>
-                    <TableCell className="px-3">
-                      <AttendanceStatusBadge status={row.status} />
-                    </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums sm:table-cell">
+                    <TableCell role="cell" className="px-3 tabular-nums @max-lg:col-start-1 @max-lg:row-start-3 @max-lg:p-0">
+                      <span aria-hidden className="block text-xs text-muted-foreground @lg:hidden">Time in</span>
                       {formatClockTime(row.timeIn)}
                     </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums sm:table-cell">
+                    <TableCell role="cell" className="px-3 tabular-nums @max-lg:col-start-2 @max-lg:row-start-3 @max-lg:p-0">
+                      <span aria-hidden className="block text-xs text-muted-foreground @lg:hidden">Time out</span>
                       {formatClockTime(row.timeOut)}
                     </TableCell>
-                    <TableCell className="hidden px-3 md:table-cell">
+                    <TableCell className="hidden px-3 @2xl:table-cell">
                       {row.hasTap ? <RfidStatusBadge status={row.rfidStatus} /> : <span className="text-muted-foreground">No tap</span>}
                     </TableCell>
-                    <TableCell className="hidden px-3 md:table-cell">
+                    <TableCell className="hidden px-3 @2xl:table-cell">
                       {row.smsStatus ? (
                         <SmsStatusBadge status={row.smsStatus} />
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">No SMS</span>
                       )}
                     </TableCell>
-                    <TableCell className="px-3 text-right">
+                    <TableCell role="cell" className="px-3 text-right @max-lg:col-start-3 @max-lg:row-span-2 @max-lg:row-start-1 @max-lg:p-0">
                       <Button
                         variant="ghost"
                         size="icon-sm"
+                        className="size-11"
                         aria-label={`View details for ${formatDateValue(row.date)}`}
-                        onClick={() => setSelected(row)}
+                        onClick={event => {
+                          detailsButtonRef.current = event.currentTarget
+                          setSelected(row)
+                        }}
                       >
                         <Eye aria-hidden />
                       </Button>
@@ -261,7 +278,7 @@ export function AttendanceHistoryTable({
       </CardContent>
 
       {visible.length > 0 ? (
-        <CardFooter className="flex-wrap justify-between gap-3">
+        <CardFooter className="flex-wrap justify-between gap-3 max-sm:px-4 [&_[data-slot=pagination]]:max-w-full [&_[data-slot=pagination-content]]:flex-wrap">
           <p
             aria-live="polite"
             className="text-sm text-muted-foreground tabular-nums"
@@ -280,6 +297,12 @@ export function AttendanceHistoryTable({
 
       <AttendanceDetailDialog
         record={selected}
+        onCloseAutoFocus={event => {
+          event.preventDefault()
+          const button = detailsButtonRef.current
+          const focusTarget = button?.isConnected ? button : titleRef.current
+          focusTarget?.focus()
+        }}
         onOpenChange={(open) => {
           if (!open) setSelected(null)
         }}
