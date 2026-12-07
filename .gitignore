@@ -39,6 +39,7 @@ yarn-error.log*
 /supabase/
 /tests/
 /.tmp-video-tools/
+/table-fixes-main/
 
 # vercel
 .vercel
