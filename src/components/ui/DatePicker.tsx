@@ -42,6 +42,7 @@ export interface DatePickerProps {
   disabled?: boolean
   /** Offers a Clear action, for fields that may stay empty. */
   clearable?: boolean
+  presets?: readonly { label: string; value: string }[]
   captionLayout?: React.ComponentProps<typeof Calendar>["captionLayout"]
   className?: string
   id?: string
@@ -64,6 +65,7 @@ export function DatePicker({
   max,
   disabled,
   clearable = true,
+  presets,
   captionLayout = "dropdown",
   className,
   id,
@@ -75,6 +77,15 @@ export function DatePicker({
   const selected = parseDateKey(value)
   const minDate = parseDateKey(min)
   const maxDate = parseDateKey(max)
+  const availablePresets = presets?.filter(({ value }) => {
+    const date = parseDateKey(value)
+    return date && (!minDate || date >= minDate) && (!maxDate || date <= maxDate)
+  })
+
+  function selectDate(date: string) {
+    onChange(date)
+    setOpen(false)
+  }
 
   const disabledDays: Matcher[] = [
     ...(minDate ? [{ before: minDate }] : []),
@@ -114,6 +125,15 @@ export function DatePicker({
       </PopoverTrigger>
 
       <PopoverContent align="start" className="w-auto overflow-hidden p-0">
+        {availablePresets && availablePresets.length > 0 && (
+          <div role="group" aria-label="Date presets" className="flex flex-wrap gap-1 border-b bg-muted/20 p-2">
+            {availablePresets.map(({ label, value: presetDate }) => (
+              <Button key={label} type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => selectDate(presetDate)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        )}
         <Calendar
           mode="single"
           selected={selected}
@@ -123,12 +143,7 @@ export function DatePicker({
           endMonth={endMonth}
           disabled={disabledDays}
           autoFocus
-          onSelect={(date) => {
-            if (!date) return
-
-            onChange(toDateKey(date))
-            setOpen(false)
-          }}
+          onSelect={date => { if (date) selectDate(toDateKey(date)) }}
         />
 
         {clearable && selected ? (
@@ -138,10 +153,7 @@ export function DatePicker({
               variant="ghost"
               size="sm"
               className="w-full"
-              onClick={() => {
-                onChange("")
-                setOpen(false)
-              }}
+              onClick={() => selectDate("")}
             >
               Clear
             </Button>

@@ -26,6 +26,6 @@ export async function ReaderCalendarPage({ role, searchParams }: { role: "teache
   const params = await searchParams
   return <div className="@container/main flex min-w-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
     <header className="space-y-1"><h1 className="text-2xl font-semibold tracking-tight">Calendar</h1><p className="text-sm text-muted-foreground">{role === "student" ? "School events and announcements." : "School events and attendance announcements for your teaching campuses."}</p></header>
-    <Suspense key={JSON.stringify(params)} fallback={<ReaderCalendarLoading />}><Content role={role} params={params} /></Suspense>
+    <Suspense key={role === "student" ? role : JSON.stringify(params)} fallback={<ReaderCalendarLoading />}><Content role={role} params={params} /></Suspense>
   </div>
 }
