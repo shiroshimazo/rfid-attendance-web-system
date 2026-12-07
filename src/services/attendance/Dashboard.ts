@@ -12,6 +12,7 @@ export interface ProgramRef {
 
 export interface StudentRow {
   id: number
+  created_at: string
   student_id: string
   full_name: string
   year_level: string
@@ -65,7 +66,7 @@ export async function fetchAdminDashboardSnapshot({
       supabase
         .from("students")
         .select(
-          "id, student_id, full_name, year_level, section, campus, program_id, program:programs(program_code, program_name)"
+          "id, created_at, student_id, full_name, year_level, section, campus, program_id, program:programs(program_code, program_name)"
         )
         .eq("status", "active")
         .order("full_name", { ascending: true })

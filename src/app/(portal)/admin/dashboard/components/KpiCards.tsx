@@ -1,154 +1,150 @@
-import Link from "next/link"
-import type { ReactNode } from "react"
+﻿"use client"
 
+import { format, parseISO } from "date-fns"
+import Link from "next/link"
+import type { KeyboardEvent } from "react"
 import {
-  Clock4,
-  ScanLine,
-  TrendingDown,
-  TrendingUp,
-  UserRoundCheck,
-  UserRoundX,
-  UsersRound,
-  type LucideIcon,
+  Clock4, ScanLine, TrendingDown, TrendingUp, UserRoundCheck,
+  UserRoundX, UsersRound, type LucideIcon,
 } from "lucide-react"
 
-import { Badge } from "@/components/ui/Badge"
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/Card"
-import type { AdminDashboardData } from "@/features/attendance/Dashboard"
+import { AreaSparkline, useSparklineHover } from "@/components/charts/Sparkline"
 import { SlidingNumber } from "@/components/motion-primitives/SlidingNumber"
-import { formatNumber } from "@/lib/Format"
+import { Badge } from "@/components/ui/Badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
+import type { AdminDashboardData, DashboardKpis } from "@/features/attendance/Dashboard"
+import type { DashboardKpiPoint } from "@/features/attendance/KpiHistory"
+import { formatNumber, formatPercent } from "@/lib/Format"
+
+type KpiMetric = Exclude<keyof DashboardKpis, "expectedStudents">
 
 interface KpiCardProps {
+  data: AdminDashboardData
   href: string
   label: string
-  value: ReactNode
+  metric: KpiMetric
   icon: LucideIcon
-  headline?: string
   detail: string
-  trend?: { direction: "up" | "down" | "flat"; label: string }
 }
 
-function KpiCard({
-  href,
-  label,
-  value,
-  icon: Icon,
-  headline,
-  detail,
-  trend,
-}: KpiCardProps) {
+const snappyHoverSpring = { stiffness: 600, damping: 45 }
+const sparklineHeight = 48
+const chartTransitionMs = 200
+
+function handleHistoryKey(
+  event: KeyboardEvent<HTMLDivElement>, history: DashboardKpiPoint[],
+  index: number | null, select: (index: number | null, datum: DashboardKpiPoint | null) => void,
+) {
+  const lastIndex = history.length - 1
+  if (lastIndex < 0) return
+  let nextIndex = index ?? lastIndex
+  switch (event.key) {
+    case "ArrowLeft": nextIndex = Math.max(0, nextIndex - 1); break
+    case "ArrowRight": nextIndex = Math.min(lastIndex, nextIndex + 1); break
+    case "Home": nextIndex = 0; break
+    case "End": nextIndex = lastIndex; break
+    case "Escape": select(null, null); return
+    default: return
+  }
+  event.preventDefault()
+  select(nextIndex, history[nextIndex])
+}
+
+function rateTrend(history: DashboardKpiPoint[], index: number) {
+  const current = history[index]?.attendanceRate
+  const previous = history[index - 1]?.attendanceRate
+  if (current == null || previous == null) return undefined
+  const delta = current - previous
+  return {
+    direction: delta > 0.05 ? "up" : delta < -0.05 ? "down" : "flat",
+    label: `${delta > 0 ? "+" : ""}${delta.toFixed(1)} pts`,
+  }
+}
+
+function KpiCard({ data, href, label, metric, icon: Icon, detail }: KpiCardProps) {
+  const hover = useSparklineHover<DashboardKpiPoint>()
+  const point = hover.index === null ? null : data.kpiHistory[hover.index]
+  const selected = point ?? data.kpis
+  const value = selected[metric]
+  const isRate = metric === "attendanceRate"
+  const dateLabel = point ? format(parseISO(point.date), "MMM d") : "Today"
+  const trend = isRate ? rateTrend(data.kpiHistory, hover.index ?? data.kpiHistory.length - 1) : undefined
   const TrendIcon = trend?.direction === "down" ? TrendingDown : TrendingUp
+  const formattedValue = value === null ? "—" : isRate ? formatPercent(value) : formatNumber(value)
 
   return (
-    <Link href={href} aria-label={`View ${label.toLowerCase()}`} className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-      <Card className="@container/card h-full gap-4 transition-colors hover:border-primary/50 hover:bg-muted/30 group-focus-visible:border-primary/50">
-        <CardHeader>
-          <CardDescription className="flex items-center gap-2">
-            <Icon aria-hidden className="size-4" />
-            {label}
+    <Card className="@container/card h-full min-w-0 gap-4">
+      <CardHeader className="gap-3">
+        <div className="flex items-start justify-between gap-2">
+          <CardDescription>
+            <Link href={href} className="-my-3 flex min-h-11 items-center gap-2 rounded-sm underline decoration-muted-foreground/40 underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <Icon aria-hidden className="size-4 shrink-0" />
+              {label}
+            </Link>
           </CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[16rem]/card:text-3xl">
-            {value}
-          </CardTitle>
-          {trend ? (
-            <CardAction>
-              <Badge variant="outline" className="tabular-nums">
-                {trend.direction === "flat" ? null : (
-                  <TrendIcon aria-hidden className="size-3" />
-                )}
+          <span className="shrink-0 text-xs text-muted-foreground">30 days</span>
+        </div>
+        <div aria-live="polite" aria-atomic="true" className="space-y-2">
+          <CardTitle className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-2xl font-semibold tabular-nums @[16rem]/card:text-3xl">
+            {value === null || hover.isHovering ? formattedValue : (
+              <SlidingNumber value={value} decimalPlaces={isRate ? 1 : 0} suffix={isRate ? "%" : undefined} />
+            )}
+            {trend ? (
+              <Badge variant="outline" className="gap-1 text-xs font-medium" title="Compared with previous day">
+                {trend.direction === "flat" ? null : <TrendIcon aria-hidden className="size-3" />}
                 {trend.label}
+                <span className="sr-only"> compared with previous day</span>
               </Badge>
-            </CardAction>
+            ) : null}
+          </CardTitle>
+          <p className="text-xs text-muted-foreground"><time dateTime={point?.date ?? data.today}>{dateLabel}</time></p>
+        </div>
+      </CardHeader>
+      <CardContent className="mt-auto space-y-3">
+        <div
+          role="group"
+          aria-label={`${label}, last 30 days. Use Left and Right arrows to read daily values.`}
+          aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
+          tabIndex={0}
+          className="relative rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+          onKeyDown={event => handleHistoryKey(event, data.kpiHistory, hover.index, hover.sparklineProps.onHoverChange)}
+          onBlur={() => hover.sparklineProps.onHoverChange(null, null)}
+        >
+          <AreaSparkline
+            data={data.kpiHistory}
+            dataKey={metric}
+            height={sparklineHeight}
+            color="var(--chart-1)"
+            fill="gradient"
+            crosshair="gradient"
+            springConfig={snappyHoverSpring}
+            animationDuration={chartTransitionMs}
+            dataTransitionDuration={chartTransitionMs}
+            aria-label={`${label} over the last 30 days`}
+            {...hover.sparklineProps}
+          />
+          {data.kpiHistory.every(point => point[metric] === null) ? (
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">No attendance data</span>
           ) : null}
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1 text-sm">
-          {headline && <p className="line-clamp-1 font-medium">{headline}</p>}
-          <p className="text-muted-foreground text-pretty">{detail}</p>
-          <span className="mt-1 text-xs font-medium text-primary group-hover:underline">View details<span aria-hidden> &rarr;</span></span>
-        </CardFooter>
-      </Card>
-    </Link>
+        </div>
+        <p className="text-xs text-muted-foreground text-pretty">{detail}</p>
+      </CardContent>
+    </Card>
   )
 }
 
-function rateTrend(data: AdminDashboardData) {
-  const daily = data.trend.daily
-  if (daily.length < 2) return undefined
-
-  const current = daily[daily.length - 1].rate
-  const previous = daily[daily.length - 2].rate
-  if (current === null || previous === null) return undefined
-  const delta = current - previous
-  const direction = delta > 0.05 ? "up" : delta < -0.05 ? "down" : "flat"
-  const sign = delta > 0 ? "+" : ""
-
-  return {
-    direction,
-    label: `${sign}${delta.toFixed(1)} pts`,
-  } as const
-}
-
 export function KpiCards({ data }: { data: AdminDashboardData }) {
-  const { kpis } = data
-  const trend = rateTrend(data)
-
   return (
     <section
       aria-label="Attendance summary"
       className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-3 @7xl/main:grid-cols-6"
     >
-      <KpiCard
-        href="/admin/students"
-        label="Active students"
-        value={<SlidingNumber value={kpis.totalStudents} />}
-        icon={UsersRound}
-        detail="Students with an active account."
-      />
-      <KpiCard
-        href={`/admin/attendance?date=${data.today}&status=Attended`}
-        label="Present today"
-        value={<SlidingNumber value={kpis.presentToday} />}
-        icon={UserRoundCheck}
-        headline={`${formatNumber(kpis.lateToday)} arrived late`}
-        detail="Excludes students with calendar exceptions."
-      />
-      <KpiCard
-        href={`/admin/attendance?date=${data.today}&status=Late`}
-        label="Late today"
-        value={<SlidingNumber value={kpis.lateToday} />}
-        icon={Clock4}
-        detail="Late arrivals count as present."
-      />
-      <KpiCard
-        href={`/admin/attendance?date=${data.today}&status=Absent`}
-        label="Absent today"
-        value={<SlidingNumber value={kpis.absentToday} />}
-        icon={UserRoundX}
-        detail="Counts recorded absences only. A missing tap alone does not count."
-      />
-      <KpiCard
-        href={`/admin/attendance?date=${data.today}`}
-        label="Attendance rate"
-        value={kpis.attendanceRate === null ? "—" : <SlidingNumber value={kpis.attendanceRate} decimalPlaces={1} suffix="%" />}
-        icon={TrendingUp}
-        headline="Present / (present + absent)"
-        detail={`${formatNumber(kpis.expectedStudents)} eligible students after calendar exceptions.`}
-        trend={trend}
-      />
-      <KpiCard
-        href="/admin/live-monitoring"
-        label="RFID taps today"
-        value={<SlidingNumber value={kpis.rfidTapsToday} />}
-        icon={ScanLine}
-        detail="Includes time-in and time-out taps."
-      />
+      <KpiCard data={data} href="/admin/students" label="Active students" metric="totalStudents" icon={UsersRound} detail="Current active roster by registration date." />
+      <KpiCard data={data} href={`/admin/attendance?date=${data.today}&status=Attended`} label="Present" metric="presentToday" icon={UserRoundCheck} detail="Includes late arrivals. Excludes calendar exceptions." />
+      <KpiCard data={data} href={`/admin/attendance?date=${data.today}&status=Late`} label="Late" metric="lateToday" icon={Clock4} detail="Late arrivals count as present." />
+      <KpiCard data={data} href={`/admin/attendance?date=${data.today}&status=Absent`} label="Absent" metric="absentToday" icon={UserRoundX} detail="Recorded absences only. Missing taps do not count." />
+      <KpiCard data={data} href={`/admin/attendance?date=${data.today}`} label="Attendance rate" metric="attendanceRate" icon={TrendingUp} detail="Present / (present + absent). Excludes calendar exceptions." />
+      <KpiCard data={data} href="/admin/live-monitoring" label="RFID taps" metric="rfidTapsToday" icon={ScanLine} detail="Includes time-in and time-out taps." />
     </section>
   )
 }

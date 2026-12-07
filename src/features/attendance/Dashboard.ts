@@ -1,6 +1,7 @@
 import { buildDashboardCalendar, type DashboardAttendanceStatus, type CampusAttendanceState } from "@/features/attendance/CalendarDashboard"
 import { summarizeCalendarAttendance, type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
 import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
+import { buildDashboardKpiHistory, buildDashboardKpis, type DashboardKpiPoint } from "@/features/attendance/KpiHistory"
 import {
   format,
   parseISO,
@@ -10,7 +11,7 @@ import {
   subWeeks,
 } from "date-fns"
 
-import { isAttendanceStatus, recordStatus } from "@/features/attendance/Schema"
+import { recordStatus } from "@/features/attendance/Schema"
 import { schoolDateKey } from "@/lib/SchoolTime"
 import {
   fetchAdminDashboardSnapshot,
@@ -83,6 +84,7 @@ export interface AdminDashboardData {
   today: string
   campusStates: CampusAttendanceState[]
   kpis: DashboardKpis
+  kpiHistory: DashboardKpiPoint[]
   trend: TrendSeries
   byProgram: GroupBreakdown[]
   byYearLevel: GroupBreakdown[]
@@ -170,23 +172,13 @@ export function buildAdminDashboardData(
   )
 
   const calendarData = buildDashboardCalendar(students, scopedAttendance, today, calendar)
-  const { counts } = calendarData
-  const currentRecords = todayRecords.filter(record => isAttendanceStatus(record.attendance_status))
-  const timeOutTaps = currentRecords.filter(record => record.time_out).length
   const rfidStatusByStudent = buildRfidStatusMap(cards)
 
   return {
     today,
     campusStates: calendarData.campusStates,
-    kpis: {
-      totalStudents: students.length,
-      presentToday: counts.present,
-      expectedStudents: counts.expectedStudentDays,
-      lateToday: counts.late,
-      absentToday: counts.absent,
-      attendanceRate: counts.rate,
-      rfidTapsToday: currentRecords.length + timeOutTaps,
-    },
+    kpis: buildDashboardKpis(students, todayRecords, today, calendarData.resolve),
+    kpiHistory: buildDashboardKpiHistory(students, scopedAttendance, today, calendarData.resolve),
     trend: calendarData.trend,
     byProgram: buildBreakdown(
       students,

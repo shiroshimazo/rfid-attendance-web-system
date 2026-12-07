@@ -8,9 +8,9 @@ function KpiCardSkeleton() {
         <Skeleton className="h-4 w-28" />
         <Skeleton className="mt-2 h-8 w-20" />
       </CardHeader>
-      <CardContent className="space-y-2">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-4 w-40" />
+      <CardContent className="space-y-3">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-3 w-full" />
       </CardContent>
     </Card>
   )
