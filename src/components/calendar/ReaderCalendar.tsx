@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/Button"
 import { DatePicker } from "@/components/ui/DatePicker"
 import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner"
+import { Skeleton } from "@/components/ui/Skeleton"
 import { EmptyState } from "@/components/EmptyState"
 import { MonthCalendar } from "@/components/calendar/MonthCalendar"
+import { CalendarAnnouncementsSkeleton } from "./StudentCalendarSkeleton"
 import { calendarDate, calendarDateKey, calendarDays, calendarLabels, monthBounds } from "@/features/calendar/AdminView"
 import type { ReaderCalendarPanel } from "@/features/calendar/Reader"
 import type { CalendarEntryRow } from "@/services/calendar/Query"
@@ -78,11 +79,11 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
         {!panel.entries.length && <EmptyState icon={CalendarOff} title="No announcements this month" description={studentView ? "Try another month." : "Choose another month to browse school announcements."} />}
         <p className="text-xs text-muted-foreground">Green: normal event. Red: no classes. Blue: online / manual. Grey: cancelled.{!studentView && " Each date includes announcement titles and status labels."}</p>
       </CardContent></Card>
-      <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{!isDateLoading && <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
+      <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{isDateLoading ? <Skeleton aria-hidden="true" className="my-1 h-3 w-32 motion-reduce:animate-none" /> : <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
         {isDateLoading ? (
           <div role="status" aria-label="Loading announcements">
             <span className="sr-only">Loading announcements</span>
-            <LoadingSpinner className="motion-reduce:animate-none" />
+            <CalendarAnnouncementsSkeleton />
           </div>
         ) : selectedEntries.length ? selectedEntries.map(entry => <Announcement key={entry.id} entry={entry} selectedDate={panel.date} studentView={studentView} />) : <EmptyState icon={CalendarDays} title={studentView ? "No announcements" : "No announcements on this date"} description={studentView ? "Try another date." : "Select another day to see its details."} />}
       </CardContent></Card>
