@@ -16,7 +16,7 @@ import { formatClockTime, formatDateValue, formatNumber } from "@/lib/Format"
 import { MonitoringDateFilter } from "./MonitoringDateFilter"
 import { useMonitoringUpdate } from "./MonitoringUpdateProvider"
 
-const pageSize = 20
+const pageSize = 10
 const emptyFilters: LiveMonitoringFilters = { search: [], tap: "all", program: "all", section: "all" }
 const searchPlaceholder = "Name, student ID, or RFID"
 
