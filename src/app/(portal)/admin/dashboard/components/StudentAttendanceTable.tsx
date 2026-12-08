@@ -7,9 +7,9 @@ import {
   AttendanceStatusBadge,
   RfidStatusBadge,
 } from "@/components/AttendanceStatusBadge"
+import { TablePagination } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
 import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
-import { Button } from "@/components/ui/Button"
 import {
   Card,
   CardContent,
@@ -52,7 +52,7 @@ export function StudentAttendanceTable({
 }) {
   const [query, setQuery] = React.useState<string[]>([])
   const [status, setStatus] = React.useState<StatusFilter>("All")
-  const [visible, setVisible] = React.useState(pageSize)
+  const [page, setPage] = React.useState(1)
 
   const filtered = React.useMemo(() => {
     return students.filter((student) => {
@@ -65,12 +65,11 @@ export function StudentAttendanceTable({
     })
   }, [students, query, status])
 
-  // Any filter change restarts paging so the list never opens mid-way down.
-  React.useEffect(() => {
-    setVisible(pageSize)
-  }, [query, status])
-
-  const rows = filtered.slice(0, visible)
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const currentPage = Math.min(page, pageCount)
+  const start = (currentPage - 1) * pageSize
+  const rows = filtered.slice(start, start + pageSize)
+  const remainingRows = pageCount > 1 ? pageSize - rows.length : 0
 
   return (
     <Card>
@@ -84,12 +83,18 @@ export function StudentAttendanceTable({
             id="student-search"
             label="Search students"
             value={query}
-            onValueChange={setQuery}
+            onValueChange={(value) => {
+              setQuery(value)
+              setPage(1)
+            }}
             placeholder={searchPlaceholder}
           />
           <Select
             value={status}
-            onValueChange={(value) => setStatus(value as StatusFilter)}
+            onValueChange={(value) => {
+              setStatus(value as StatusFilter)
+              setPage(1)
+            }}
           >
             <TableFilterSelect
               aria-label="Filter by attendance status"
@@ -176,6 +181,15 @@ export function StudentAttendanceTable({
                     </TableCell>
                   </TableRow>
                 ))}
+                {remainingRows > 0 ? (
+                  <TableRow
+                    aria-hidden="true"
+                    className="border-0 hover:bg-transparent print:hidden"
+                    style={{ height: `calc(var(--table-row-height) * ${remainingRows})` }}
+                  >
+                    <TableCell colSpan={8} className="p-0" />
+                  </TableRow>
+                ) : null}
               </TableBody>
             </Table>
           </div>
@@ -183,23 +197,20 @@ export function StudentAttendanceTable({
       </CardContent>
 
       {rows.length > 0 ? (
-        <CardFooter className="justify-between gap-3">
+        <CardFooter className="flex-wrap justify-between gap-3 [&_[data-slot=pagination-content]]:flex-wrap">
           <p
             aria-live="polite"
             className="text-sm text-muted-foreground tabular-nums"
           >
-            Showing {formatNumber(rows.length)} of {formatNumber(filtered.length)}{" "}
-            students
+            Showing {formatNumber(start + 1)} to{" "}
+            {formatNumber(start + rows.length)} of{" "}
+            {formatNumber(filtered.length)} students
           </p>
-          {visible < filtered.length ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setVisible((current) => current + pageSize)}
-            >
-              Show more
-            </Button>
-          ) : null}
+          <TablePagination
+            page={currentPage}
+            pageCount={pageCount}
+            onPageChange={setPage}
+          />
         </CardFooter>
       ) : null}
     </Card>

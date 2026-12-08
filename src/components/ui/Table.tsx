@@ -4,7 +4,15 @@ import * as React from "react"
 
 import { cn } from "@/lib/Utils"
 
+const FixedTableLayoutContext = React.createContext(false)
+
+function FixedTableLayout({ children }: { children: React.ReactNode }) {
+  return <FixedTableLayoutContext.Provider value>{children}</FixedTableLayoutContext.Provider>
+}
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const fixedLayout = React.useContext(FixedTableLayoutContext)
+
   return (
     <div
       data-slot="table-container"
@@ -12,6 +20,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
+        data-fixed-layout={fixedLayout || undefined}
         className={cn("w-full caption-bottom text-sm tabular-nums", className)}
         {...props}
       />
@@ -78,7 +87,9 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({ className, children, ...props }: React.ComponentProps<"td">) {
+  const fixedLayout = React.useContext(FixedTableLayoutContext)
+
   return (
     <td
       data-slot="table-cell"
@@ -87,7 +98,9 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
         className
       )}
       {...props}
-    />
+    >
+      {fixedLayout && !props.colSpan ? <div data-slot="table-cell-content">{children}</div> : children}
+    </td>
   )
 }
 
@@ -105,6 +118,7 @@ function TableCaption({
 }
 
 export {
+  FixedTableLayout,
   Table,
   TableHeader,
   TableBody,

@@ -222,6 +222,31 @@
   }
 }
 
+@layer components {
+  @media screen {
+    [data-fixed-layout] {
+      @apply table-fixed;
+      --table-row-height: --spacing(18);
+    }
+
+    [data-fixed-layout] > thead > tr > th {
+      @apply w-32 whitespace-normal;
+    }
+
+    [data-fixed-layout] > thead > tr > th button {
+      @apply h-auto min-h-8 max-w-full whitespace-normal text-left;
+    }
+
+    [data-fixed-layout] > tbody > tr:has(> td > [data-slot="table-cell-content"]) {
+      height: var(--table-row-height);
+    }
+
+    [data-fixed-layout] > tbody > tr > td > [data-slot="table-cell-content"] {
+      @apply -m-1 max-h-14 overflow-auto p-1 whitespace-normal wrap-anywhere;
+    }
+  }
+}
+
 .student-portal-content :is([data-slot="input"], [data-slot="textarea"], input[data-slot="form-control"], textarea[data-slot="form-control"], [data-slot="tag-input-control"]):is(:focus, :focus-within),
 .teacher-form :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within) {
   box-shadow: none;

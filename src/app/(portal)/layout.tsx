@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/AppSidebar"
 import { SiteHeader } from "@/components/SiteHeader"
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/Sidebar"
+import { FixedTableLayout } from "@/components/ui/Table"
 import { requireCurrentAccount } from "@/features/auth/Server"
 
 import { ReportQueryProvider } from "@/features/reports/ReportQueryProvider"
@@ -38,5 +39,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
       </SidebarInset>
     </SidebarProvider>
   )
-  return account.role === "admin" ? <ReportQueryProvider key={account.id}>{portal}</ReportQueryProvider> : portal
+  return account.role === "admin"
+    ? <ReportQueryProvider key={account.id}><FixedTableLayout>{portal}</FixedTableLayout></ReportQueryProvider>
+    : portal
 }
