@@ -882,12 +882,13 @@ function LineOrAreaPaths({
     () => buildSparklineLinePath(layout.points, curve),
     [layout, curve]
   );
+  const areaBaselineY = height - padding.bottom;
   const areaPath = useMemo(
     () =>
       variant === "area"
-        ? buildSparklineAreaPath(layout.points, curve, layout.baselineY)
+        ? buildSparklineAreaPath(layout.points, curve, areaBaselineY)
         : "",
-    [variant, layout, curve]
+    [variant, layout, curve, areaBaselineY]
   );
 
   const areaRef = useRef<SVGPathElement>(null);
@@ -898,7 +899,7 @@ function LineOrAreaPaths({
     );
     areaRef.current?.setAttribute(
       "d",
-      buildSparklineAreaPath(frame.points, curve, frame.baselineY)
+      buildSparklineAreaPath(frame.points, curve, areaBaselineY)
     );
   });
 

@@ -40,7 +40,11 @@ export function buildDashboardKpiHistory(
   resolve: CalendarAttendanceResolver,
 ): DashboardKpiPoint[] {
   const end = parseISO(today)
-  const dates = eachDayOfInterval({ start: subDays(end, historyDays - 1), end })
+  const registrations = new Map(students.map(student => [student.id, schoolDateKey(new Date(student.created_at))]))
+  const firstRegistration = [...registrations.values()].reduce((first, date) => date < first ? date : first, today)
+  const windowStart = format(subDays(end, historyDays - 1), "yyyy-MM-dd")
+  const start = parseISO(firstRegistration > windowStart ? firstRegistration : windowStart)
+  const dates = eachDayOfInterval({ start, end })
   const byDate = new Map<string, AttendanceRow[]>()
   for (const record of attendance) {
     const records = byDate.get(record.attendance_date) ?? []
@@ -48,7 +52,6 @@ export function buildDashboardKpiHistory(
     byDate.set(record.attendance_date, records)
   }
   // History describes today's active roster, not past activation/archive changes.
-  const registrations = new Map(students.map(student => [student.id, schoolDateKey(new Date(student.created_at))]))
   return dates.map(day => {
     const date = format(day, "yyyy-MM-dd")
     const roster = students.filter(student => registrations.get(student.id)! <= date)
