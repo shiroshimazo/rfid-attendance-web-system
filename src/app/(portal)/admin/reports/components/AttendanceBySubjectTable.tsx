@@ -75,7 +75,7 @@ export function AttendanceBySubjectTable({ range }: { range: ReportsRange }) {
         }} />
       </div>
       <div className="rounded-lg border">
-        <Table>
+        <Table className="table-auto [&_th]:w-auto [&_th]:whitespace-normal [&_th]:wrap-anywhere [&_td]:whitespace-normal [&_td]:wrap-anywhere [&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
           <TableHeader><TableRow>
             <TableHead>Date and time</TableHead>
             <TableHead>Subject and teacher</TableHead>
