@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import { Loader2, ScanLine } from "lucide-react"
 import { EmptyState } from "@/components/EmptyState"
-import { TablePagination } from "@/components/DataTable"
+import { TablePageSpacer, TablePagination } from "@/components/DataTable"
 import { TableFilterSelect, TableSearch, tableFilterClassName } from "@/components/TableFilters"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/Card"
@@ -35,6 +35,7 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
   const currentPage = Math.min(page, pageCount)
   const start = (currentPage - 1) * pageSize
   const visible = filtered.slice(start, start + pageSize)
+  const remainingRows = pageCount > 1 ? pageSize - visible.length : 0
   const filtersActive = filters.search.length > 0 || filters.tap !== "all" || filters.program !== "all" || filters.section !== "all"
   function updateFilters(patch: Partial<LiveMonitoringFilters>) {
     setFilters(current => ({ ...current, ...patch }))
@@ -118,12 +119,13 @@ export function MonitoringTable({ rows, from, to }: { rows: LiveMonitoringRow[];
                   <TableCell className="px-3 tabular-nums">{formatClockTime(row.timeIn)}</TableCell>
                   <TableCell className="px-3 tabular-nums">{row.timeOut ? formatClockTime(row.timeOut) : <span className="text-muted-foreground">Awaiting time out</span>}</TableCell>
                 </TableRow>)}
+                {!isPending && <TablePageSpacer emptyRows={remainingRows} columnCount={7} />}
               </TableBody>
             </Table>
           </div>
         )}
       </CardContent>
-      <CardFooter className="flex-wrap justify-between gap-3">
+      <CardFooter className="flex-wrap justify-between gap-3 [&_[data-slot=pagination-content]]:flex-wrap">
         <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
           {filtered.length ? `Showing ${formatNumber(start + 1)}–${formatNumber(start + visible.length)} of ${formatNumber(filtered.length)} students` : "0 students"}
         </p>

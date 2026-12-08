@@ -49,7 +49,7 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <KpiCards kpis={data.kpis} readableDate={readableDate} />
+      <KpiCards kpiHistory={data.kpiHistory} />
       <AttendanceTable
         rows={data.rows}
         readableDate={query.fromDate && query.fromDate !== data.date ? `${readableDateOf(query.fromDate)} to ${readableDate}` : readableDate}

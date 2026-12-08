@@ -12,7 +12,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/Pagination"
-import { TableHead } from "@/components/ui/Table"
+import { TableCell, TableHead, TableRow } from "@/components/ui/Table"
 
 export type SortDirection = "asc" | "desc"
 
@@ -94,6 +94,20 @@ export function SortableHeader<TColumn extends string>({
         </span>
       </Button>
     </TableHead>
+  )
+}
+
+export function TablePageSpacer({ emptyRows, columnCount }: { emptyRows: number; columnCount: number }) {
+  if (emptyRows <= 0) return null
+
+  return (
+    <TableRow
+      aria-hidden="true"
+      className="border-0 hover:bg-transparent print:hidden"
+      style={{ height: `calc(var(--table-row-height) * ${emptyRows})` }}
+    >
+      <TableCell colSpan={columnCount} className="p-0" />
+    </TableRow>
   )
 }
 

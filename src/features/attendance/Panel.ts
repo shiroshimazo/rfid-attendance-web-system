@@ -27,6 +27,11 @@ export interface AttendancePanelKpis {
   expectedStudents: number
 }
 
+export interface AttendancePanelKpiPoint {
+  date: string
+  kpis: AttendancePanelKpis
+}
+
 export interface AttendancePanelRow {
   date: string
   id: number
@@ -52,6 +57,7 @@ export interface AttendancePanelData {
   date: string
   query: AttendancePanelQuery
   kpis: AttendancePanelKpis
+  kpiHistory: AttendancePanelKpiPoint[]
   rows: AttendancePanelRow[]
   cohortSize: number
   options: AttendancePanelOptions
@@ -68,6 +74,26 @@ function distinctSorted(values: string[]) {
   )
 }
 
+function summarizePanelRows(rows: AttendancePanelRow[]): AttendancePanelKpis {
+  const counts = new Map<AttendanceDisplayStatus, number>()
+  for (const { status } of rows) {
+    counts.set(status, (counts.get(status) ?? 0) + 1)
+  }
+  const late = counts.get("Late") ?? 0
+  const noClasses = counts.get("NoClasses") ?? 0
+  const onlineManual = counts.get("OnlineManual") ?? 0
+  return {
+    totalStudents: rows.length,
+    present: (counts.get("Present") ?? 0) + late,
+    late,
+    absent: counts.get("Absent") ?? 0,
+    noRecord: counts.get("NoRecord") ?? 0,
+    noClasses,
+    onlineManual,
+    expectedStudents: rows.length - noClasses - onlineManual,
+  }
+}
+
 export function buildAttendancePanelData(
   snapshot: AttendancePanelSnapshot,
   date: string,
@@ -78,54 +104,44 @@ export function buildAttendancePanelData(
 
   const records = new Map(attendance.map(record => [`${record.attendance_date}:${record.student_id}`, record]))
   const days = eachDayOfInterval({ start: parseISO(query.fromDate ?? date), end: parseISO(date) }).map(toDateKey)
-  const rows = days.reverse().flatMap(day => students.map((student): AttendancePanelRow => {
-    const record = records.get(`${day}:${student.id}`)
-    const state = resolve(student.id, student.campus, day)
+  const kpiHistory: AttendancePanelKpiPoint[] = []
+  const rows = days.reverse().flatMap(day => {
+    const dailyRows = students.map((student): AttendancePanelRow => {
+      const record = records.get(`${day}:${student.id}`)
+      const state = resolve(student.id, student.campus, day)
 
-    return {
-      date: day,
-      id: student.id,
-      studentId: student.student_id,
-      name: student.full_name,
-      programCode: student.program?.program_code ?? "—",
-      programName: student.program?.program_name ?? "Unknown program",
-      yearLevel: student.year_level,
-      section: student.section,
-      campus: state.campus,
-      status: state.status !== "Normal" ? state.status : record ? recordStatus(record.attendance_status) : "NoRecord",
-      timeIn: record?.time_in ?? null,
-      timeOut: record?.time_out ?? null,
-    }
-  }))
-
-  const cohort = rows.filter(row => row.date === date)
-  const totalStudents = cohort.length
-  const present = cohort.filter((row) => isAttended(row.status)).length
-  const late = cohort.filter((row) => row.status === "Late").length
-  const absent = cohort.filter((row) => row.status === "Absent").length
-  const noRecord = cohort.filter((row) => row.status === "NoRecord").length
-  const noClasses = cohort.filter(row => row.status === "NoClasses").length
-  const onlineManual = cohort.filter(row => row.status === "OnlineManual").length
+      return {
+        date: day,
+        id: student.id,
+        studentId: student.student_id,
+        name: student.full_name,
+        programCode: student.program?.program_code ?? "—",
+        programName: student.program?.program_name ?? "Unknown program",
+        yearLevel: student.year_level,
+        section: student.section,
+        campus: state.campus,
+        status: state.status !== "Normal" ? state.status : record ? recordStatus(record.attendance_status) : "NoRecord",
+        timeIn: record?.time_in ?? null,
+        timeOut: record?.time_out ?? null,
+      }
+    })
+    kpiHistory.push({ date: day, kpis: summarizePanelRows(dailyRows) })
+    return dailyRows
+  })
+  const kpis = kpiHistory.find(point => point.date === date)?.kpis ?? summarizePanelRows([])
 
   return {
     date,
     query: { ...query, date },
-    kpis: {
-      totalStudents,
-      present,
-      late,
-      absent,
-      noRecord,
-      noClasses, onlineManual,
-      expectedStudents: cohort.length - noClasses - onlineManual,
-    },
+    kpis,
+    kpiHistory: kpiHistory.reverse(),
     rows:
       query.status === "all"
         ? rows
         : rows.filter((row) =>
             query.status === "Attended" ? isAttended(row.status) : row.status === query.status
           ),
-    cohortSize: totalStudents,
+    cohortSize: kpis.totalStudents,
     options: {
       programs: programs.map((program) => ({
         id: program.id,

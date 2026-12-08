@@ -11,10 +11,14 @@
             "id": "2002141ff3c1e666",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "README.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "README"
             }
           }
         ]
@@ -186,9 +190,9 @@
   },
   "active": "2002141ff3c1e666",
   "lastOpenFiles": [
-    "00-README.md",
-    "01- Introduction.md",
     "07 - Validation Rules.md",
+    "01- Introduction.md",
+    "00-README.md",
     "AGENTS.md",
     "README.md",
     "09 - Data Presentation Rules.md",

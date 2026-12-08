@@ -5,11 +5,14 @@ function KpiCardSkeleton() {
   return (
     <Card className="@container/card min-w-0 gap-4">
       <CardHeader>
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="mt-2 h-8 w-20" />
+        <div className="flex h-10 items-center justify-between gap-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-3 w-12" />
+        </div>
+        <Skeleton className="h-9 w-20" />
       </CardHeader>
       <CardContent>
-        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-12 w-full" />
       </CardContent>
     </Card>
   )

@@ -7,7 +7,7 @@ import {
   AttendanceStatusBadge,
   RfidStatusBadge,
 } from "@/components/AttendanceStatusBadge"
-import { TablePagination } from "@/components/DataTable"
+import { TablePageSpacer, TablePagination } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
 import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import {
@@ -181,15 +181,7 @@ export function StudentAttendanceTable({
                     </TableCell>
                   </TableRow>
                 ))}
-                {remainingRows > 0 ? (
-                  <TableRow
-                    aria-hidden="true"
-                    className="border-0 hover:bg-transparent print:hidden"
-                    style={{ height: `calc(var(--table-row-height) * ${remainingRows})` }}
-                  >
-                    <TableCell colSpan={8} className="p-0" />
-                  </TableRow>
-                ) : null}
+                <TablePageSpacer emptyRows={remainingRows} columnCount={8} />
               </TableBody>
             </Table>
           </div>
