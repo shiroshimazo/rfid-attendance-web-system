@@ -48,3 +48,12 @@ export const editSubjectScheduleSchema = z.object({
   expectedStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?$/),
   expectedEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?$/),
 }).refine(value => value.end > value.start, "End time must be after start time")
+
+export const studentSubjectsSchema = z.object({
+  studentId: id,
+  changes: z.array(z.object({
+    scheduleId: id,
+    expectedVersion: subjectEnrollmentSchema.shape.expectedVersion,
+    enrolled: z.boolean(),
+  })).min(1).refine(rows => new Set(rows.map(row => row.scheduleId)).size === rows.length),
+})

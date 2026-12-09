@@ -2,15 +2,17 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { Eye, MoreHorizontal, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/AlertDialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/DropdownMenu"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
 import { publishCalendarEntryAction, republishCalendarEntryAction, cancelCalendarEntryAction, deleteCalendarDraftAction, previewCalendarRecipientsAction } from "@/features/calendar/Actions"
 import { calendarLifecycleOptions } from "@/features/calendar/Form"
 import { calendarLabels } from "@/features/calendar/AdminView"
 import type { CalendarEntryRow, RecipientCountRow } from "@/services/calendar/Query"
 import { EntryFormDialog } from "./EntryFormDialog"
-import { RecipientPreview } from "./DeliveryControls"
+import { loadRecipientPreview, RecipientPreviewResultDialog } from "./DeliveryControls"
 
 const operations = {
   publish: { label: "Publish", action: publishCalendarEntryAction },
@@ -20,15 +22,29 @@ const operations = {
 }
 
 export function EntryActions({ entry, today, campuses }: { entry: CalendarEntryRow; today: string; campuses: string[] }) {
-  return <div role="group" className="flex flex-wrap gap-2" aria-label={`Actions for ${entry.title}`}>
+  const options = calendarLifecycleOptions(entry)
+  const [deleteOpen, setDeleteOpen] = React.useState(false)
+  const [previewResult, setPreviewResult] = React.useState<{ message: string; failed: boolean } | null>(null)
+  const hasDelete = options.some(option => option === "delete")
+  return <div role="group" className="flex flex-wrap items-center gap-2" aria-label={`Actions for ${entry.title}`}>
     <EntryFormDialog entry={entry} date={entry.starts_on} today={today} campuses={campuses} />
-    <RecipientPreview entryId={entry.id} />
-    {calendarLifecycleOptions(entry).map(operation => <LifecycleDialog key={operation} operation={operation} entry={entry} today={today} />)}
+    {options.filter(operation => operation !== "delete").map(operation => <LifecycleDialog key={operation} operation={operation} entry={entry} today={today} />)}
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`More actions for ${entry.title}`}><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel className="max-w-64 truncate">{entry.title}</DropdownMenuLabel>
+        <DropdownMenuItem aria-label={`Preview recipients: ${entry.title}`} onSelect={async () => setPreviewResult(await loadRecipientPreview(entry.id))}><Eye aria-hidden />Preview recipients</DropdownMenuItem>
+        {hasDelete ? <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" aria-label={`Delete draft: ${entry.title}`} onSelect={() => setDeleteOpen(true)}><Trash2 aria-hidden />Delete draft</DropdownMenuItem></> : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+    {previewResult ? <RecipientPreviewResultDialog result={previewResult} onClose={() => setPreviewResult(null)} /> : null}
+    {hasDelete ? <LifecycleDialog operation="delete" entry={entry} today={today} open={deleteOpen} onOpenChange={setDeleteOpen} /> : null}
   </div>
 }
 
-function LifecycleDialog({ operation, entry, today }: { operation: keyof typeof operations; entry: CalendarEntryRow; today: string }) {
-  const [open, setOpen] = React.useState(false)
+function LifecycleDialog({ operation, entry, today, open: controlledOpen, onOpenChange }: { operation: keyof typeof operations; entry: CalendarEntryRow; today: string; open?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const open = controlledOpen ?? internalOpen
   const [pending, setPending] = React.useState(false)
   const [preview, setPreview] = React.useState<RecipientCountRow | null>(null)
   const [error, setError] = React.useState("")
@@ -51,12 +67,18 @@ function LifecycleDialog({ operation, entry, today }: { operation: keyof typeof 
 
   function changeOpen(value: boolean) {
     if (pending) return
-    setOpen(value); setError(""); setPreview(null)
+    if (controlledOpen === undefined) setInternalOpen(value)
+    onOpenChange?.(value); setError(""); setPreview(null)
     if (value && publishing && !blockedByDate) void loadPreview()
     else previewRequest.current++
   }
 
-  async function confirm(event: React.MouseEvent<HTMLButtonElement>) {
+  function closeDialog() {
+    if (controlledOpen === undefined) setInternalOpen(false)
+    onOpenChange?.(false)
+  }
+
+  async function confirmLifecycle(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
     if (pending || blockedByDate || (publishing && !preview)) return
     setPending(true); setError("")
@@ -64,13 +86,13 @@ function LifecycleDialog({ operation, entry, today }: { operation: keyof typeof 
       const result = await action(entry.id)
       if (!result.ok) { setError(result.message); return }
       gooeyToast.success(result.message)
-      setOpen(false); router.refresh()
+      closeDialog(); router.refresh()
     } catch { setError("Result unknown. Check the announcement before retrying.") }
     finally { setPending(false) }
   }
 
   return <AlertDialog open={open} onOpenChange={changeOpen}>
-    <AlertDialogTrigger asChild><Button size="sm" variant="outline" aria-label={`${label}: ${entry.title}`}>{label}</Button></AlertDialogTrigger>
+    {controlledOpen === undefined ? <AlertDialogTrigger asChild><Button size="sm" variant="outline" aria-label={`${label}: ${entry.title}`}>{label}</Button></AlertDialogTrigger> : null}
     <AlertDialogContent className="max-h-[90svh] overflow-y-auto" onEscapeKeyDown={event => { if (pending) event.preventDefault() }}>
       <AlertDialogHeader><AlertDialogTitle>{label}?</AlertDialogTitle><AlertDialogDescription>
         {operation === "delete" ? "This permanently deletes this never-published draft. This cannot be undone." : operation === "cancel" ? "Cancel today’s and future attendance exceptions and notify recipients. RFID taps and SMS records stay unchanged." : "Publish the announcement and email eligible teachers and students. Admins receive no email."}
@@ -85,7 +107,7 @@ function LifecycleDialog({ operation, entry, today }: { operation: keyof typeof 
         {error && <p role="alert" className="text-destructive">{error}</p>}
         {publishing && error && !preview && <Button variant="outline" type="button" onClick={() => void loadPreview()}>Retry recipient preview</Button>}
       </div>
-      <AlertDialogFooter><AlertDialogCancel disabled={pending}>Go back</AlertDialogCancel><AlertDialogAction variant={operation === "delete" || operation === "cancel" ? "destructive" : "default"} disabled={pending || blockedByDate || (publishing && !preview)} onClick={confirm}>{pending ? "Working…" : label}</AlertDialogAction></AlertDialogFooter>
+      <AlertDialogFooter><AlertDialogCancel disabled={pending}>Go back</AlertDialogCancel><AlertDialogAction variant={operation === "delete" || operation === "cancel" ? "destructive" : "default"} disabled={pending || blockedByDate || (publishing && !preview)} onClick={confirmLifecycle}>{pending ? "Working…" : label}</AlertDialogAction></AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
 }

@@ -5,10 +5,10 @@ import { auditActivity } from "@/services/audit/Log"
 import { revalidatePath } from "next/cache"
 import { requireRole } from "@/features/auth/Server"
 import { createServerSupabaseClient } from "@/services/supabase/Server"
-import { confirmSubjectSchema, createSubjectScheduleSchema, editSubjectScheduleSchema, subjectEnrollmentSchema, subjectScheduleIdSchema } from "@/features/subject-attendance/Schema"
+import { studentSubjectsSchema, confirmSubjectSchema, createSubjectScheduleSchema, editSubjectScheduleSchema, subjectEnrollmentSchema, subjectScheduleIdSchema } from "@/features/subject-attendance/Schema"
 
 function refreshSubjectViews() {
-  for (const path of ["/admin/archives", "/admin/schedules/subject-schedules", "/admin/schedules/student-subject-enrollment", "/admin/dashboard", "/admin/attendance", "/admin/reports", "/teacher/dashboard", "/teacher/attendance", "/teacher/reports", "/student/dashboard", "/student/my-attendance"]) revalidatePath(path)
+  for (const path of ["/admin/archives", "/admin/schedules/subject-schedules", "/admin/schedules/student-subject-enrollment", "/admin/dashboard", "/admin/attendance", "/admin/reports", "/teacher/dashboard", "/teacher/attendance", "/teacher/reports", "/student/dashboard", "/student/my-attendance", "/student/current-enrollment"]) revalidatePath(path)
 }
 
 export async function confirmSubjectAction(input: unknown) {
@@ -92,5 +92,22 @@ export async function editSubjectScheduleAction(input: unknown) {
       : error.message }
     refreshSubjectViews()
     return { ok: true, message: "Schedule time updated; existing attendance confirmations retained." }
+  })
+}
+
+export async function saveStudentSubjectsAction(input: unknown) {
+  return auditActivity("save_student_subjects", "subject_attendance", async () => {
+    await requireRole("admin")
+    const parsed = studentSubjectsSchema.safeParse(input)
+    if (!parsed.success) return { ok: false, message: "Choose a student and valid subject sessions." }
+    const supabase = await createServerSupabaseClient()
+    const { error } = await supabase.rpc("save_student_subjects", {
+      p_student_id: parsed.data.studentId, p_changes: parsed.data.changes,
+    })
+    if (error) return { ok: false, message: error.code === "40001"
+      ? "Enrollment changed. Reopen the student and review the latest sessions."
+      : "Could not save subjects. Refresh and try again." }
+    refreshSubjectViews()
+    return { ok: true, message: "Student subjects saved." }
   })
 }

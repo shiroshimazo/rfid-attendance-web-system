@@ -5,6 +5,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
 import { Button } from "@/components/ui/Button"
+import { StudentEnrollmentDirectory } from "./StudentEnrollmentDirectory"
 import { Label } from "@/components/ui/Label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
@@ -16,23 +17,30 @@ import { matchesAnySearchTag } from "@/lib/SearchTags"
 export function SubjectEnrollmentEditor({ schedules, students, enrollments }: {
   schedules: SubjectSchedule[]; students: SubjectStudent[]; enrollments: SubjectEnrollment[]
 }) {
+  const [mode, setMode] = useState("student")
   const [selected, setSelected] = useState("")
   const schedule = schedules.find(row => String(row.id) === selected && row.status === "active")
   return <Card>
     <CardHeader>
       <CardTitle>Student subject enrollment</CardTitle>
-      <CardDescription>Choose students for each subject session. Students appear on the teacher’s attendance sheet without RFID taps. New sessions have no enrolled students.</CardDescription>
+      <CardDescription>Choose students for each subject session. Students appear on the teacherâ€™s attendance sheet without RFID taps. New sessions have no enrolled students.</CardDescription>
     </CardHeader>
     <CardContent className="space-y-4">
+      <Label htmlFor="enrollment-mode">Manage enrollment by</Label>
+      <TableNativeSelect id="enrollment-mode" value={mode} onChange={e => setMode(e.target.value)}>
+        <option value="student">Student</option><option value="session">Subject session</option>
+      </TableNativeSelect>
+      {mode === "student" ? <StudentEnrollmentDirectory students={students} schedules={schedules} enrollments={enrollments} /> : <>
       <Label htmlFor="enrollment-schedule">Subject session</Label>
       <TableNativeSelect id="enrollment-schedule" value={selected} onChange={e => setSelected(e.target.value)}>
         <option value="">Select a subject session</option>
         {schedules.filter(row => row.status === "active").map(row => <option key={row.id} value={row.id}>
-          {row.course?.course_code} · {row.teacher?.full_name} · {row.section} · {row.campus} · {weekdayLabel(row.day_of_week)} · {row.time_start}
+          {row.course?.course_code} Â· {row.teacher?.full_name} Â· {row.section} Â· {row.campus} Â· {weekdayLabel(row.day_of_week)} Â· {row.time_start}
         </option>)}
       </TableNativeSelect>
       {schedule ? <EnrollmentForm key={`${schedule.id}:${schedule.roster_version}`} schedule={schedule} students={students} enrollments={enrollments} />
         : <p className="text-sm text-muted-foreground">Select a subject session to manage enrollment.</p>}
+      </>}
     </CardContent>
   </Card>
 }
@@ -74,13 +82,13 @@ function EnrollmentForm({ schedule, students, enrollments }: {
             }} />
           </label></TableCell>
           <TableCell>{student.full_name}<br /><span className="text-xs text-muted-foreground">{student.student_id}</span></TableCell>
-          <TableCell>{student.year_level} · {student.section}<br />{student.campus}</TableCell>
+          <TableCell>{student.year_level} Â· {student.section}<br />{student.campus}</TableCell>
         </TableRow>)}
         {!filtered.length && <TableRow><TableCell colSpan={3}>No matching active students.</TableCell></TableRow>}</TableBody>
       </Table>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button disabled={pending} onClick={save}>{pending ? "Saving enrollment…" : "Save enrollment"}</Button>
+      <Button disabled={pending} onClick={save}>{pending ? "Saving enrollmentâ€¦" : "Save enrollment"}</Button>
       <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
     </div>
   </div>

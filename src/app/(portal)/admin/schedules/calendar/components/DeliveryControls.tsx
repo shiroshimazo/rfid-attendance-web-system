@@ -66,18 +66,20 @@ export function DeliveryRetryMenu({ id, batchId, today }: { id: number; batchId:
   </>
 }
 
-export function RecipientPreview({ entryId }: { entryId: number }) {
-  const [message, setMessage] = React.useState("")
-  const [pending, setPending] = React.useState(false)
-  const [failed, setFailed] = React.useState(false)
-  async function preview() {
-    setPending(true); setMessage(""); setFailed(false)
-    try {
-      const result = await previewCalendarRecipientsAction(entryId)
-      setFailed(!result.ok)
-      setMessage(result.recipients ? `${result.recipients.total} recipients: ${result.recipients.teacher_count} teachers, ${result.recipients.student_count} students. Admins excluded. Counts may change before publication.` : result.message)
-    } catch { setFailed(true); setMessage("Recipients could not be loaded. Try again.") }
-    finally { setPending(false) }
-  }
-  return <div className="space-y-2"><Button size="sm" variant="outline" disabled={pending} onClick={preview}>{pending ? "Loading recipients…" : "Preview recipients"}</Button>{message && <p role={failed ? "alert" : "status"} className="max-w-sm text-sm">{message}</p>}</div>
+export async function loadRecipientPreview(entryId: number): Promise<{ message: string; failed: boolean }> {
+  try {
+    const result = await previewCalendarRecipientsAction(entryId)
+    return result.recipients
+      ? { message: `${result.recipients.total} recipients: ${result.recipients.teacher_count} teachers, ${result.recipients.student_count} students. Admins excluded. Counts may change before publication.`, failed: false }
+      : { message: result.message, failed: true }
+  } catch { return { message: "Recipients could not be loaded. Try again.", failed: true } }
+}
+
+export function RecipientPreviewResultDialog({ result, onClose }: { result: { message: string; failed: boolean }; onClose: () => void }) {
+  return <Dialog open onOpenChange={open => { if (!open) onClose() }}>
+    <DialogContent>
+      <DialogHeader><DialogTitle>Preview recipients</DialogTitle><DialogDescription className={result.failed ? "text-destructive" : undefined}>{result.message}</DialogDescription></DialogHeader>
+      <DialogFooter><Button variant="outline" onClick={onClose}>Close</Button></DialogFooter>
+    </DialogContent>
+  </Dialog>
 }
