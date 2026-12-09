@@ -1,4 +1,4 @@
-import { eachDayOfInterval, parseISO } from "date-fns"
+import { eachDayOfInterval, parseISO, subDays } from "date-fns"
 import { createCalendarAttendanceResolver, type CalendarAttendanceInputs } from "@/features/calendar/AttendanceState"
 import { fetchCalendarAttendanceState } from "@/services/calendar/AttendanceState"
 import type { AttendanceDisplayStatus } from "@/features/attendance/Status"
@@ -94,6 +94,13 @@ function summarizePanelRows(rows: AttendancePanelRow[]): AttendancePanelKpis {
   }
 }
 
+const kpiHistoryDays = 30
+
+function getPanelDates(date: string, fromDate = date) {
+  const historyStart = toDateKey(subDays(parseISO(date), kpiHistoryDays - 1))
+  return { historyStart, readStart: fromDate < historyStart ? fromDate : historyStart }
+}
+
 export function buildAttendancePanelData(
   snapshot: AttendancePanelSnapshot,
   date: string,
@@ -103,7 +110,9 @@ export function buildAttendancePanelData(
   const resolve = createCalendarAttendanceResolver({ today: calendar?.today ?? date, effectiveDays: calendar?.effectiveDays ?? [], marks: calendar?.marks ?? [] })
 
   const records = new Map(attendance.map(record => [`${record.attendance_date}:${record.student_id}`, record]))
-  const days = eachDayOfInterval({ start: parseISO(query.fromDate ?? date), end: parseISO(date) }).map(toDateKey)
+  const tableStart = query.fromDate ?? date
+  const { historyStart, readStart } = getPanelDates(date, tableStart)
+  const days = eachDayOfInterval({ start: parseISO(readStart), end: parseISO(date) }).map(toDateKey)
   const kpiHistory: AttendancePanelKpiPoint[] = []
   const rows = days.reverse().flatMap(day => {
     const dailyRows = students.map((student): AttendancePanelRow => {
@@ -125,8 +134,8 @@ export function buildAttendancePanelData(
         timeOut: record?.time_out ?? null,
       }
     })
-    kpiHistory.push({ date: day, kpis: summarizePanelRows(dailyRows) })
-    return dailyRows
+    if (day >= historyStart) kpiHistory.push({ date: day, kpis: summarizePanelRows(dailyRows) })
+    return day >= tableStart ? dailyRows : []
   })
   const kpis = kpiHistory.find(point => point.date === date)?.kpis ?? summarizePanelRows([])
 
@@ -167,6 +176,10 @@ export async function getAttendancePanelData(
   const from = query.fromDate ?? query.date
   const rangeError = attendanceRangeError(parseISO(from), parseISO(query.date))
   if (rangeError) throw new Error(rangeError)
-  const [snapshot, calendar] = await Promise.all([fetchAttendancePanelSnapshot(query), fetchCalendarAttendanceState(from, query.date, now)])
+  const { readStart } = getPanelDates(query.date, from)
+  const [snapshot, calendar] = await Promise.all([
+    fetchAttendancePanelSnapshot(query, readStart),
+    fetchCalendarAttendanceState(readStart, query.date, now),
+  ])
   return buildAttendancePanelData(snapshot, query.date, calendar)
 }

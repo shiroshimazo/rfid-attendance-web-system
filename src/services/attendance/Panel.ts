@@ -121,7 +121,8 @@ function resolveQuery(filters: AttendancePanelFilters): AttendancePanelQuery {
 }
 
 export async function fetchAttendancePanelSnapshot(
-  filters: AttendancePanelFilters
+  filters: AttendancePanelFilters,
+  readStart: string,
 ): Promise<AttendancePanelSnapshot> {
   const query = resolveQuery(filters)
   const conditions = toSearchConditions(query.search)
@@ -158,7 +159,7 @@ export async function fetchAttendancePanelSnapshot(
         .select(
           "student_id, attendance_date, time_in, time_out, attendance_status"
         )
-        .gte("attendance_date", query.fromDate ?? query.date)
+        .gte("attendance_date", readStart)
         .lte("attendance_date", query.date)
         .order("attendance_date", { ascending: true })
         .order("student_id", { ascending: true })

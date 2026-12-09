@@ -113,7 +113,7 @@ function KpiCard({
           onBlur={() => sparklineProps.onHoverChange(null, null)}
         >
           <AreaSparkline
-            data={history.length === 1 ? [latest, latest] : history}
+            data={history}
             dataKey={entry => entry.kpis[metric]}
             height={sparklineHeight}
             color="var(--chart-1)"
@@ -125,7 +125,7 @@ function KpiCard({
             showHighlight={false}
             animationDuration={chartTransitionMs}
             dataTransitionDuration={chartTransitionMs}
-            aria-label={`${label} for the selected date range`}
+            aria-label={`${label} over the last ${periodLabel}`}
             {...sparklineProps}
           />
         </div>
