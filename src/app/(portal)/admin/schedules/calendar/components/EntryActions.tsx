@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Eye, MoreHorizontal, Trash2 } from "lucide-react"
+import { Ban, Eye, MoreHorizontal, Pencil, RotateCcw, Send, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/AlertDialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/DropdownMenu"
@@ -23,22 +23,29 @@ const operations = {
 
 export function EntryActions({ entry, today, campuses }: { entry: CalendarEntryRow; today: string; campuses: string[] }) {
   const options = calendarLifecycleOptions(entry)
-  const [deleteOpen, setDeleteOpen] = React.useState(false)
+  const [editOpen, setEditOpen] = React.useState(false)
+  const [lifecycleOperation, setLifecycleOperation] = React.useState<keyof typeof operations | null>(null)
   const [previewResult, setPreviewResult] = React.useState<{ message: string; failed: boolean } | null>(null)
+  const primaryOperation = options.find(operation => operation !== "delete")
   const hasDelete = options.some(option => option === "delete")
+  async function previewRecipients() {
+    setPreviewResult({ message: "Loading recipients…", failed: false })
+    setPreviewResult(await loadRecipientPreview(entry.id))
+  }
   return <div role="group" className="flex flex-wrap items-center gap-2" aria-label={`Actions for ${entry.title}`}>
-    <EntryFormDialog entry={entry} date={entry.starts_on} today={today} campuses={campuses} />
-    {options.filter(operation => operation !== "delete").map(operation => <LifecycleDialog key={operation} operation={operation} entry={entry} today={today} />)}
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`More actions for ${entry.title}`}><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="max-w-64 truncate">{entry.title}</DropdownMenuLabel>
-        <DropdownMenuItem aria-label={`Preview recipients: ${entry.title}`} onSelect={async () => setPreviewResult(await loadRecipientPreview(entry.id))}><Eye aria-hidden />Preview recipients</DropdownMenuItem>
-        {hasDelete ? <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" aria-label={`Delete draft: ${entry.title}`} onSelect={() => setDeleteOpen(true)}><Trash2 aria-hidden />Delete draft</DropdownMenuItem></> : null}
+        <DropdownMenuItem aria-label={`Edit: ${entry.title}`} onSelect={() => setEditOpen(true)}><Pencil aria-hidden />Edit announcement</DropdownMenuItem>
+        <DropdownMenuItem aria-label={`Preview recipients: ${entry.title}`} onSelect={() => void previewRecipients()}><Eye aria-hidden />Preview recipients</DropdownMenuItem>
+        {primaryOperation ? <DropdownMenuItem aria-label={`${operations[primaryOperation].label}: ${entry.title}`} onSelect={() => setLifecycleOperation(primaryOperation)}>{primaryOperation === "publish" ? <Send aria-hidden /> : primaryOperation === "republish" ? <RotateCcw aria-hidden /> : <Ban aria-hidden />}{operations[primaryOperation].label}</DropdownMenuItem> : null}
+        {hasDelete ? <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" aria-label={`Delete draft: ${entry.title}`} onSelect={() => setLifecycleOperation("delete")}><Trash2 aria-hidden />Delete draft</DropdownMenuItem></> : null}
       </DropdownMenuContent>
     </DropdownMenu>
+    <EntryFormDialog entry={entry} date={entry.starts_on} today={today} campuses={campuses} open={editOpen} onOpenChange={setEditOpen} hideTrigger />
     {previewResult ? <RecipientPreviewResultDialog result={previewResult} onClose={() => setPreviewResult(null)} /> : null}
-    {hasDelete ? <LifecycleDialog operation="delete" entry={entry} today={today} open={deleteOpen} onOpenChange={setDeleteOpen} /> : null}
+    {lifecycleOperation ? <LifecycleDialog operation={lifecycleOperation} entry={entry} today={today} open onOpenChange={value => { if (!value) setLifecycleOperation(null) }} /> : null}
   </div>
 }
 
@@ -69,8 +76,7 @@ function LifecycleDialog({ operation, entry, today, open: controlledOpen, onOpen
     if (pending) return
     if (controlledOpen === undefined) setInternalOpen(value)
     onOpenChange?.(value); setError(""); setPreview(null)
-    if (value && publishing && !blockedByDate) void loadPreview()
-    else previewRequest.current++
+    if (!value) previewRequest.current++
   }
 
   function closeDialog() {
@@ -93,7 +99,7 @@ function LifecycleDialog({ operation, entry, today, open: controlledOpen, onOpen
 
   return <AlertDialog open={open} onOpenChange={changeOpen}>
     {controlledOpen === undefined ? <AlertDialogTrigger asChild><Button size="sm" variant="outline" aria-label={`${label}: ${entry.title}`}>{label}</Button></AlertDialogTrigger> : null}
-    <AlertDialogContent className="max-h-[90svh] overflow-y-auto" onEscapeKeyDown={event => { if (pending) event.preventDefault() }}>
+    <AlertDialogContent className="max-h-[90svh] overflow-y-auto" onEscapeKeyDown={event => { if (pending) event.preventDefault() }} onOpenAutoFocus={() => { if (publishing && !blockedByDate) void loadPreview() }}>
       <AlertDialogHeader><AlertDialogTitle>{label}?</AlertDialogTitle><AlertDialogDescription>
         {operation === "delete" ? "This permanently deletes this never-published draft. This cannot be undone." : operation === "cancel" ? "Cancel today’s and future attendance exceptions and notify recipients. RFID taps and SMS records stay unchanged." : "Publish the announcement and email eligible teachers and students. Admins receive no email."}
       </AlertDialogDescription></AlertDialogHeader>

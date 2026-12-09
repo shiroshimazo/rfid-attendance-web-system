@@ -1,9 +1,10 @@
-﻿"use client"
+"use client"
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { TablePagination } from "@/components/DataTable"
-import { TableNativeSelect, TableSearch } from "@/components/TableFilters"
+import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Button } from "@/components/ui/Button"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
@@ -38,14 +39,20 @@ export function StudentEnrollmentDirectory({ students, schedules, enrollments }:
     <TableSearch label="Search students" placeholder="Student name or ID" value={search}
       onValueChange={value => { setSearch(value); setPage(1) }} />
     <div className="flex flex-wrap gap-3">{placementFilters.map(([field, label]) =>
-      <label key={field} className="grid gap-1 text-sm">{label}
-        <TableNativeSelect id={`enrollment-${field}`} value={filters[field]} onChange={event => {
-          setFilters({ ...filters, [field]: event.target.value }); setPage(1)
+      <div key={field} className="grid gap-1 text-sm">
+        <label htmlFor={`enrollment-${field}`}>{label}</label>
+        <Select value={filters[field] ? `value:${filters[field]}` : "all"} onValueChange={value => {
+          setFilters({ ...filters, [field]: value === "all" ? "" : value.slice("value:".length) })
+          setPage(1)
         }}>
-          <option value="">All</option>
-          {[...new Set(students.map(row => row[field]))].filter(Boolean).sort().map(value => <option key={value}>{value}</option>)}
-        </TableNativeSelect>
-      </label>)}</div>
+          <TableFilterSelect id={`enrollment-${field}`} className="w-80"><SelectValue /></TableFilterSelect>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            {[...new Set(students.map(row => row[field]))].filter(Boolean).sort().map(value =>
+              <SelectItem key={value} value={`value:${value}`}>{value}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>)}</div>
     <Table aria-label="Students and enrolled sessions">
       <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Year / section</TableHead><TableHead>Campus</TableHead>
         <TableHead className="text-right">Enrolled sessions</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>

@@ -1,6 +1,7 @@
 "use client"
 
-import { TableNativeSelect, TableSearch } from "@/components/TableFilters"
+import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
@@ -27,17 +28,24 @@ export function SubjectEnrollmentEditor({ schedules, students, enrollments }: {
     </CardHeader>
     <CardContent className="space-y-4">
       <Label htmlFor="enrollment-mode">Manage enrollment by</Label>
-      <TableNativeSelect id="enrollment-mode" value={mode} onChange={e => setMode(e.target.value)}>
-        <option value="student">Student</option><option value="session">Subject session</option>
-      </TableNativeSelect>
+      <Select value={mode} onValueChange={setMode}>
+        <TableFilterSelect id="enrollment-mode" className="w-80"><SelectValue /></TableFilterSelect>
+        <SelectContent>
+          <SelectItem value="student">Student</SelectItem>
+          <SelectItem value="session">Subject session</SelectItem>
+        </SelectContent>
+      </Select>
       {mode === "student" ? <StudentEnrollmentDirectory students={students} schedules={schedules} enrollments={enrollments} /> : <>
       <Label htmlFor="enrollment-schedule">Subject session</Label>
-      <TableNativeSelect id="enrollment-schedule" value={selected} onChange={e => setSelected(e.target.value)}>
-        <option value="">Select a subject session</option>
-        {schedules.filter(row => row.status === "active").map(row => <option key={row.id} value={row.id}>
+      <Select value={selected || "none"} onValueChange={setSelected}>
+        <TableFilterSelect id="enrollment-schedule" className="w-80"><SelectValue /></TableFilterSelect>
+        <SelectContent>
+        <SelectItem value="none">Select a subject session</SelectItem>
+        {schedules.filter(row => row.status === "active").map(row => <SelectItem key={row.id} value={String(row.id)}>
           {row.course?.course_code} Â· {row.teacher?.full_name} Â· {row.section} Â· {row.campus} Â· {weekdayLabel(row.day_of_week)} Â· {row.time_start}
-        </option>)}
-      </TableNativeSelect>
+        </SelectItem>)}
+      </SelectContent>
+      </Select>
       {schedule ? <EnrollmentForm key={`${schedule.id}:${schedule.roster_version}`} schedule={schedule} students={students} enrollments={enrollments} />
         : <p className="text-sm text-muted-foreground">Select a subject session to manage enrollment.</p>}
       </>}

@@ -20,13 +20,15 @@ import { pilotCampuses } from "@/features/academic/Pilot"
 import type { CalendarEntryRow } from "@/services/calendar/Query"
 import { cn } from "@/lib/Utils"
 
-type Props = { date: string; today: string; campuses: string[]; entry?: CalendarEntryRow }
+type Props = { date: string; today: string; campuses: string[]; entry?: CalendarEntryRow; open?: boolean; onOpenChange?: (open: boolean) => void; hideTrigger?: boolean }
 
 export function EntryFormDialog(props: Props) {
-  const [open, setOpen] = React.useState(false)
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const open = props.open ?? internalOpen
   const [saving, setSaving] = React.useState(false)
+  const setOpen = (value: boolean) => { if (props.open === undefined) setInternalOpen(value); props.onOpenChange?.(value) }
   return <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value) }}>
-    <DialogTrigger asChild><Button variant={props.entry ? "outline" : "default"} size={props.entry ? "sm" : "default"} aria-label={props.entry ? `Edit ${props.entry.title}` : "New announcement"}>{props.entry ? "Edit" : "New announcement"}</Button></DialogTrigger>
+    {props.hideTrigger ? null : <DialogTrigger asChild><Button variant={props.entry ? "outline" : "default"} size={props.entry ? "sm" : "default"} aria-label={props.entry ? `Edit ${props.entry.title}` : "New announcement"}>{props.entry ? "Edit" : "New announcement"}</Button></DialogTrigger>}
     <DialogContent className="flex max-h-[90svh] flex-col overflow-hidden sm:max-w-2xl" showCloseButton={!saving} onEscapeKeyDown={event => { if (saving) event.preventDefault() }} onInteractOutside={event => event.preventDefault()}>
       <DialogHeader className="shrink-0"><DialogTitle>{props.entry ? "Edit announcement" : "New announcement"}</DialogTitle><DialogDescription>{props.entry ? "Review and save changes. Publication status stays unchanged." : "Create a draft, then publish it separately."}</DialogDescription></DialogHeader>
       {open && <EntryForm {...props} saving={saving} onSaving={setSaving} onClose={() => setOpen(false)} />}
