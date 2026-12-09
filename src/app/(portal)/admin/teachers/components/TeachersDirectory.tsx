@@ -341,26 +341,26 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
                     label="Teacher name"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-72 px-3"
                   />
                   <SortableHeader
                     column="teacherId"
                     label="Teacher ID"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 md:table-cell"
+                    className="hidden w-32 px-3 md:table-cell"
                   />
                   <SortableHeader
                     column="department"
                     label="Department"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 lg:table-cell"
+                    className="hidden w-44 px-3 lg:table-cell"
                   />
-                  <TableHead className="hidden px-3 lg:table-cell">
+                  <TableHead className="hidden w-56 px-3 lg:table-cell">
                     Teaching assignments
                   </TableHead>
-                  <TableHead className="hidden px-3 xl:table-cell">
+                  <TableHead className="hidden w-56 px-3 xl:table-cell">
                     Email
                   </TableHead>
                   <SortableHeader
@@ -368,9 +368,9 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
                     label="Status"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-28 px-3"
                   />
-                  <TableHead className="px-3 text-right">Actions</TableHead>
+                  <TableHead className="w-20 px-3 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
