@@ -332,7 +332,7 @@ export function TeachersDirectory({ directory }: { directory: TeacherDirectory }
           />
         ) : (
           <div className="rounded-lg border">
-            <Table>
+            <Table className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead className="w-12 px-3 text-right">No.</TableHead>
