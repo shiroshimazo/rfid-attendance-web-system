@@ -398,7 +398,7 @@ export function SubjectSchedulesEditor({
                         {row.section} · {row.campus}
                       </p>
                     </TableCell>
-                    <TableCell className="whitespace-normal wrap-anywhere px-3">
+                    <TableCell className="whitespace-normal wrap-anywhere px-3 [&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
                       <p className="font-medium">
                         {row.course?.course_code ?? "—"}
                       </p>
