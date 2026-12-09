@@ -377,7 +377,7 @@ export function StudentsDirectory({
           />
         ) : (
           <div className="rounded-lg border">
-            <Table>
+            <Table className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead className="w-12 px-3 text-right">No.</TableHead>
@@ -386,37 +386,37 @@ export function StudentsDirectory({
                     label="Student"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-72 px-3"
                   />
                   <SortableHeader
                     column="studentId"
                     label="Student ID"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 md:table-cell"
+                    className="hidden w-32 px-3 md:table-cell"
                   />
                   <SortableHeader
                     column="program"
                     label="Program"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 lg:table-cell"
+                    className="hidden w-28 px-3 lg:table-cell"
                   />
                   <SortableHeader
                     column="yearLevel"
                     label="Year level"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 lg:table-cell"
+                    className="hidden w-28 px-3 lg:table-cell"
                   />
                   <SortableHeader
                     column="section"
                     label="Section"
                     sort={sort}
                     onSort={toggleSort}
-                    className="hidden px-3 xl:table-cell"
+                    className="hidden w-24 px-3 xl:table-cell"
                   />
-                  <TableHead className="hidden px-3 lg:table-cell">
+                  <TableHead className="hidden w-52 px-3 lg:table-cell">
                     RFID number
                   </TableHead>
                   <SortableHeader
@@ -424,9 +424,9 @@ export function StudentsDirectory({
                     label="Status"
                     sort={sort}
                     onSort={toggleSort}
-                    className="px-3"
+                    className="w-28 px-3"
                   />
-                  <TableHead className="px-3 text-right">Actions</TableHead>
+                  <TableHead className="w-20 px-3 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
