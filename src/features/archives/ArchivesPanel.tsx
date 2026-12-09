@@ -14,12 +14,22 @@ import { TablePagination } from "@/components/DataTable"
 import { DataErrorCard } from "@/components/DataErrorCard"
 import { archiveCategories, type ArchiveCategory, type ArchiveDirectory, type ArchiveRecord } from "./Model"
 import { restoreArchiveAction } from "./Actions"
+import { setCatalogStatusAction } from "@/features/academic/Actions"
 import { formatTimestamp } from "@/lib/Format"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
+
+const catalogKinds: Partial<Record<ArchiveCategory, "program" | "course" | "section">> = {
+  programs: "program",
+  courses: "course",
+  academic_sections: "section",
+}
 
 const restoreDetails: Record<ArchiveCategory, string> = {
   students: "Restores sign-in access. Assign an RFID card and review subject enrollment before taking attendance.",
   teachers: "Restores sign-in access and saved assignments. Review subject schedules before taking attendance.",
+  programs: "Restores this program for assignment to students and teachers. Review its subjects and sections afterward.",
+  courses: "Restores this subject for assignment. Its program must be active; review teaching assignments afterward.",
+  academic_sections: "Restores this section for assignment. Its program must be active; review enrollments afterward.",
   subject_schedules: "Restores this session and saved enrollment. The teacher and assignment must be active, with no time conflict. Review enrollment afterward.",
   class_schedules: "Restores this day’s start time and grace period for future late RFID checks.",
 }
@@ -45,7 +55,10 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
     setRestoreError("")
     startTransition(async () => {
       try {
-        const result = await restoreArchiveAction({ category: record.category, id: record.id })
+        const catalogKind = catalogKinds[record.category]
+        const result = catalogKind
+          ? await setCatalogStatusAction({ kind: catalogKind, id: record.id, status: "active" })
+          : await restoreArchiveAction({ category: record.category, id: record.id })
         if (!result.ok) { setRestoreError(result.message); return }
         gooeyToast.success(result.message)
         setRestoreOpen(false)
@@ -61,7 +74,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
       <div className="overflow-x-auto pb-1">
         <TabsList className="h-11" aria-label="Archive categories">
           {archiveCategories.map(({ key, label }) => <TabsTrigger key={key} value={key} className="min-h-10 px-3">
-            {label}<span className="text-xs tabular-nums text-muted-foreground">{directory[key].error ? "?" : recordsFor(key).length}</span>
+            {label}{!directory[key].error && <span className="text-xs tabular-nums text-muted-foreground">{recordsFor(key).length}</span>}
           </TabsTrigger>)}
         </TabsList>
       </div>
@@ -81,7 +94,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
             <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">{rows.length} {rows.length === 1 ? "record" : "records"}</p>
             {rows.length ? <>
               <div className="overflow-x-auto rounded-lg border">
-                <Table aria-label={`Archived ${label.toLowerCase()}`}>
+                <Table aria-label={`Archived ${label.toLowerCase()}`} className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
                   <TableHeader><TableRow><TableHead>Record</TableHead><TableHead>Archived on</TableHead><TableHead>Reason</TableHead><TableHead className="text-right">Action</TableHead></TableRow></TableHeader>
                   <TableBody>{rows.slice((currentPage - 1) * 10, currentPage * 10).map(row => <TableRow key={row.id}>
                     <TableCell className="min-w-60 whitespace-normal"><p className="font-medium">{row.name}</p><p className="mt-1 text-xs text-muted-foreground">{row.details}</p></TableCell>

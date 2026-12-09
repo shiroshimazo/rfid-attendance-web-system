@@ -1,6 +1,9 @@
 export const archiveCategories = [
   { key: "students", label: "Students" },
   { key: "teachers", label: "Teachers" },
+  { key: "programs", label: "Programs" },
+  { key: "courses", label: "Subjects" },
+  { key: "academic_sections", label: "Sections" },
   { key: "subject_schedules", label: "Subject Schedules" },
   { key: "class_schedules", label: "Class Schedules" },
 ] as const

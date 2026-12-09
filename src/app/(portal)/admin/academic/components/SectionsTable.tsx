@@ -137,7 +137,7 @@ export function SectionsTable({
 }) {
   const [search, setSearch] = React.useState<string[]>([])
   const [program, setProgram] = React.useState("all")
-  const [status, setStatus] = React.useState<CatalogStatusFilter>("all")
+  const [status, setStatus] = React.useState<CatalogStatusFilter>("current")
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "section",
     direction: "asc",
@@ -237,7 +237,7 @@ export function SectionsTable({
           onClear={() => {
             setSearch([])
             setProgram("all")
-            setStatus("all")
+            setStatus("current")
             setPage(1)
           }}
         />
@@ -252,13 +252,13 @@ export function SectionsTable({
             }
             description={
               sections.length > 0
-                ? "Change the search, program, or status. Choose Archived to view archived sections."
+                ? "Change the search, program, or status. Archived sections are in Archives."
                 : "Add a section for students and teachers."
             }
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border">
-            <Table aria-label="Sections">
+            <Table aria-label="Sections" className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader

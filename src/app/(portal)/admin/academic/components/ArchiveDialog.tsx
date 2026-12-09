@@ -38,7 +38,7 @@ const nouns: Record<CatalogKind, string> = {
 
 const archiveEffects: Record<CatalogKind, string> = {
   program:
-    "will appear under Archived and cannot be assigned. Confirmed attendance keeps its program code.",
+    "will move to Archives and cannot be assigned. Confirmed attendance keeps its program code.",
   course:
     "cannot be assigned to teachers or schedules. Confirmed attendance keeps its subject details.",
   section:

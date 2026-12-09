@@ -133,7 +133,7 @@ export function SubjectsTable({
 }) {
   const [search, setSearch] = React.useState<string[]>([])
   const [program, setProgram] = React.useState("all")
-  const [status, setStatus] = React.useState<CatalogStatusFilter>("all")
+  const [status, setStatus] = React.useState<CatalogStatusFilter>("current")
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "program",
     direction: "asc",
@@ -228,7 +228,7 @@ export function SubjectsTable({
           onClear={() => {
             setSearch([])
             setProgram("all")
-            setStatus("all")
+            setStatus("current")
             setPage(1)
           }}
         />
@@ -239,13 +239,13 @@ export function SubjectsTable({
             title={courses.length > 0 ? "No matching subjects" : "No subjects yet"}
             description={
               courses.length > 0
-                ? "Change the search, program, or status. Choose Archived to view archived subjects."
+                ? "Change the search, program, or status. Archived subjects are in Archives."
                 : "Add a subject to assign teachers."
             }
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border">
-            <Table aria-label="Subjects">
+            <Table aria-label="Subjects" className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader

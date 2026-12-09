@@ -1,7 +1,9 @@
-import { Skeleton } from "@/components/ui/Skeleton"
+import { PanelSkeleton } from "@/features/archives/PanelSkeleton"
 
-export default function Loading() {
-  return <div className="flex flex-1 flex-col gap-4 p-4 md:p-6" aria-label="Loading archives" role="status">
-    <h1 className="text-2xl font-semibold tracking-tight">Archives</h1><Skeleton className="h-10 w-full max-w-xl" /><Skeleton className="h-80 w-full" />
-  </div>
+export default function AdminArchivesLoading() {
+  return (
+    <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+      <PanelSkeleton />
+    </div>
+  )
 }

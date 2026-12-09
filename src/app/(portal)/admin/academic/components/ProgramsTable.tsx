@@ -108,7 +108,7 @@ function archiveTarget(program: ProgramView): ArchiveTarget {
 
 export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
   const [search, setSearch] = React.useState<string[]>([])
-  const [status, setStatus] = React.useState<CatalogStatusFilter>("all")
+  const [status, setStatus] = React.useState<CatalogStatusFilter>("current")
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "code",
     direction: "asc",
@@ -173,7 +173,7 @@ export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
           }}
           onClear={() => {
             setSearch([])
-            setStatus("all")
+            setStatus("current")
             setPage(1)
           }}
         />
@@ -184,13 +184,13 @@ export function ProgramsTable({ programs }: { programs: ProgramView[] }) {
             title={programs.length > 0 ? "No matching programs" : "No programs yet"}
             description={
               programs.length > 0
-                ? "Change the search or status. Choose Archived to view archived programs."
+                ? "Change the search or status. Archived programs are in Archives."
                 : "Add a degree program to get started."
             }
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border">
-            <Table aria-label="Programs">
+            <Table aria-label="Programs" className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <SortableHeader

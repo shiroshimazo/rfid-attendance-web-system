@@ -178,7 +178,7 @@ export function isAssignableGrouping(grouping: {
 }
 
 export const catalogStatusFilters = [
-  { value: "current", label: "Active and inactive" },
+  { value: "current", label: "All statuses" },
   { value: "active", label: "Active" },
   { value: "inactive", label: "Inactive" },
   { value: "archived", label: "Archived" },

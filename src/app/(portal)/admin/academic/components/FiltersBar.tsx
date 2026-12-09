@@ -48,12 +48,9 @@ export function FiltersBar({
   onProgramChange?: (value: string) => void
   onClear: () => void
 }) {
-  const statusOptions = [
-    { value: "all", label: "All Status" },
-    ...catalogStatusFilters.filter(option => option.value !== "current" && option.value !== "all"),
-  ]
+  const statusOptions = catalogStatusFilters.filter(option => option.value === "current" || option.value === "active" || option.value === "inactive")
   const isFiltered =
-    search.length > 0 || status !== "all" || program !== "all"
+    search.length > 0 || status !== "current" || program !== "all"
 
   return (
     <div role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1">
@@ -93,10 +90,10 @@ export function FiltersBar({
           value={status}
           onValueChange={(value) => onStatusChange(value as CatalogStatusFilter)}
         >
-          <TableFilterSelect aria-label="Filter by status" className="w-36">
+          <TableFilterSelect aria-label="Filter by status" className="w-44">
             <SelectValue>
               {statusOptions.find((option) => option.value === status)
-                ?.label ?? "All Status"}
+                ?.label ?? "All statuses"}
             </SelectValue>
           </TableFilterSelect>
           <SelectContent>
