@@ -44,15 +44,15 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
         <p className="tabular-nums">{result.count.toLocaleString()} matching notifications</p>
         <p>Sent means the SMS provider accepted the message, not that the phone received it. Pending may mean the result is unknown.</p>
       </div>
-      {result.rows.length ? <div className="overflow-hidden rounded-lg border"><Table aria-label="SMS notification logs" className="min-w-[1050px]">
-        <TableHeader><TableRow className="bg-muted/50">{["Name / Student ID", "RFID number", "Recipient number", "SMS status", "Created", "Sent", "Details"].map(label => <TableHead scope="col" key={label}>{label}</TableHead>)}</TableRow></TableHeader>
+      {result.rows.length ? <div className="overflow-hidden rounded-lg border"><Table aria-label="SMS notification logs">
+        <TableHeader><TableRow className="bg-muted/50">{["Name / Student ID", "RFID number", "Recipient number", "SMS status", "Created", "Sent", "Details"].map(label => <TableHead scope="col" className="whitespace-normal" key={label}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{result.rows.map(row => <TableRow key={row.id}>
-          <TableCell className="max-w-64 whitespace-normal"><p className="font-medium">{row.student?.full_name ?? "Student unavailable"}</p><p className="text-xs text-muted-foreground">{row.student?.student_id ?? "—"}</p></TableCell>
-          <TableCell className="font-mono text-xs">{row.attendance?.card?.rfid_number ?? "—"}</TableCell>
-          <TableCell className="tabular-nums">{row.parent_contact_number}</TableCell>
+          <TableCell className="max-w-64 whitespace-normal break-words"><p className="font-medium">{row.student?.full_name ?? "Student unavailable"}</p><p className="text-xs text-muted-foreground">{row.student?.student_id ?? "—"}</p></TableCell>
+          <TableCell className="whitespace-normal break-all font-mono text-xs">{row.attendance?.card?.rfid_number ?? "—"}</TableCell>
+          <TableCell className="whitespace-normal break-all tabular-nums">{row.parent_contact_number}</TableCell>
           <TableCell><Badge variant={row.sms_status === "Failed" ? "destructive" : row.sms_status === "Sent" ? "secondary" : "outline"}>{smsStatusLabel(row.sms_status)}</Badge></TableCell>
-          <TableCell className="text-xs tabular-nums">{formatTimestamp(row.created_at)}</TableCell>
-          <TableCell className="text-xs tabular-nums">{formatTimestamp(row.sent_at)}</TableCell>
+          <TableCell className="whitespace-normal text-xs tabular-nums">{formatTimestamp(row.created_at)}</TableCell>
+          <TableCell className="whitespace-normal text-xs tabular-nums">{formatTimestamp(row.sent_at)}</TableCell>
           <TableCell><Dialog>
             <DialogTrigger asChild>
               <Button variant="ghost" size="icon" className="size-11" aria-label={`View details for SMS #${row.id}`}>

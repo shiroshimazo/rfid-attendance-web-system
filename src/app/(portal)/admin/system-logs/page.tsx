@@ -38,13 +38,13 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
       <LogFilters key={JSON.stringify(query)} query={query} />
       {loadError ? <DataErrorCard title="System logs could not be loaded" message={loadError} /> : result && <>
         <p className="text-sm text-muted-foreground tabular-nums">{result.count.toLocaleString()} matching events</p>
-        {result.rows.length ? <div className="overflow-x-auto rounded-lg border"><Table aria-label="System activity logs">
+        {result.rows.length ? <div className="overflow-hidden rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:none] [&_[data-slot=table-container]::-webkit-scrollbar]:hidden"><Table aria-label="System activity logs">
           <TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Actor</TableHead><TableHead>Activity</TableHead><TableHead>Record</TableHead><TableHead>Result</TableHead><TableHead>Details</TableHead></TableRow></TableHeader>
           <TableBody>{result.rows.map(log => <TableRow key={log.id}>
-            <TableCell className="whitespace-nowrap text-xs tabular-nums">{formatTimestamp(log.created_at)}</TableCell>
+            <TableCell className="whitespace-normal text-xs tabular-nums">{formatTimestamp(log.created_at)}</TableCell>
             <TableCell className="max-w-64 whitespace-normal break-words"><p className="font-medium">{log.actor_name}</p><p className="text-xs text-muted-foreground">{logLabel(log.actor_role)}</p></TableCell>
             <TableCell className="whitespace-normal"><p>{logLabel(log.event)}</p><p className="text-xs text-muted-foreground">{logLabel(log.source)}</p></TableCell>
-            <TableCell className="max-w-56 whitespace-normal break-words"><p>{logLabel(log.entity)}</p><p className="text-xs text-muted-foreground">{log.record_id ?? "?"}</p></TableCell>
+            <TableCell className="max-w-56 whitespace-normal break-words"><p>{logLabel(log.entity)}</p><p className="break-all text-xs text-muted-foreground">{log.record_id ?? "?"}</p></TableCell>
             <TableCell><Badge variant={log.outcome === "success" ? "secondary" : "destructive"}>{logLabel(log.outcome)}</Badge></TableCell>
             <TableCell><Dialog>
               <DialogTrigger asChild>
