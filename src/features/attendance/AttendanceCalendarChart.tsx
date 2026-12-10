@@ -18,10 +18,9 @@ export function AttendanceCalendarChart({ columns, points, displayRange, referen
   return (
     <HeatmapInteractionProvider>
       <HeatmapInteractionBoundary className="space-y-4">
-        <div className="overflow-x-auto" role="region" aria-label="Attendance rate calendar" tabIndex={0}>
+        <div className="overflow-hidden" role="region" aria-label="Attendance rate calendar">
           <div className="mx-auto" style={{
             width: `calc((100% - 56px) * ${columns.length / referenceWeeks} + 56px)`,
-            minWidth: columns.length * 18 + 56,
             maxWidth: columns.length * 28 + 56,
           }}>
             <HeatmapChart data={columns} layout="fluid" className="[--heatmap-enter-transform:none]">
