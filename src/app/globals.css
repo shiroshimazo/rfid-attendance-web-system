@@ -265,6 +265,19 @@
   border-color: var(--destructive);
 }
 
+/* Register RFID card: no border highlight on mouse focus; keyboard focus keeps the 1px border on triggers. */
+.rfid-card-register-dialog :is(input, textarea):focus:not([aria-invalid="true"]):not(:has([aria-invalid="true"])) {
+  border-color: var(--input);
+}
+
+.rfid-card-register-dialog button[data-slot="form-control"]:focus:not(:focus-visible):not([aria-invalid="true"]):not(:has([aria-invalid="true"])) {
+  border-color: var(--input);
+}
+
+.rfid-card-register-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within):is([aria-invalid="true"], :has([aria-invalid="true"])) {
+  border-color: var(--destructive);
+}
+
 /* Ensure consistent font rendering across different DPI levels */
 @media (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 144dpi) {
   body {

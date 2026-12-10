@@ -3,11 +3,11 @@ import type { Metadata } from "next"
 
 import { DataErrorCard } from "@/components/DataErrorCard"
 import { LiveRefresh } from "@/components/LiveRefresh"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs"
+import { TabsContent } from "@/components/ui/Tabs"
 import { getAcademicCatalog } from "@/features/academic/Catalog"
 import { parseAcademicTab, type AcademicTab } from "@/features/academic/Schema"
-import { formatNumber } from "@/lib/Format"
 
+import { AcademicTabs } from "./components/AcademicTabs"
 import { KpiCards } from "./components/KpiCards"
 import { PanelSkeleton } from "./components/PanelSkeleton"
 import { ProgramsTable } from "./components/ProgramsTable"
@@ -30,14 +30,6 @@ const liveTables = [
   "teacher_assignments",
   "subject_schedules",
 ] as const
-
-function TabCount({ value }: { value: number }) {
-  return (
-    <span className="text-xs tabular-nums text-muted-foreground">
-      {formatNumber(value)}
-    </span>
-  )
-}
 
 function liveCount(rows: { status: string }[]) {
   return rows.filter((row) => row.status !== "archived").length
@@ -65,21 +57,12 @@ async function AcademicContent({ tab }: { tab: AcademicTab }) {
     <div className="flex flex-col gap-4 md:gap-6">
       <KpiCards kpis={catalog.kpis} />
 
-      <Tabs defaultValue={tab} className="gap-4">
-        <div className="overflow-x-auto pb-1">
-          <TabsList aria-label="Academic catalog" className="h-11">
-            <TabsTrigger value="programs" className="min-h-10 px-3">
-              Programs <TabCount value={liveCount(catalog.programs)} />
-            </TabsTrigger>
-            <TabsTrigger value="subjects" className="min-h-10 px-3">
-              Subjects <TabCount value={liveCount(catalog.courses)} />
-            </TabsTrigger>
-            <TabsTrigger value="sections" className="min-h-10 px-3">
-              Sections <TabCount value={liveCount(catalog.sections)} />
-            </TabsTrigger>
-          </TabsList>
-        </div>
-
+      <AcademicTabs
+        defaultTab={tab}
+        programCount={liveCount(catalog.programs)}
+        subjectCount={liveCount(catalog.courses)}
+        sectionCount={liveCount(catalog.sections)}
+      >
         <TabsContent value="programs">
           <ProgramsTable programs={catalog.programs} />
         </TabsContent>
@@ -94,7 +77,7 @@ async function AcademicContent({ tab }: { tab: AcademicTab }) {
             campuses={catalog.campuses}
           />
         </TabsContent>
-      </Tabs>
+      </AcademicTabs>
     </div>
   )
 }

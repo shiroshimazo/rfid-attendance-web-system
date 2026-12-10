@@ -1,7 +1,8 @@
 "use client"
 
 import { TableSearch } from "@/components/TableFilters"
-import { useState, useTransition } from "react"
+import { useId, useState, useTransition } from "react"
+import { LayoutGroup, motion, useReducedMotion } from "motion/react"
 import { useRouter } from "next/navigation"
 import { Archive, Loader2, RotateCcw } from "lucide-react"
 import { gooeyToast } from "@/components/ui/GoeyToaster"
@@ -17,6 +18,8 @@ import { restoreArchiveAction } from "./Actions"
 import { setCatalogStatusAction } from "@/features/academic/Actions"
 import { formatTimestamp } from "@/lib/Format"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
+
+const tabPillSpring = { type: "spring", stiffness: 500, damping: 30 } as const
 
 const catalogKinds: Partial<Record<ArchiveCategory, "program" | "course" | "section">> = {
   programs: "program",
@@ -36,6 +39,8 @@ const restoreDetails: Record<ArchiveCategory, string> = {
 
 export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
   const router = useRouter()
+  const tabPillGroupId = useId()
+  const reduceMotion = useReducedMotion()
   const [category, setCategory] = useState<ArchiveCategory>("students")
   const [search, setSearch] = useState<string[]>([])
   const [page, setPage] = useState(1)
@@ -72,11 +77,14 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
   return <>
     <Tabs value={category} onValueChange={value => { setCategory(value as ArchiveCategory); setSearch([]); setPage(1) }}>
       <div className="overflow-x-auto pb-1">
-        <TabsList className="h-11" aria-label="Archive categories">
-          {archiveCategories.map(({ key, label }) => <TabsTrigger key={key} value={key} className="min-h-10 px-3">
-            {label}{!directory[key].error && <span className="text-xs tabular-nums text-muted-foreground">{recordsFor(key).length}</span>}
-          </TabsTrigger>)}
-        </TabsList>
+        <LayoutGroup id={tabPillGroupId}>
+          <TabsList className="h-11" aria-label="Archive categories">
+            {archiveCategories.map(({ key, label }) => <TabsTrigger key={key} value={key} className="relative min-h-10 px-3 data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent">
+              {category === key && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "pill"} transition={tabPillSpring} className="pointer-events-none absolute inset-0 rounded-md border border-transparent bg-background shadow-sm dark:border-input dark:bg-input/30" />}
+              <span className="relative z-10 flex items-center gap-1.5">{label}{!directory[key].error && <span className="text-xs tabular-nums text-muted-foreground">{recordsFor(key).length}</span>}</span>
+            </TabsTrigger>)}
+          </TabsList>
+        </LayoutGroup>
       </div>
       {archiveCategories.map(({ key, label }) => <TabsContent key={key} value={key}>
         {directory[key].error ? <DataErrorCard title={`${label} archives could not be loaded`} message={directory[key].error!} /> : <Card>
