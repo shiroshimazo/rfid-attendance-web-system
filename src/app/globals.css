@@ -249,6 +249,7 @@
 
 .student-portal-content :is([data-slot="input"], [data-slot="textarea"], input[data-slot="form-control"], textarea[data-slot="form-control"], [data-slot="tag-input-control"]):is(:focus, :focus-within),
 .teacher-form :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within),
+.rfid-card-register-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within),
 .student-form-dialog :is([data-slot="input"], [data-slot="textarea"], input[data-slot="form-control"], textarea[data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within) {
   box-shadow: none;
   outline: none;

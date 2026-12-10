@@ -95,7 +95,7 @@ export function RfidCardRegisterDialog({
         onOpenChange(next)
       }}
     >
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="rfid-card-register-dialog max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Register RFID card</DialogTitle>
           <DialogDescription className="text-pretty">
