@@ -250,6 +250,7 @@
 .student-portal-content :is([data-slot="input"], [data-slot="textarea"], input[data-slot="form-control"], textarea[data-slot="form-control"], [data-slot="tag-input-control"]):is(:focus, :focus-within),
 .teacher-form :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within),
 .rfid-card-register-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within),
+.rfid-card-edit-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within),
 .student-form-dialog :is([data-slot="input"], [data-slot="textarea"], input[data-slot="form-control"], textarea[data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within) {
   box-shadow: none;
   outline: none;
@@ -265,16 +266,19 @@
   border-color: var(--destructive);
 }
 
-/* Register RFID card: no border highlight on mouse focus; keyboard focus keeps the 1px border on triggers. */
-.rfid-card-register-dialog :is(input, textarea):focus:not([aria-invalid="true"]):not(:has([aria-invalid="true"])) {
+/* Register/Edit RFID card: no border highlight on mouse focus; keyboard focus keeps the 1px border on triggers. */
+.rfid-card-register-dialog :is(input, textarea):focus:not([aria-invalid="true"]):not(:has([aria-invalid="true"])),
+.rfid-card-edit-dialog :is(input, textarea):focus:not([aria-invalid="true"]):not(:has([aria-invalid="true"])) {
   border-color: var(--input);
 }
 
-.rfid-card-register-dialog button[data-slot="form-control"]:focus:not(:focus-visible):not([aria-invalid="true"]):not(:has([aria-invalid="true"])) {
+.rfid-card-register-dialog button[data-slot="form-control"]:focus:not(:focus-visible):not([aria-invalid="true"]):not(:has([aria-invalid="true"])),
+.rfid-card-edit-dialog button[data-slot="form-control"]:focus:not(:focus-visible):not([aria-invalid="true"]):not(:has([aria-invalid="true"])) {
   border-color: var(--input);
 }
 
-.rfid-card-register-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within):is([aria-invalid="true"], :has([aria-invalid="true"])) {
+.rfid-card-register-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within):is([aria-invalid="true"], :has([aria-invalid="true"])),
+.rfid-card-edit-dialog :is(input, textarea, [data-slot="form-control"], [data-slot="phone-input"]):is(:focus, :focus-within):is([aria-invalid="true"], :has([aria-invalid="true"])) {
   border-color: var(--destructive);
 }
 

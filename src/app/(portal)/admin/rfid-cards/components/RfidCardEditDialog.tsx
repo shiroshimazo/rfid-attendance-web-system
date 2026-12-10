@@ -97,7 +97,7 @@ export function RfidCardEditDialog({
 
   return (
     <Dialog open={Boolean(card)} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="rfid-card-edit-dialog max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit RFID card</DialogTitle>
           <DialogDescription className="text-pretty">
