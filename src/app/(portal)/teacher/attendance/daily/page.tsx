@@ -50,8 +50,8 @@ async function AttendanceContent({ query }: { query: AttendancePanelQuery }) {
     <div className="flex flex-col gap-4 md:gap-6">
       <h2 className="text-lg font-semibold">Campus tap summary</h2>
       <KpiCards kpis={data.kpis} readableDate={readableDate} />
-      <FiltersBar query={data.query} options={data.options} />
       <AttendanceTable
+        filters={<FiltersBar query={data.query} options={data.options} />}
         rows={data.rows}
         readableDate={readableDate}
         hasStudents={data.hasStudents}
@@ -90,7 +90,7 @@ export default async function TeacherAttendancePage({
         </div>
       </div>
 
-      <Suspense key={suspenseKey} fallback={<PanelSkeleton />}>
+      <Suspense key={suspenseKey} fallback={<PanelSkeleton daily />}>
         <AttendanceContent query={query} />
       </Suspense>
     </div>

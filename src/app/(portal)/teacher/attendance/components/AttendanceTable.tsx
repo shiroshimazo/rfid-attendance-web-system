@@ -111,7 +111,9 @@ export function AttendanceTable({
   rows,
   readableDate,
   hasStudents,
+  filters,
 }: {
+  filters: React.ReactNode
   rows: TeacherAttendancePanelRow[]
   readableDate: string
   hasStudents: boolean
@@ -148,6 +150,7 @@ export function AttendanceTable({
         <CardDescription>
           Time-in and time-out taps for assigned students on {readableDate}.
         </CardDescription>
+        {filters}
       </CardHeader>
 
       <CardContent>

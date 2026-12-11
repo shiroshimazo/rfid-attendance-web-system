@@ -71,7 +71,7 @@ export function KpiCards({
   return (
     <section
       aria-label="Attendance summary"
-      className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-3"
+      className="grid min-w-0 grid-flow-col auto-cols-[minmax(12rem,1fr)] gap-4 overflow-x-auto"
     >
       <KpiCard
         label="Assigned Students"
