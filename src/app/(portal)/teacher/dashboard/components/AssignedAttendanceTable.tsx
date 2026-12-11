@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { UsersRound } from "lucide-react"
+import { Search, UsersRound } from "lucide-react"
 
 import {
   AttendanceStatusBadge,
@@ -13,7 +13,9 @@ import {
   nextSortState,
   type SortState,
 } from "@/components/DataTable"
-import { TableNativeSelect, TableSearchInput } from "@/components/TableFilters"
+import { TableFilterSelect } from "@/components/TableFilters"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/InputGroup"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { attendanceStatusLabel } from "@/features/attendance/Schema"
 import { EmptyState } from "@/components/EmptyState"
 import {
@@ -149,21 +151,40 @@ export function AssignedAttendanceTable({
           Time-in and time-out taps for assigned students on {today}
         </CardDescription>
         <div role="search" aria-label="Assigned attendance" className="flex flex-wrap items-center gap-x-3">
-          <TableSearchInput
-            id="assigned-attendance-search"
-            aria-label="Search by name or student ID"
-            placeholder="Search by name or student ID"
-            value={search}
-            onChange={event => setSearch(event.target.value)}
-          />
-          <TableNativeSelect id="assigned-attendance-status" aria-label="Attendance status" value={status} onChange={event => setStatus(event.target.value)}>
-            <option value="">All attendance statuses</option>
-            {Object.keys(statusOrder).map(value => <option key={value} value={value}>{attendanceStatusLabel(value)}</option>)}
-          </TableNativeSelect>
-          <TableNativeSelect id="assigned-rfid-status" aria-label="RFID status" value={rfidStatus} onChange={event => setRfidStatus(event.target.value)}>
-            <option value="">All RFID statuses</option>
-            {Object.keys(rfidOrder).map(value => <option key={value} value={value}>{value}</option>)}
-          </TableNativeSelect>
+          <InputGroup className="my-[7px] h-[30px] w-64 max-w-full rounded-lg has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+            <InputGroupAddon aria-hidden="true"><Search /></InputGroupAddon>
+            <InputGroupInput
+              id="assigned-attendance-search"
+              type="search"
+              aria-label="Search by name or student ID"
+              placeholder="Search name or student ID"
+              className="h-full py-0"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+            />
+          </InputGroup>
+          <Select value={status || "all"} onValueChange={value => setStatus(value === "all" ? "" : value)}>
+            <TableFilterSelect aria-label="Attendance status" className="w-48">
+              <SelectValue />
+            </TableFilterSelect>
+            <SelectContent>
+              <SelectItem value="all">All attendance statuses</SelectItem>
+              {Object.keys(statusOrder).map(value => (
+                <SelectItem key={value} value={value}>{attendanceStatusLabel(value)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={rfidStatus || "all"} onValueChange={value => setRfidStatus(value === "all" ? "" : value)}>
+            <TableFilterSelect aria-label="RFID status">
+              <SelectValue />
+            </TableFilterSelect>
+            <SelectContent>
+              <SelectItem value="all">All RFID statuses</SelectItem>
+              {Object.keys(rfidOrder).map(value => (
+                <SelectItem key={value} value={value}>{value}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </CardHeader>
 
