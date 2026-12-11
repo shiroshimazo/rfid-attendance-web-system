@@ -20,9 +20,10 @@ import { formatClockTime, formatDateValue } from "@/lib/Format"
 import { subjectTotals, type SubjectAttendanceRow } from "@/features/subject-attendance/Model"
 import { emptySubjectFilters, filterSubjectHistory, type SubjectHistoryFilters, type SubjectHistorySort } from "@/features/subject-attendance/StudentHistoryModel"
 
-type AdminRange = { from: string; to: string }
+type ServerRange = { from: string; to: string; fromParam: string; toParam: string }
 
-function AdminDateFilter({ id, range, resetPage }: { id: string; range: AdminRange; resetPage: () => void }) {
+/** Preset date-range picker (Today / Last 7 days / …) that re-queries the server. */
+function ServerDateFilter({ id, range, resetPage }: { id: string; range: ServerRange; resetPage: () => void }) {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
@@ -35,8 +36,8 @@ function AdminDateFilter({ id, range, resetPage }: { id: string; range: AdminRan
       onApply={value => {
         if (!value?.from || !value.to) return
         const next = new URLSearchParams(params)
-        next.set("subjectFrom", toDateKey(value.from))
-        next.set("subjectTo", toDateKey(value.to))
+        next.set(range.fromParam, toDateKey(value.from))
+        next.set(range.toParam, toDateKey(value.to))
         resetPage()
         router.replace(`${pathname}?${next}`, { scroll: false })
       }}
@@ -51,8 +52,8 @@ function FilterSelect({ label, value, options, onChange, className, allLabel = `
   </Select>
 }
 
-export function StudentSubjectHistory({ rows, studentView = true, adminRange }: { adminRange?: AdminRange; rows: SubjectAttendanceRow[]; studentView?: boolean }) {
-  const compact = studentView || Boolean(adminRange)
+export function StudentSubjectHistory({ rows, studentView = true, serverRange, adminView = false }: { adminView?: boolean; rows: SubjectAttendanceRow[]; serverRange?: ServerRange; studentView?: boolean }) {
+  const compact = studentView || adminView
   const id = useId()
   const [filters, setFilters] = useState<SubjectHistoryFilters>(emptySubjectFilters)
   const [sort, setSort] = useState<SortState<SubjectHistorySort>>({ column: "date", direction: "desc" })
@@ -69,18 +70,19 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
   const active = (Object.keys(filters) as (keyof SubjectHistoryFilters)[]).filter(key => key === "search" ? filters.search.length > 0 : Boolean(filters[key]))
   const invalidRange = Boolean(filters.from && filters.to && filters.from > filters.to)
   function onSort(column: SubjectHistorySort) { setSort(old => nextSortState(old, column)); setPage(1) }
-  return <Card className="min-w-0">
-    <CardHeader>
-      <CardTitle>Subject Attendance</CardTitle>
-      {adminRange && <CardDescription>
-        Confirmed sessions for {formatDateValue(adminRange.from)}{adminRange.from !== adminRange.to ? ` to ${formatDateValue(adminRange.to)}` : ""}.
-      </CardDescription>}
-      <CardDescription>Teachers confirm Present, Late, or Absent. Rates use confirmed sessions only. RFID taps do not confirm subject attendance.</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-live="polite">
-        {[["Present", totals.present], ["Late", totals.late], ["Absent", totals.absent], ["Attendance rate", totals.rate === null ? "No confirmations" : `${totals.rate.toFixed(1)}%`]].map(([label, value]) => <div key={label} className={`rounded-lg border p-4 ${label === "Attendance rate" ? "bg-muted/50" : ""}`}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd></div>)}
-      </dl>
+  return <div className="min-w-0 space-y-4">
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-live="polite">
+      {[["Present", totals.present], ["Late", totals.late], ["Absent", totals.absent], ["Attendance rate", totals.rate === null ? "No confirmations" : `${totals.rate.toFixed(1)}%`]].map(([label, value]) => <div key={label} className={`rounded-lg border p-4 ${label === "Attendance rate" ? "bg-muted/50" : "bg-card"}`}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd></div>)}
+    </dl>
+    <Card className="min-w-0">
+      <CardHeader>
+        <CardTitle>Subject Attendance</CardTitle>
+        {serverRange && <CardDescription>
+          Confirmed sessions for {formatDateValue(serverRange.from)}{serverRange.from !== serverRange.to ? ` to ${formatDateValue(serverRange.to)}` : ""}.
+        </CardDescription>}
+        <CardDescription>Teachers confirm Present, Late, or Absent. Rates use confirmed sessions only. RFID taps do not confirm subject attendance.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-1" role="search" aria-label="Filter subject attendance">
         <TableSearch
           id={`${id}-search`}
@@ -89,7 +91,7 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
           onValueChange={changeSearch}
           placeholder="Name, subject, or section"
         />
-        {!compact && (
+        {!compact && !serverRange && (
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className={tableDateRangeClassName}>
@@ -114,11 +116,11 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
             </PopoverContent>
           </Popover>
         )}
-        {adminRange && <FilterSelect label="Campus" allLabel="All campuses" className="w-44" value={filters.campus} options={pilotCampuses} onChange={value => change("campus", value)} />}
-        {!adminRange && <FilterSelect label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />}
+        {adminView && <FilterSelect label="Campus" allLabel="All campuses" className="w-44" value={filters.campus} options={pilotCampuses} onChange={value => change("campus", value)} />}
+        {!adminView && <FilterSelect label="Subjects" value={filters.subject} options={options("course_code")} onChange={value => change("subject", value)} />}
         <FilterSelect label="Results" className="w-36" value={filters.result} options={["Present", "Late", "Absent"]} onChange={value => change("result", value)} />
         {!compact && <Popover><PopoverTrigger asChild><Button variant="outline" className={`${tableFilterClassName} gap-[12px]`}><SlidersHorizontal aria-hidden />More filters</Button></PopoverTrigger><PopoverContent className="space-y-3" align="end"><FilterSelect className="w-full" label="Campuses" value={filters.campus} options={options("campus")} onChange={value => change("campus", value)} /><FilterSelect className="w-full" label="Teachers" value={filters.teacher} options={options("teacher_name")} onChange={value => change("teacher", value)} /></PopoverContent></Popover>}
-        {studentView && !adminRange && <TableDateRangeFilter
+        {studentView && !serverRange && <TableDateRangeFilter
           id={`${id}-date-range`}
           autoApply
           allowFuture
@@ -128,7 +130,7 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
             setPage(1)
           }}
         />}
-        {adminRange && <AdminDateFilter id={`${id}-date-range`} range={adminRange} resetPage={() => setPage(1)} />}
+        {serverRange && <ServerDateFilter id={`${id}-date-range`} range={serverRange} resetPage={() => setPage(1)} />}
       </div>
       {!compact && active.length > 0 && <div className="flex flex-wrap items-center gap-2">{active.map(key => <Button key={key} variant="secondary" size="sm" className="h-10 max-w-full rounded-full" onClick={() => key === "search" ? changeSearch([]) : change(key, "")} aria-label={`Remove ${labels[key]} filter`}><span className="truncate">{labels[key]}: {key === "search" ? filters.search.join(", ") : filters[key]}</span><X aria-hidden className="size-3" /></Button>)}<Button variant="ghost" className="h-10" onClick={() => { setFilters(emptySubjectFilters); setPage(1) }}>Clear all</Button></div>}
       {invalidRange && <p role="alert" className="text-sm text-destructive">From date must be on or before To date.</p>}
@@ -144,7 +146,8 @@ export function StudentSubjectHistory({ rows, studentView = true, adminRange }: 
           </TableRow>)}{visible.length === 0 && <TableRow><TableCell colSpan={6} className="h-32 whitespace-normal text-center text-muted-foreground">{rows.length ? "No matching confirmations. Change or clear the filters." : studentView ? "No teacher confirmations yet. This does not mean you are absent." : "No teacher confirmations yet. This does not mean students are absent."}</TableCell></TableRow>}</TableBody>
         </Table>
       </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-muted-foreground" aria-live="polite">{filtered.length} confirmed student-session{filtered.length === 1 ? "" : "s"}{active.length ? " matching filters" : ""}. Details reflect confirmation time.</p><TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} /></div>
-    </CardContent>
-  </Card>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-muted-foreground" aria-live="polite">{filtered.length} confirmed student-session{filtered.length === 1 ? "" : "s"}{active.length ? " matching filters" : ""}. Details reflect confirmation time.</p><TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} /></div>
+      </CardContent>
+    </Card>
+  </div>
 }
