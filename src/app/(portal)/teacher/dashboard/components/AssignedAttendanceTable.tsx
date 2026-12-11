@@ -13,6 +13,8 @@ import {
   nextSortState,
   type SortState,
 } from "@/components/DataTable"
+import { TableNativeSelect, TableSearchInput } from "@/components/TableFilters"
+import { attendanceStatusLabel } from "@/features/attendance/Schema"
 import { EmptyState } from "@/components/EmptyState"
 import {
   Card,
@@ -113,15 +115,22 @@ export function AssignedAttendanceTable({
   })
   const [page, setPage] = React.useState(1)
 
-  const sorted = React.useMemo(
-    () =>
-      [...students].sort((a, b) => compareRows(a, b, sort.column, sort.direction)),
-    [students, sort]
-  )
+  const [search, setSearch] = React.useState("")
+  const [status, setStatus] = React.useState("")
+  const [rfidStatus, setRfidStatus] = React.useState("")
+
+  const sorted = React.useMemo(() => {
+    const term = search.trim().toLowerCase()
+    return students.filter(student =>
+      (!status || student.status === status) &&
+      (!rfidStatus || student.rfidStatus === rfidStatus) &&
+      (student.name.toLowerCase().includes(term) || student.studentId.toLowerCase().includes(term))
+    ).sort((a, b) => compareRows(a, b, sort.column, sort.direction))
+  }, [students, search, status, rfidStatus, sort])
 
   React.useEffect(() => {
     setPage(1)
-  }, [students])
+  }, [students, search, status, rfidStatus])
 
   const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize))
   const currentPage = Math.min(page, pageCount)
@@ -139,14 +148,31 @@ export function AssignedAttendanceTable({
         <CardDescription>
           Time-in and time-out taps for assigned students on {today}
         </CardDescription>
+        <div role="search" aria-label="Assigned attendance" className="flex flex-wrap items-center gap-x-3">
+          <TableSearchInput
+            id="assigned-attendance-search"
+            aria-label="Search by name or student ID"
+            placeholder="Search by name or student ID"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+          />
+          <TableNativeSelect id="assigned-attendance-status" aria-label="Attendance status" value={status} onChange={event => setStatus(event.target.value)}>
+            <option value="">All attendance statuses</option>
+            {Object.keys(statusOrder).map(value => <option key={value} value={value}>{attendanceStatusLabel(value)}</option>)}
+          </TableNativeSelect>
+          <TableNativeSelect id="assigned-rfid-status" aria-label="RFID status" value={rfidStatus} onChange={event => setRfidStatus(event.target.value)}>
+            <option value="">All RFID statuses</option>
+            {Object.keys(rfidOrder).map(value => <option key={value} value={value}>{value}</option>)}
+          </TableNativeSelect>
+        </div>
       </CardHeader>
 
       <CardContent>
         {visible.length === 0 ? (
           <EmptyState
             icon={UsersRound}
-            title="No assigned students"
-            description="Students in your class assignments appear here once enrolled."
+            title={students.length ? "No matching students" : "No assigned students"}
+            description={students.length ? "Adjust your search or filters." : "Students in your class assignments appear here once enrolled."}
           />
         ) : (
           <div className="rounded-lg border">
