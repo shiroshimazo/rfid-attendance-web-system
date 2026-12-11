@@ -14,7 +14,7 @@ import {
 import { AttendanceTable } from "../components/AttendanceTable"
 import { FiltersBar } from "../components/FiltersBar"
 import { KpiCards } from "../components/KpiCards"
-import { PanelSkeleton } from "../components/PanelSkeleton"
+import DailyAttendanceLoading from "./loading"
 
 export const metadata: Metadata = {
   title: "Daily RFID Attendance",
@@ -76,23 +76,23 @@ export default async function TeacherAttendancePage({
   ].join("|")
 
   return (
-    <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-      <LiveRefresh channel="live-teacher-attendance" />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Daily RFID Attendance
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Campus RFID attendance for{" "}
-            {readableDateOf(query.date)}. Confirm subject attendance separately.
-          </p>
+    <Suspense key={suspenseKey} fallback={<DailyAttendanceLoading />}>
+      <div className="@container/main flex min-w-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+        <LiveRefresh channel="live-teacher-attendance" />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-balance">
+              Daily RFID Attendance
+            </h1>
+            <p className="text-sm text-muted-foreground text-pretty">
+              Campus RFID attendance for{" "}
+              {readableDateOf(query.date)}. Confirm subject attendance separately.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <Suspense key={suspenseKey} fallback={<PanelSkeleton daily />}>
         <AttendanceContent query={query} />
-      </Suspense>
-    </div>
+      </div>
+    </Suspense>
   )
 }

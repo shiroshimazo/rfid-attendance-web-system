@@ -15,7 +15,7 @@ function KpiCardSkeleton() {
   )
 }
 
-export function PanelSkeleton({ daily = false }: { daily?: boolean }) {
+export function PanelSkeleton() {
   const filters = (
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {Array.from({ length: 6 }, (_, index) => (
@@ -30,20 +30,17 @@ export function PanelSkeleton({ daily = false }: { daily?: boolean }) {
       aria-label="Loading attendance"
       className="flex flex-col gap-4 md:gap-6"
     >
-      <div className={daily
-        ? "grid min-w-0 grid-flow-col auto-cols-[minmax(12rem,1fr)] gap-4 overflow-x-auto"
-        : "grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4"}>
-        {Array.from({ length: daily ? 6 : 4 }, (_, index) => (
+      <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
           <KpiCardSkeleton key={index} />
         ))}
       </div>
 
-      {!daily && filters}
+      {filters}
       <Card>
         <CardHeader>
           <Skeleton className="h-5 w-44" />
           <Skeleton className="mt-2 h-4 w-64" />
-          {daily && filters}
         </CardHeader>
         <CardContent className="space-y-2">
           {Array.from({ length: 10 }, (_, index) => (
