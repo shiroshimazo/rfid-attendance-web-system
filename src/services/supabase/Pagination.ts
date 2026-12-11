@@ -30,3 +30,25 @@ export async function fetchAllRows<T>(
 
   throw new Error("The result is too large to load completely. Narrow the date range and try again.")
 }
+
+/** Keep each `.in(...)` list short enough for a request URL. */
+const maxStudentIdsPerRequest = 200
+
+/**
+ * Runs `loadRows` once per batch of student ids and concatenates the rows,
+ * so callers can scope a query with `.in("student_id", …)` in the database
+ * instead of fetching every row and filtering in memory.
+ */
+export async function fetchRowsForStudentIds<T>(
+  studentIds: readonly number[],
+  loadRows: (studentIds: number[]) => Promise<T[]>,
+): Promise<T[]> {
+  const rows: T[] = []
+
+  for (let start = 0; start < studentIds.length; start += maxStudentIdsPerRequest) {
+    const batch = studentIds.slice(start, start + maxStudentIdsPerRequest)
+    rows.push(...await loadRows(batch))
+  }
+
+  return rows
+}

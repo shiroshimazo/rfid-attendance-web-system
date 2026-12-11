@@ -2,7 +2,7 @@ import type {
   AttendanceStatus,
   RfidCardStatus,
 } from "@/services/attendance/Dashboard"
-import { fetchAllRows } from "@/services/supabase/Pagination"
+import { fetchAllRows, fetchRowsForStudentIds } from "@/services/supabase/Pagination"
 import { createServerSupabaseClient } from "@/services/supabase/Server"
 
 export type { AttendanceStatus, RfidCardStatus }
@@ -74,12 +74,102 @@ function assignmentMatchesStudent(
   )
 }
 
+type ServerSupabaseClient = Awaited<ReturnType<typeof createServerSupabaseClient>>
+
+/**
+ * Fetches the active students for one assignment, pushing every non-null
+ * assignment field into the query. A null field stays a wildcard — the same
+ * rule as `assignmentMatchesStudent` — so it adds no predicate at all.
+ */
+async function fetchStudentsForAssignment(
+  supabase: ServerSupabaseClient,
+  assignment: TeacherAssignmentRow,
+) {
+  return fetchAllRows<TeacherStudentRow>((from, to) => {
+    let query = supabase
+      .from("students")
+      .select(
+        "id, student_id, full_name, year_level, section, campus, program_id"
+      )
+      .eq("status", "active")
+      .eq("program_id", assignment.program_id)
+
+    if (assignment.year_level !== null) {
+      query = query.eq("year_level", assignment.year_level)
+    }
+    if (assignment.section !== null) {
+      query = query.eq("section", assignment.section)
+    }
+    if (assignment.campus !== null) {
+      query = query.eq("campus", assignment.campus)
+    }
+
+    return query
+      .order("full_name", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+      .returns<TeacherStudentRow[]>()
+  })
+}
+
+/** Attendance in range for the given students only, in date/student order. */
+async function fetchAttendanceForStudents(
+  supabase: ServerSupabaseClient,
+  studentIds: number[],
+  fromDate: string,
+  toDate: string,
+) {
+  const attendance = await fetchRowsForStudentIds(studentIds, (ids) =>
+    fetchAllRows<TeacherAttendanceRow>((from, to) =>
+      supabase
+        .from("attendance_records")
+        .select(
+          "student_id, attendance_date, time_in, time_out, attendance_status"
+        )
+        .in("student_id", ids)
+        .gte("attendance_date", fromDate)
+        .lte("attendance_date", toDate)
+        .order("attendance_date", { ascending: true })
+        .order("student_id", { ascending: true })
+        .range(from, to)
+        .returns<TeacherAttendanceRow[]>()
+    )
+  )
+
+  // Batches return rows grouped by student batch; restore date/student order.
+  return attendance.sort(
+    (first, second) =>
+      first.attendance_date.localeCompare(second.attendance_date) ||
+      first.student_id - second.student_id
+  )
+}
+
+/** RFID cards for the given students only. */
+async function fetchCardsForStudents(
+  supabase: ServerSupabaseClient,
+  studentIds: number[],
+) {
+  return fetchRowsForStudentIds(studentIds, (ids) =>
+    fetchAllRows<TeacherRfidCardRow>((from, to) =>
+      supabase
+        .from("rfid_cards")
+        .select("student_id, card_status")
+        .in("student_id", ids)
+        .order("student_id", { ascending: true })
+        .range(from, to)
+        .returns<TeacherRfidCardRow[]>()
+    )
+  )
+}
+
 /**
  * Reads only the signed-in teacher's assigned students and their attendance.
- * Row Level Security already restricts every table below to rows the teacher
- * may see, so no service-role key is involved. Students are additionally
- * filtered in memory against the teacher's active assignments, so a student
- * outside the assignment set can never leak into the dashboard.
+ * Assignment predicates are pushed into the student query and the resulting
+ * student ids scope the attendance and card queries, so the database never
+ * returns other classes' rows just to discard them in memory. Row Level
+ * Security still applies on top; no service-role key is involved. The
+ * in-memory assignment check remains as a guard so a student outside the
+ * assignment set can never leak into the dashboard.
  */
 export async function fetchTeacherDashboardSnapshot({
   authUserId,
@@ -115,53 +205,38 @@ export async function fetchTeacherDashboardSnapshot({
     return { students: [], attendance: [], cards: [] }
   }
 
-  const [students, attendance, cards] = await Promise.all([
-    fetchAllRows<TeacherStudentRow>((from, to) =>
-      supabase
-        .from("students")
-        .select(
-          "id, student_id, full_name, year_level, section, campus, program_id"
-        )
-        .eq("status", "active")
-        .order("full_name", { ascending: true })
-        .range(from, to)
-        .returns<TeacherStudentRow[]>()
-    ),
-    fetchAllRows<TeacherAttendanceRow>((from, to) =>
-      supabase
-        .from("attendance_records")
-        .select(
-          "student_id, attendance_date, time_in, time_out, attendance_status"
-        )
-        .gte("attendance_date", fromDate)
-        .lte("attendance_date", toDate)
-        .order("attendance_date", { ascending: true })
-        .order("student_id", { ascending: true })
-        .range(from, to)
-        .returns<TeacherAttendanceRow[]>()
-    ),
-    fetchAllRows<TeacherRfidCardRow>((from, to) =>
-      supabase
-        .from("rfid_cards")
-        .select("student_id, card_status")
-        .order("student_id", { ascending: true })
-        .range(from, to)
-        .returns<TeacherRfidCardRow[]>()
-    ),
-  ])
-
-  const assigned = students.filter((student) =>
-    assignments.some((assignment) =>
-      assignmentMatchesStudent(assignment, student)
+  const studentLists = await Promise.all(
+    assignments.map((assignment) =>
+      fetchStudentsForAssignment(supabase, assignment)
     )
   )
-  const assignedIds = new Set(assigned.map((student) => student.id))
 
-  return {
-    students: assigned,
-    attendance: attendance.filter((record) =>
-      assignedIds.has(record.student_id)
-    ),
-    cards: cards.filter((card) => assignedIds.has(card.student_id)),
+  // Overlapping assignments can return the same student more than once.
+  const studentsById = new Map<number, TeacherStudentRow>()
+  for (const student of studentLists.flat()) {
+    studentsById.set(student.id, student)
   }
+
+  const assignedStudents = [...studentsById.values()]
+    .filter((student) =>
+      assignments.some((assignment) =>
+        assignmentMatchesStudent(assignment, student)
+      )
+    )
+    .sort(
+      (first, second) =>
+        first.full_name.localeCompare(second.full_name) || first.id - second.id
+    )
+
+  if (assignedStudents.length === 0) {
+    return { students: [], attendance: [], cards: [] }
+  }
+
+  const assignedStudentIds = assignedStudents.map((student) => student.id)
+  const [attendance, cards] = await Promise.all([
+    fetchAttendanceForStudents(supabase, assignedStudentIds, fromDate, toDate),
+    fetchCardsForStudents(supabase, assignedStudentIds),
+  ])
+
+  return { students: assignedStudents, attendance, cards }
 }

@@ -156,9 +156,9 @@ export async function getTeacherDashboardData(
   const account = await requireRole("teacher")
   const today = schoolDateKey(now)
   const fromDate = toDateKey(historyStart(parseISO(today)))
-  const [snapshot, calendar] = await Promise.all([
-    fetchTeacherDashboardSnapshot({ authUserId: account.id, fromDate, toDate: today }),
-    fetchCalendarAttendanceState(fromDate, today, now),
-  ])
+  const snapshot = await fetchTeacherDashboardSnapshot({ authUserId: account.id, fromDate, toDate: today })
+  // Marks are scoped to assigned students, so this waits for the snapshot ids
+  // instead of reading the whole school's marks in parallel.
+  const calendar = await fetchCalendarAttendanceState(fromDate, today, now, snapshot.students.map((student) => student.id))
   return buildTeacherDashboardData(snapshot, today, calendar)
 }
