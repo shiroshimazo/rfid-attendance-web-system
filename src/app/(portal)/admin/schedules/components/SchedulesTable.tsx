@@ -11,7 +11,7 @@ import {
   Search,
   TriangleAlert,
 } from "lucide-react"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { AccountStatusBadge } from "@/components/AccountStatusBadge"
 import {
@@ -153,9 +153,9 @@ export function SchedulesTable({ directory }: { directory: ScheduleDirectory }) 
     setPendingKey(null)
 
     if (result.ok) {
-      gooeyToast.success(result.message)
+      toast.success(result.message)
     } else {
-      gooeyToast.error(result.message)
+      toast.error(result.message)
     }
   }
 

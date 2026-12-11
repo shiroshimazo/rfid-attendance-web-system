@@ -3,7 +3,7 @@
 import { TableDateFilter, TableNativeSelect, TableSearch } from "@/components/TableFilters"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { Button } from "@/components/ui/Button"
 import { Label } from "@/components/ui/Label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
@@ -48,10 +48,10 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
       try {
         const result = await confirmSubjectAction({ scheduleId: schedule.id, studentId, date, status,
           expectedConfirmedAt: byStudent.get(studentId)?.confirmed_at ?? null })
-        if (!result.ok) { gooeyToast.error(result.message); router.refresh(); return }
-        gooeyToast.success(result.message)
+        if (!result.ok) { toast.error(result.message); router.refresh(); return }
+        toast.success(result.message)
         router.refresh()
-      } catch { gooeyToast.error("Could not confirm attendance. Refresh and try again.") }
+      } catch { toast.error("Could not confirm attendance. Refresh and try again.") }
     })
   }
 

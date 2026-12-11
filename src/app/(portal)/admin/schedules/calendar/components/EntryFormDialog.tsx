@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/Label"
 import { Checkbox } from "@/components/ui/Checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import { DateRangePicker } from "@/components/ui/DateRangePicker"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { calendarDate, calendarDateKey, calendarLabels } from "@/features/calendar/AdminView"
 import { calendarDateSchema, calendarTags, calendarAudiences, type CalendarEntryValues } from "@/features/calendar/Schema"
 import { calendarCreationSteps, calendarFormValues, calendarScopeLocked, calendarTagChange, validateCalendarForm } from "@/features/calendar/Form"
@@ -95,7 +95,7 @@ function EntryForm({ entry, date, today, campuses, saving, onSaving, onClose }: 
     try {
       const result = await saveCalendarEntryAction({ ...parsed.data, ...(entry ? { id: entry.id } : {}), notifyRecipients: entry?.status === "published" && notifyRecipients })
       if (!result.ok) { showErrors(result.fieldErrors ?? {}, result.message); return }
-      gooeyToast.success(result.message)
+      toast.success(result.message)
       onClose(); router.refresh()
     } catch { showErrors({}, "Save result unknown. Check the announcement list before retrying.") }
     finally { onSaving(false) }

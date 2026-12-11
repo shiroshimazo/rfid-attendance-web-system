@@ -5,7 +5,7 @@ import { useId, useState, useTransition } from "react"
 import { LayoutGroup, motion, useReducedMotion } from "motion/react"
 import { useRouter } from "next/navigation"
 import { Archive, Loader2, RotateCcw } from "lucide-react"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs"
@@ -65,7 +65,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
           ? await setCatalogStatusAction({ kind: catalogKind, id: record.id, status: "active" })
           : await restoreArchiveAction({ category: record.category, id: record.id })
         if (!result.ok) { setRestoreError(result.message); return }
-        gooeyToast.success(result.message)
+        toast.success(result.message)
         setRestoreOpen(false)
         router.refresh()
       } catch {

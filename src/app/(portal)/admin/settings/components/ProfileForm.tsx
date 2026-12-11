@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Save } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { ProfileImageUpload } from "@/components/ProfileImageUpload"
 import { Button } from "@/components/ui/Button"
@@ -89,7 +89,7 @@ export function ProfileForm({
         setServerRequiresReauth(true)
       }
 
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
@@ -97,7 +97,7 @@ export function ProfileForm({
     // The confirmation password is dropped from the form state.
     form.reset({ ...values, currentPassword: "" })
     setServerRequiresReauth(false)
-    gooeyToast.success(result.message)
+    toast.success(result.message)
   }
 
   return (

@@ -6,7 +6,7 @@ import { TablePagination } from "@/components/DataTable"
 import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Button } from "@/components/ui/Button"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
 import { saveStudentSubjectsAction } from "./Actions"
@@ -89,10 +89,10 @@ function StudentSubjects({ student, schedules, enrolledIds, onClose }: {
     startTransition(async () => {
       try {
         const result = await saveStudentSubjectsAction({ studentId: student.id, changes })
-        if (result.ok) { gooeyToast.success(result.message); onClose() }
-        else gooeyToast.error(result.message)
+        if (result.ok) { toast.success(result.message); onClose() }
+        else toast.error(result.message)
         router.refresh()
-      } catch { gooeyToast.error("Could not save subjects. Try again.") }
+      } catch { toast.error("Could not save subjects. Try again.") }
     })
   }
   return <div className="space-y-4">

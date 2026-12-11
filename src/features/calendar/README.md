@@ -263,7 +263,7 @@ action before navigating to that role's date link. Failed reads stay in the bell
 with a retryable message. Mark all read uses the existing uncapped action,
 including unread entries beyond the display limit.
 
-The latest unread bell item produces an existing gooeyToast with a calendar
+The latest unread bell item produces an existing `toast` (ToastStack) with a calendar
 action. No-class/online states lead the message; tags, impact, dates, and campuses
 appear in the description. sessionStorage uses `calendar-login-toast:<user-id>`
 to suppress further toasts for that user in the browser tab session. An empty or

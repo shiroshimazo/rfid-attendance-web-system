@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, ShieldCheck } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { RfidStatusBadge } from "@/components/AttendanceStatusBadge"
 import { Button } from "@/components/ui/Button"
@@ -80,11 +80,11 @@ export function RfidCardStatusDialog({
     })
 
     if (!result.ok) {
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
-    gooeyToast.success(result.message)
+    toast.success(result.message)
     onOpenChange(false)
   }
 

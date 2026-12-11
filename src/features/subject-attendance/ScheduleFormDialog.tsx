@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { Button } from "@/components/ui/Button"
 import {
@@ -126,11 +126,11 @@ export function SubjectScheduleFormDialog({
     })
 
     if (!result.ok) {
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
-    gooeyToast.success(result.message)
+    toast.success(result.message)
     onOpenChange(false)
     onCreated()
   }

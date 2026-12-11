@@ -6,7 +6,7 @@ import { Ban, Eye, MoreHorizontal, Pencil, RotateCcw, Send, Trash2 } from "lucid
 import { Button } from "@/components/ui/Button"
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/AlertDialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/DropdownMenu"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { publishCalendarEntryAction, republishCalendarEntryAction, cancelCalendarEntryAction, deleteCalendarDraftAction, previewCalendarRecipientsAction } from "@/features/calendar/Actions"
 import { calendarLifecycleOptions } from "@/features/calendar/Form"
 import { calendarLabels } from "@/features/calendar/AdminView"
@@ -91,7 +91,7 @@ function LifecycleDialog({ operation, entry, today, open: controlledOpen, onOpen
     try {
       const result = await action(entry.id)
       if (!result.ok) { setError(result.message); return }
-      gooeyToast.success(result.message)
+      toast.success(result.message)
       closeDialog(); router.refresh()
     } catch { setError("Result unknown. Check the announcement before retrying.") }
     finally { setPending(false) }

@@ -6,7 +6,7 @@ import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Badge } from "@/components/ui/Badge"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/Popover"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { markCalendarEntryReadAction, markAllCalendarEntriesReadAction } from "@/features/calendar/Actions"
 import { isCalendarUnread, latestUnreadCalendarEntry, claimCalendarSessionToast, calendarToastContent } from "@/features/calendar/NotificationView"
 import { calendarLabels } from "@/features/calendar/AdminView"
@@ -28,7 +28,7 @@ export function NotificationBell({ entries, userId, role }: { entries: CalendarB
     try {
       if (!claimCalendarSessionToast(userId, window.sessionStorage)) return
       const { title, description } = calendarToastContent(latest)
-      gooeyToast.info(title, { description, action: { label: "View calendar", onClick: () => router.push(`${calendarUrl}?date=${latest.starts_on}`) } })
+      toast.info(title, { description, action: { label: "View calendar", onClick: () => router.push(`${calendarUrl}?date=${latest.starts_on}`) } })
     } catch { /* The bell remains usable when browser storage or the toast is unavailable. */ }
   }, [latest, userId, calendarUrl, router])
 

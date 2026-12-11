@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { accountStatusLabels } from "@/components/AccountStatusBadge"
 import { Button } from "@/components/ui/Button"
@@ -104,11 +104,11 @@ export function SubjectFormDialog({
         form.setError(path as keyof CourseFormValues, { message })
       }
 
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
-    gooeyToast.success(result.message)
+    toast.success(result.message)
     onOpenChange(false)
   }
 

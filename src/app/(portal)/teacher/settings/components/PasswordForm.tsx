@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Eye, EyeOff, KeyRound, Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { Button } from "@/components/ui/Button"
 import {
@@ -56,7 +56,7 @@ export function PasswordForm() {
         form.setError(path as keyof ChangeOwnPasswordValues, { message })
       }
 
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
@@ -64,7 +64,7 @@ export function PasswordForm() {
     form.reset(emptyPassword)
     setIsVisible(false)
     setIsCurrentVisible(false)
-    gooeyToast.success(result.message)
+    toast.success(result.message)
   }
 
   return (

@@ -5,7 +5,7 @@ import "lenis/dist/lenis.css";
 
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { GooeyToaster } from "@/components/ui/GoeyToaster";
+import { ToastViewport } from "@/components/ui/ToastViewport";
 import { inter } from "@/lib/Fonts";
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default function RootLayout({
           <SmoothScroll>
             {children}
           </SmoothScroll>
-          <GooeyToaster position="top-right" richColors closeButton />
+          <ToastViewport />
         </ThemeProvider>
       </body>
     </html>

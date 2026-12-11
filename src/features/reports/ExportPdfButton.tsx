@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { FileDown, LoaderCircle } from "lucide-react"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { Button } from "@/components/ui/Button"
 import type { ReportsRange } from "@/features/reports/Panel"
 
@@ -28,7 +28,7 @@ export function ExportPdfButton({ range, className = "h-11" }: { range: ReportsR
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 30_000)
     } catch (error) {
-      gooeyToast.error(error instanceof Error ? error.message : "Could not download the report.")
+      toast.error(error instanceof Error ? error.message : "Could not download the report.")
     } finally {
       setPending(false)
     }

@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { accountStatusLabels } from "@/components/AccountStatusBadge"
 import { Button } from "@/components/ui/Button"
@@ -152,11 +152,11 @@ function SectionEditor({
         form.setError(path as keyof SectionStatusFormValues, { message })
       }
 
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
-    gooeyToast.success(result.message)
+    toast.success(result.message)
     onDone()
   }
 

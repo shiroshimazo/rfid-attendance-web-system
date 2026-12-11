@@ -4,7 +4,7 @@ import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, PencilLine } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { RfidStatusBadge } from "@/components/AttendanceStatusBadge"
 import { Button } from "@/components/ui/Button"
@@ -87,11 +87,11 @@ export function RfidCardEditDialog({
         form.setError(path as keyof RfidCardFormValues, { message })
       }
 
-      gooeyToast.error(result.message)
+      toast.error(result.message)
       return
     }
 
-    gooeyToast.success(result.message)
+    toast.success(result.message)
     onOpenChange(false)
   }
 

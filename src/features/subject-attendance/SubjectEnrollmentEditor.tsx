@@ -4,7 +4,7 @@ import { TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { Button } from "@/components/ui/Button"
 import { StudentEnrollmentDirectory } from "./StudentEnrollmentDirectory"
 import { Label } from "@/components/ui/Label"
@@ -69,10 +69,10 @@ function EnrollmentForm({ schedule, students, enrollments }: {
     startTransition(async () => {
       try {
         const result = await saveSubjectEnrollmentAction({ scheduleId: schedule.id, studentIds: [...selected], expectedVersion: schedule.roster_version })
-        if (result.ok) gooeyToast.success(result.message)
-        else gooeyToast.error(result.message)
+        if (result.ok) toast.success(result.message)
+        else toast.error(result.message)
         router.refresh()
-      } catch { gooeyToast.error("Could not save enrollment. Refresh and try again.") }
+      } catch { toast.error("Could not save enrollment. Refresh and try again.") }
     })
   }
 

@@ -12,7 +12,7 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
 
 import {
@@ -202,13 +202,13 @@ export function SubjectSchedulesEditor({
       const result = await retireSubjectScheduleAction(row.id)
 
       if (result.ok) {
-        gooeyToast.success(result.message)
+        toast.success(result.message)
         router.refresh()
       } else {
-        gooeyToast.error(result.message)
+        toast.error(result.message)
       }
     } catch {
-      gooeyToast.error("Could not archive the subject schedule. Refresh and try again.")
+      toast.error("Could not archive the subject schedule. Refresh and try again.")
     } finally {
       setPendingId(null)
     }

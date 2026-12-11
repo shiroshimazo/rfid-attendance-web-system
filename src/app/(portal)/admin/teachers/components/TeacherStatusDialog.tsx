@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Loader2 } from "lucide-react"
-import { gooeyToast } from "@/components/ui/GoeyToaster"
+import { toast } from "@/components/ui/ToastStore"
 
 import { Button } from "@/components/ui/Button"
 import {
@@ -37,12 +37,12 @@ export function TeacherStatusDialog({
       )
 
       if (result.ok) {
-        gooeyToast.success(result.message)
+        toast.success(result.message)
         onOpenChange(false)
         return
       }
 
-      gooeyToast.error(result.message)
+      toast.error(result.message)
     })
   }
 
