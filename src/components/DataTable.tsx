@@ -116,12 +116,14 @@ export function TablePagination({
   page,
   pageCount,
   onPageChange,
+  showSinglePage = false,
 }: {
   page: number
+  showSinglePage?: boolean
   pageCount: number
   onPageChange: (page: number) => void
 }) {
-  if (pageCount <= 1) return null
+  if (pageCount < 1 || (pageCount === 1 && !showSinglePage)) return null
 
   function goTo(next: number) {
     onPageChange(Math.min(Math.max(next, 1), pageCount))

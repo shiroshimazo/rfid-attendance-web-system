@@ -3,6 +3,7 @@
 import { eachDayOfInterval, format, parseISO } from "date-fns"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
+import { TablePagination } from "@/components/DataTable"
 import { TableDateRangeFilter, TableNativeSelect, TableSearch } from "@/components/TableFilters"
 import { Label } from "@/components/ui/Label"
 import { Checkbox } from "@/components/ui/MotionCheckbox"
@@ -23,6 +24,7 @@ interface SheetProps {
   today: string
 }
 
+const daysPerPage = 7
 const numberColumn = "sticky left-0 z-10 w-28 min-w-28 max-w-28 bg-background text-right"
 const nameColumn = "sticky left-28 z-10 w-36 min-w-36 max-w-36 whitespace-normal break-words border-r bg-background"
 
@@ -32,10 +34,13 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
   const [selected, setSelected] = useState("")
   const [search, setSearch] = useState<string[]>([])
   const days = eachDayOfInterval({ start: parseISO(from), end: parseISO(to) })
+  const [pagination, setPagination] = useState({ from, to, page: 1 })
+  const page = pagination.from === from && pagination.to === to ? pagination.page : 1
+  const pageStart = (page - 1) * daysPerPage
   const weekdays = new Set(days.map(day => day.getDay()))
   const available = schedules.filter(row => row.status === "active")
   const schedule = available.find(row => String(row.id) === selected) ?? available.find(row => weekdays.has(row.day_of_week)) ?? available[0]
-  const dates = days.map(day => ({ date: toDateKey(day), label: format(day, "MMM d, yyyy"), isClassDay: day.getDay() === schedule?.day_of_week }))
+  const dates = days.slice(pageStart, pageStart + daysPerPage).map(day => ({ date: toDateKey(day), label: format(day, "MMM d, yyyy"), isClassDay: day.getDay() === schedule?.day_of_week }))
   const roster = schedule ? enrolledSubjectStudents(students, enrollments, schedule.id) : []
   const filtered = roster.filter(student => matchesAnySearchTag(`${student.full_name} ${student.student_id}`, search))
   const results = new Map(records.filter(row => row.schedule_id === schedule?.id)
@@ -95,6 +100,8 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
           </TableRow>)}
         </TableBody></Table>
       </div>
+      {days.length >= daysPerPage && <TablePagination showSinglePage page={page} pageCount={Math.ceil(days.length / daysPerPage)}
+        onPageChange={page => setPagination({ from, to, page })} />}
       {!filtered.length && <p className="text-sm">{roster.length ? "No matching students. Change your search." : "No active students enrolled. Ask an administrator to update enrollment."}</p>}
     </> : <p className="text-sm">No active subject schedules assigned.</p>}
     {pending && <p role="status" className="text-sm text-muted-foreground">Updating attendance sheet…</p>}
