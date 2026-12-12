@@ -4,8 +4,9 @@ import { eachDayOfInterval, format, parseISO } from "date-fns"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { TablePagination } from "@/components/DataTable"
-import { TableDateRangeFilter, TableNativeSelect, TableSearch } from "@/components/TableFilters"
+import { TableDateRangeFilter, TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import { Label } from "@/components/ui/Label"
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { Checkbox } from "@/components/ui/MotionCheckbox"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { toast } from "@/components/ui/ToastStore"
@@ -70,11 +71,13 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
             const query = new URLSearchParams({ from: toDateKey(range.from), to: toDateKey(range.to) })
             startTransition(() => router.push(`/teacher/attendance/confirm?${query}`, { scroll: false }))
           }} /></div>
-      <div className="max-w-full space-y-1"><Label htmlFor="subject-schedule">Scheduled subject</Label>
-        <TableNativeSelect id="subject-schedule" value={schedule?.id ?? ""} disabled={pending || !schedule} onChange={e => setSelected(e.target.value)}>
-          {!schedule && <option value="">No scheduled subject</option>}
-          {available.map(row => <option key={row.id} value={row.id}>{row.course?.course_code} · {row.section} · {row.campus} · {weekdayLabel(row.day_of_week)} {row.time_start}–{row.time_end}</option>)}
-        </TableNativeSelect></div>
+      <div className="w-80 max-w-full space-y-1"><Label htmlFor="subject-schedule">Scheduled subject</Label>
+        <Select value={schedule ? String(schedule.id) : undefined} disabled={pending || !schedule} onValueChange={setSelected}>
+          <TableFilterSelect id="subject-schedule" className="w-full" aria-label="Scheduled subject"><SelectValue placeholder="No scheduled subject" /></TableFilterSelect>
+          <SelectContent>
+            {available.map(row => <SelectItem key={row.id} value={String(row.id)}>{row.course?.course_code} · {row.section} · {row.campus} · {weekdayLabel(row.day_of_week)} {row.time_start}–{row.time_end}</SelectItem>)}
+          </SelectContent>
+        </Select></div>
     </div>
     {schedule ? <>
       <TableSearch label="Search students in this subject" value={search} onValueChange={setSearch} placeholder="Search student name or number" />

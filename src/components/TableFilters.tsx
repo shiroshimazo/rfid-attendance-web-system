@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, type ComponentProps } from "react"
-import { ChevronDown, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { SearchTagInput } from "@/components/SearchTagInput"
 import { DatePicker } from "@/components/ui/DatePicker"
 import { DateRangePicker } from "@/components/ui/DateRangePicker"
@@ -44,16 +44,6 @@ export function TableSearchInput({ id, placeholder, className, ...props }: Omit<
       <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pl-[41px] pr-6">{placeholder}</span>
       <Input size={1} {...props} id={inputId} type="search" placeholder={placeholder} className="relative col-start-1 row-start-1 h-[30px] min-w-0 rounded-lg py-0 pr-3 pl-[40px] focus-visible:border-muted-foreground focus-visible:ring-0" />
       <Search aria-hidden="true" className="pointer-events-none absolute left-[13px] size-4 text-muted-foreground" />
-    </div>
-  )
-}
-
-export function TableNativeSelect({ id, className, ...props }: ComponentProps<"select"> & { id: string }) {
-  return (
-    <div className={cn("relative grid w-80 max-w-full grid-cols-1 items-center py-[7px]", className)}>
-      <label htmlFor={id} aria-hidden="true" className="absolute inset-0 cursor-pointer" />
-      <select {...props} id={id} className="relative h-[30px] w-full min-w-0 appearance-none truncate rounded-lg border border-input bg-background pr-[40px] pl-3 text-sm outline-none focus-visible:border-muted-foreground disabled:opacity-50" />
-      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-[13px] size-4 text-muted-foreground" />
     </div>
   )
 }
