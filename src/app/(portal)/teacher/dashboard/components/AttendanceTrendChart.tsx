@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { LineChartIcon } from "lucide-react"
+import { CalendarDaysIcon } from "lucide-react"
 
+import { AttendanceCalendarChart } from "@/features/attendance/AttendanceCalendarChart"
 import { EmptyState } from "@/components/EmptyState"
 import {
   Card,
@@ -12,7 +13,7 @@ import {
   CardContent,
   CardTitle,
 } from "@/components/ui/Card"
-import { AttendanceLineChart } from "@/features/attendance/AttendanceLineChart"
+import { buildAttendanceHeatmap } from "@/features/attendance/AttendanceHeatmap"
 import {
   Select,
   SelectContent,
@@ -51,12 +52,19 @@ export function AttendanceTrendChart({
   trend: TrendSeries
   hasHistory: boolean
 }) {
-  const [range, setRange] = React.useState<TrendRange>("daily")
-  const points = trend[range]
+  const [range, setRange] = React.useState<TrendRange>("monthly")
+  const sixMonthHeatmap = React.useMemo(
+    () => buildAttendanceHeatmap(trend.calendar, "monthly"),
+    [trend.calendar]
+  )
+  const { columns, points } = React.useMemo(
+    () => range === "monthly" ? sixMonthHeatmap : buildAttendanceHeatmap(trend.calendar, range),
+    [trend.calendar, range, sixMonthHeatmap]
+  )
   const activeRange = ranges.find((item) => item.value === range) ?? ranges[0]
 
   return (
-    <Card className="@container/chart h-full">
+    <Card className="@container/chart h-full min-w-0">
       <CardHeader>
         <CardTitle>Attendance Trend</CardTitle>
         <CardDescription>
@@ -97,16 +105,12 @@ export function AttendanceTrendChart({
           </Select>
         </CardAction>
       </CardHeader>
-      <CardContent className="relative mx-6 min-h-64 flex-1 px-0">
+      <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-4">
         {hasHistory && points.some(point => point.rate !== null) ? (
-          <AttendanceLineChart
-            points={points}
-            label={`Attendance trend, ${activeRange.caption.toLowerCase()}`}
-            className="absolute inset-0 h-full w-full"
-          />
+          <AttendanceCalendarChart key={range} columns={columns} points={points} referenceWeeks={sixMonthHeatmap.columns.length} />
         ) : (
           <EmptyState
-            icon={LineChartIcon}
+            icon={CalendarDaysIcon}
             title={hasHistory ? "No RFID attendance rate yet" : "No attendance history yet"}
             description={hasHistory ? "No rate is available for days with only calendar exceptions or students with no tap yet." : "Trends appear once your assigned students record RFID taps."}
           />

@@ -58,11 +58,6 @@ async function DashboardContent() {
 
       <CampusStatusStrip states={data.campusStates} />
 
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
-        <p className="text-sm text-muted-foreground">Campus taps do not confirm subject attendance.</p>
-      </div>
-
       <KpiCards data={data} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
@@ -72,10 +67,7 @@ async function DashboardContent() {
             hasHistory={data.hasAttendanceHistory}
           />
         </div>
-        <AttendanceDistributionChart
-          distribution={data.distribution}
-          attendanceRate={data.kpis.attendanceRate}
-        />
+        <AttendanceDistributionChart distribution={data.distribution} />
       </div>
 
       <AssignedAttendanceTable students={data.students} today={readableDate} />

@@ -40,14 +40,22 @@ function MonthGridSkeleton() {
 
 export function MonthCardSkeleton() {
   return (
-    <Card className="min-w-0">
+    <Card className="h-full min-w-0">
       <CardHeader>
         <Skeleton className="h-4 w-32" />
         <Skeleton className="my-1 h-3 w-56 max-w-full" />
       </CardHeader>
       <CardContent className="space-y-4">
         <MonthGridSkeleton />
-        <CalendarAnnouncementsSkeleton />
+        <div className="space-y-3 sm:hidden">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div key={index} className="space-y-2 rounded-lg border p-3">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+          ))}
+        </div>
       </CardContent>
     </Card>
   )
@@ -71,7 +79,7 @@ export function StudentCalendarSkeleton() {
         </div>
         <div className="grid min-w-0 gap-4 xl:grid-cols-2">
           <MonthCardSkeleton />
-          <Card className="min-w-0">
+          <Card className="h-full min-w-0">
             <CardHeader>
               <Skeleton className="h-4 w-28" />
               <Skeleton className="my-1 h-3 w-32" />

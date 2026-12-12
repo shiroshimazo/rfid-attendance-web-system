@@ -3,7 +3,7 @@
 import * as React from "react"
 import { subDays } from "date-fns"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { CalendarDays, CalendarOff, Loader2 } from "lucide-react"
+import { CalendarDays, Loader2 } from "lucide-react"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card"
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
@@ -68,14 +68,13 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
       />
     </div>
     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-      <Card className="min-w-0"><CardHeader><CardTitle>{calendarDate(`${panel.month}-01`).toLocaleDateString("en-PH", { month: "long", year: "numeric" })}</CardTitle><CardDescription>{studentView ? "Select a date for announcements." : "Choose a date to view announcements for your campus and audience."}</CardDescription></CardHeader><CardContent className="space-y-4">
+      <Card className="h-full min-w-0"><CardHeader><CardTitle>{calendarDate(`${panel.month}-01`).toLocaleDateString("en-PH", { month: "long", year: "numeric" })}</CardTitle><CardDescription>{studentView ? "Select a date for announcements." : "Choose a date to view announcements for your campus and audience."}</CardDescription></CardHeader><CardContent className="space-y-4">
         <div className="hidden sm:block"><MonthCalendar days={days} month={panel.month} date={panel.date} today={panel.today} onSelect={selectDate} onMonthChange={navigate} /></div>
         <div className="space-y-3 sm:hidden">
           {Object.entries(days).sort(([a], [b]) => a.localeCompare(b)).map(([date, entries]) => <section key={date} className="space-y-2 rounded-lg border p-3"><Button variant="link" className="h-auto px-0" onClick={() => selectDate(date)} aria-pressed={date === panel.date}>{dateLabel(date)}</Button><ul className="space-y-2 text-sm">{entries.map(entry => <li key={entry.id} className="break-words"><span className="font-medium">{entry.title}</span> · {calendarLabels[entry.status]} · {calendarLabels[entry.attendance_impact]}<span className="block text-muted-foreground">Campus: {entry.campuses.join(", ") || "All campuses"}</span></li>)}</ul></section>)}
         </div>
-        {!panel.entries.length && <EmptyState icon={CalendarOff} title="No announcements this month" description={studentView ? "Try another month." : "Choose another month to browse school announcements."} />}
       </CardContent></Card>
-      <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{isDateLoading ? <CardDescription>Loading announcements</CardDescription> : <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
+      <Card className="h-full min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{isDateLoading ? <CardDescription>Loading announcements</CardDescription> : <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
         {isDateLoading ? (
           <div role="status" aria-label="Loading announcements" className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10">
             <Loader2 aria-hidden="true" className="size-6 animate-spin text-muted-foreground motion-reduce:animate-none" />

@@ -28,7 +28,7 @@ export function ReaderCalendarLoading() {
         </div>
         <div className="grid min-w-0 gap-4 xl:grid-cols-2">
           <MonthCardSkeleton />
-          <Card className="min-w-0">
+          <Card className="h-full min-w-0">
             <CardHeader>
               <Skeleton className="h-4 w-28" />
               <Skeleton className="my-1 h-3 w-32" />
