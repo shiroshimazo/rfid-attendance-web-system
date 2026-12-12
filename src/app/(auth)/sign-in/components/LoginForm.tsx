@@ -87,7 +87,7 @@ export function LoginForm({
       <Card className="border-0 bg-transparent shadow-none">
         <CardHeader className="text-center">
           <CardTitle className={cn("text-xl", entrance)}>Welcome back</CardTitle>
-          <CardDescription className={cn(entrance, "[--tw-animation-delay:75ms]")}>
+          <CardDescription className={cn(entrance, "[--tw-animation-delay:40ms]")}>
             Sign in with your email and password. Email verification is remembered on this browser for 3 days.
           </CardDescription>
         </CardHeader>
@@ -105,7 +105,7 @@ export function LoginForm({
                           <LabelInput
                             field="Email"
                             placeholder="name@school.edu"
-                            className={cn(entrance, "[--tw-animation-delay:135ms]")}
+                            className={cn(entrance, "[--tw-animation-delay:80ms]")}
                             {...field}
                           />
                         </FormControl>
@@ -121,14 +121,14 @@ export function LoginForm({
                         <FormControl>
                           <LabelInput
                             field="Password"
-                            className={cn(entrance, "[--tw-animation-delay:245ms]")}
+                            className={cn(entrance, "[--tw-animation-delay:120ms]")}
                             {...field}
                           />
                         </FormControl>
                         <FormMessage />
                         <a
                           href="/forgot-password"
-                          className={cn("justify-self-end text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:330ms]")}
+                          className={cn("justify-self-end text-sm underline-offset-4 hover:underline", entrance, "[--tw-animation-delay:160ms]")}
                         >
                           Forgot your password?
                         </a>
@@ -143,12 +143,12 @@ export function LoginForm({
                   <Button
                     type="submit"
                     disabled={form.formState.isSubmitting}
-                    className={cn("w-full cursor-pointer transition-transform active:scale-[0.96]", entrance, "[--tw-animation-delay:380ms]")}
+                    className={cn("w-full cursor-pointer transition-transform active:scale-[0.96]", entrance, "[--tw-animation-delay:200ms]")}
                   >
                     {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
                   </Button>
                 </div>
-                <p className={cn("text-center text-sm text-muted-foreground text-pretty", entrance, "[--tw-animation-delay:425ms]")}>
+                <p className={cn("text-center text-sm text-muted-foreground text-pretty", entrance, "[--tw-animation-delay:240ms]")}>
                   Accounts are issued by the school administrator.
                 </p>
               </div>
