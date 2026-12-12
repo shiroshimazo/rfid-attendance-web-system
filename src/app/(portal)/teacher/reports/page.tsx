@@ -1,6 +1,5 @@
 import { ReportBox } from "@/features/reports/ReportBox"
-import { KpiCardSkeleton, TableCardSkeleton, ChartCardSkeleton, SubjectSummarySkeleton, CalendarExceptionsSkeleton } from "@/features/reports/PanelSkeleton"
-import { Skeleton } from "@/components/ui/Skeleton"
+import { ReportsPanelSkeleton } from "@/features/reports/PanelSkeleton"
 import { CalendarExceptions } from "@/features/reports/CalendarExceptions"
 import { StudentSubjectHistory } from "@/features/subject-attendance/StudentSubjectHistory"
 import type { Metadata } from "next"
@@ -49,47 +48,22 @@ function ReportsHeader({ range }: { range: ReportsRange }) {
   )
 }
 
-function ReportsContent({ data }: { data: ReturnType<typeof getTeacherReportsData> }) {
+function ReportsContent({ data }: { data: Awaited<ReturnType<typeof getTeacherReportsData>> }) {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ReportBox data={data} fallback={<div aria-label="Loading report details" className="space-y-1"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}>
-        {data => <p className="text-sm text-muted-foreground tabular-nums">
-          Generated {data.generatedAtLabel}. Rates exclude days with no classes or online/manual attendance.
-          Program, year and section use current student details. Campus comes from each tap or the saved calendar exception.
-        </p>}
-      </ReportBox>
-
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Daily RFID attendance</h2>
-        <p className="text-sm text-muted-foreground">Campus taps do not confirm subject attendance.</p>
-      </div>
       <section aria-label="Report key performance indicators" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        {[0, 1, 2, 3].map(index => <ReportBox key={index} data={data} fallback={<KpiCardSkeleton />}>
-          {data => <ReportKpiCard index={index} kpis={data.kpis} sessionDays={data.sessionDays} />}
-        </ReportBox>)}
+        {[0, 1, 2, 3].map(index => <ReportKpiCard key={index} index={index} kpis={data.kpis} sessionDays={data.sessionDays} />)}
       </section>
-      <ReportBox data={data} fallback={<CalendarExceptionsSkeleton />}>
-        {data => <CalendarExceptions rows={data.calendarExceptions} />}
-      </ReportBox>
+      <CalendarExceptions rows={data.calendarExceptions} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
         <div className="lg:col-span-2">
-          <ReportBox data={data} fallback={<ChartCardSkeleton />}>
-            {data => <SummaryChart summary={data.summary} rangeLabel={data.rangeLabel} />}
-          </ReportBox>
+          <SummaryChart range={data.range} summary={data.summary} rangeLabel={data.rangeLabel} />
         </div>
-        <ReportBox data={data} fallback={<ChartCardSkeleton status />}>
-          {data => <StatusChart distribution={data.distribution} />}
-        </ReportBox>
+        <StatusChart distribution={data.distribution} />
       </div>
-      <ReportBox data={data} fallback={<TableCardSkeleton title="Attendance by Section" columns={["px-3", "px-3", "px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3"]} />}>
-        {data => <SectionAttendanceTable rows={data.bySection} rangeLabel={data.rangeLabel} />}
-      </ReportBox>
-      <ReportBox data={data} fallback={<TableCardSkeleton title="Subject Attendance" columns={Array<string>(6).fill("")} multiline><SubjectSummarySkeleton teacher /></TableCardSkeleton>}>
-        {data => <StudentSubjectHistory studentView={false} rows={data.subjectAttendance} />}
-      </ReportBox>
-      <ReportBox data={data} fallback={<TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />}>
-        {data => <RecentLogsTable logs={data.attendanceLogs} recentLogs={data.recentLogs} />}
-      </ReportBox>
+      <SectionAttendanceTable rows={data.bySection} rangeLabel={data.rangeLabel} />
+      <StudentSubjectHistory studentView={false} rows={data.subjectAttendance} />
+      <RecentLogsTable logs={data.attendanceLogs} recentLogs={data.recentLogs} />
     </div>
   )
 }
@@ -109,7 +83,9 @@ export default async function TeacherReportsPage({
     >
       <LiveRefresh channel="live-teacher-reports" />
       <ReportsHeader range={range} />
-      <ReportsContent key={`${range.from}|${range.to}`} data={data} />
+      <ReportBox key={`${range.from}|${range.to}`} data={data} fallback={<ReportsPanelSkeleton role="teacher" />}>
+        {result => <ReportsContent data={result} />}
+      </ReportBox>
     </div>
   )
 }

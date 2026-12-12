@@ -130,9 +130,6 @@ export function SubjectSummarySkeleton({ teacher = false }: { teacher?: boolean 
         <Skeleton className="h-5 w-20 max-w-full" /><Skeleton className="mt-1 h-7 w-16 max-w-full" />
       </div>)}
     </div>
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_auto_160px_150px_auto]">
-      {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="h-10 w-full min-w-24" />)}
-    </div>
   </> : <Skeleton className="h-6 w-full max-w-2xl" />
 }
 
@@ -176,10 +173,7 @@ export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
 
   return (
     <div aria-busy="true" aria-label="Loading reports" className="flex min-w-0 flex-col gap-4 md:gap-6">
-      {!admin && <div aria-hidden="true" className="space-y-1">
-        <Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3 md:hidden" />
-      </div>}
-      <Skeleton aria-hidden="true" className="h-7 w-44 max-w-full" />
+      {admin && <Skeleton aria-hidden="true" className="h-7 w-44 max-w-full" />}
       <div aria-hidden="true" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => <KpiCardSkeleton key={index} />)}
       </div>
@@ -196,8 +190,13 @@ export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
         <AdminTableSkeleton card="sms" />
       </> : <>
         <TableCardSkeleton title="Attendance by Section" columns={teacherSectionColumns} />
-        <TableCardSkeleton title="Subject Attendance" columns={subjectColumns} multiline><SubjectSummarySkeleton teacher /></TableCardSkeleton>
-        <TableCardSkeleton title="Recent Attendance Logs" columns={["px-3", "px-3", "hidden px-3 md:table-cell", "hidden px-3 lg:table-cell", "hidden px-3 lg:table-cell", "px-3", "hidden px-3 sm:table-cell"]} multiline />
+        <SubjectSummarySkeleton teacher />
+        <TableCardSkeleton title="Subject Attendance" columns={subjectColumns} multiline>
+    <div className="flex flex-wrap gap-2">
+      {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="my-[7px] h-[30px] w-36 max-w-full" />)}
+    </div>
+        </TableCardSkeleton>
+        <AdminTableSkeleton card="recent" />
       </>}
     </div>
   )
