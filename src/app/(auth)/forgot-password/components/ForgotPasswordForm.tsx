@@ -23,6 +23,8 @@ import {
 import { createRecoverySupabaseClient } from "@/services/supabase/Recovery"
 import { RecoveryProgress } from "./RecoveryProgress"
 
+const entranceClassName = "fade-in-0 blur-in-[4px] [--tw-animation-duration:350ms] [--tw-animation-fill-mode:backwards] motion-safe:animate-in motion-safe:[animation-timing-function:cubic-bezier(0.23,1,0.32,1)]"
+
 export function ForgotPasswordForm({
   className,
   ...props
@@ -118,9 +120,9 @@ export function ForgotPasswordForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="border-0 bg-transparent shadow-none">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">{state.step === "complete" ? "Password updated" : "Forgot your password?"}</CardTitle>
+          <CardTitle className={cn("text-xl", entranceClassName)}>{state.step === "complete" ? "Password updated" : "Forgot your password?"}</CardTitle>
           <RecoveryProgress step={state.step} />
-          <CardDescription>{description}</CardDescription>
+          <CardDescription className={cn(entranceClassName, "[--tw-animation-delay:160ms]")}>{description}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="grid gap-4" aria-busy={busy}>
@@ -128,11 +130,12 @@ export function ForgotPasswordForm({
               <legend className="sr-only">{description}</legend>
               {state.step === "email" && (
                 <LabelInput ref={firstInput} id="recovery-email" name="email"
+                  className={cn(entranceClassName, "[--tw-animation-delay:200ms]")}
                   placeholder="name@school.edu" required value={email}
                   onChange={(event) => setEmail(event.target.value)} />
               )}
               {state.step === "code" && (
-                <div className="grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4">
+                <div className={cn("grid gap-3 focus-within:[&_label]:underline focus-within:[&_label]:underline-offset-4", entranceClassName, "[--tw-animation-delay:200ms]")}>
                   <Label htmlFor="recovery-code-0">Six-digit code</Label>
                   <CodeInput id="recovery-code" label="Six-digit code" autoFocus animateTyping
                     className="[--code-input-focus-ink:var(--primary-foreground)] [&_input:focus-visible]:bg-primary [&_input:focus-visible]:text-primary-foreground"
@@ -142,7 +145,7 @@ export function ForgotPasswordForm({
               )}
               {state.step === "password" && (
                 <>
-                  <div className="grid gap-3">
+                  <div className={cn("grid gap-3", entranceClassName, "[--tw-animation-delay:200ms]")}>
                     <LabelInput ref={firstInput} id="recovery-password" name="password" field="Password"
                       label="New password" autoComplete="new-password"
                       required minLength={8} maxLength={72} value={password} aria-describedby="password-help"
@@ -150,6 +153,7 @@ export function ForgotPasswordForm({
                     <p id="password-help" className="text-sm text-muted-foreground">Use 8–72 characters.</p>
                   </div>
                   <LabelInput id="recovery-confirm-password" name="confirmPassword" field="Password"
+                    className={cn(entranceClassName, "[--tw-animation-delay:240ms]")}
                     label="Confirm new password" autoComplete="new-password"
                     required minLength={8} maxLength={72} value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)} />
@@ -157,7 +161,7 @@ export function ForgotPasswordForm({
               )}
               {error && <p id="recovery-error" role="alert" className="text-sm text-destructive text-pretty">{error}</p>}
               {message && <p role="status" className="text-sm text-muted-foreground text-pretty">{message}</p>}
-              <Button type="submit" className="w-full cursor-pointer" disabled={(state.step === "email" && remaining > 0) || (state.step === "code" && code.length !== 6)}>
+              <Button type="submit" className={cn("w-full cursor-pointer", entranceClassName, "[--tw-animation-delay:240ms]")} disabled={(state.step === "email" && remaining > 0) || (state.step === "code" && code.length !== 6)}>
                 {busy ? "Please wait..." : state.step === "email"
                   ? remaining > 0 ? `Send code in ${remaining}s` : "Send recovery code"
                   : state.step === "code" ? "Verify code"
@@ -185,7 +189,7 @@ export function ForgotPasswordForm({
               )}
             </fieldset>
             {state.step !== "complete" && (
-              <Button type="button" variant="link" disabled={busy} onClick={() => {
+              <Button type="button" variant="link" className={cn(entranceClassName, "[--tw-animation-delay:280ms]")} disabled={busy} onClick={() => {
                 if (!recovery.current) goToLogin()
                 else void perform(async (flow) => { await flow.restart(); goToLogin() })
               }}>Back to sign in</Button>

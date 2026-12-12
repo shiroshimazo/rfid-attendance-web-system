@@ -20,6 +20,8 @@ const springs = {
   active: { type: "spring", stiffness: 300, damping: 26 },
 } as const
 
+const stepEntranceStaggerSeconds = 0.04
+
 function StepMarker({
   number,
   current,
@@ -104,13 +106,20 @@ export function RecoveryProgress({ step }: { step: RecoveryStep }) {
           const complete = index < current
           const active = index === current
           return (
-            <li key={item.key} aria-current={active ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-2.5">
+            <motion.li
+              key={item.key}
+              aria-current={active ? "step" : undefined}
+              className="flex min-w-0 flex-col items-center gap-2.5"
+              initial={reduced ? false : { opacity: 0, filter: "blur(4px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              transition={reduced ? { duration: 0 } : { duration: 0.35, delay: (index + 1) * stepEntranceStaggerSeconds, ease: [0.23, 1, 0.32, 1] }}
+            >
               <StepMarker number={index + 1} current={active} complete={complete} reduced={reduced} />
               <span className={cn("text-xs", index <= current ? "text-foreground" : "text-muted-foreground")}>
                 {item.label}
                 <span className="sr-only">{complete ? ", completed" : active ? ", current step" : ", upcoming"}</span>
               </span>
-            </li>
+            </motion.li>
           )
         })}
       </ol>
