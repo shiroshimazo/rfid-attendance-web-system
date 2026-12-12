@@ -80,14 +80,14 @@ export function TeacherSubjectConsole({ schedules, students, records, enrollment
       <TableSearch label="Search students in this subject" value={search} onValueChange={setSearch} placeholder="Search student name or number" />
       <p className="text-sm text-muted-foreground">Check a class date to mark a student present. Empty boxes are unconfirmed.</p>
       <div className="overflow-hidden rounded-md border">
-        <Table aria-label="Subject attendance sheet"><TableHeader><TableRow>
+        <Table aria-label="Subject attendance sheet" className="min-w-[72rem] table-fixed"><TableHeader><TableRow>
           <TableHead scope="col" className={numberColumn}>Student number</TableHead>
           <TableHead scope="col" className={nameColumn}>Student name</TableHead>
           {dates.map(({ date, label }) => <TableHead key={date} scope="col" className="border-r text-center">{label}</TableHead>)}
         </TableRow></TableHeader><TableBody>
-          {filtered.map(student => <TableRow key={student.id}>
+          {filtered.map(student => <TableRow key={student.id} className="h-18">
             <TableCell className={numberColumn}>{student.student_id}</TableCell>
-            <TableCell className={nameColumn}>{student.full_name}</TableCell>
+            <TableCell className={nameColumn}><div className="max-h-14 overflow-auto" title={student.full_name}>{student.full_name}</div></TableCell>
             {dates.map(({ date, isClassDay }) => {
               const status = results.get(`${student.id}:${date}`)
               if (!status && !isClassDay) return <TableCell key={date} className="border-r text-center text-muted-foreground">No class</TableCell>
