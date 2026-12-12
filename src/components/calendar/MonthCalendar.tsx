@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { motion, useReducedMotion } from "motion/react"
 import { Calendar, CalendarDayButton } from "@/components/ui/Calendar"
+import { springLayout } from "@/lib/Ease"
 import { calendarDate, calendarDateKey, calendarLabels } from "@/features/calendar/AdminView"
 import type { CalendarEntryRow } from "@/services/calendar/Query"
 
@@ -10,10 +12,12 @@ const impactColor = (entry: CalendarEntryRow) => entry.status === "cancelled" ? 
 
 function EntryDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
   const days = React.useContext(DaysContext)
+  const reduceMotion = useReducedMotion()
   const entries = days[calendarDateKey(props.day.date)] ?? []
-  return <CalendarDayButton {...props} className="h-16 min-w-10 gap-1 rounded-md sm:h-20" aria-label={`${props["aria-label"] ?? calendarDateKey(props.day.date)}. ${entries.length} announcements${entries.length ? `: ${entries.map(entry => `${entry.title}, ${calendarLabels[entry.status]}`).join("; ")}` : ""}`}>
-    <span>{props.day.date.getDate()}</span>
-    <span aria-hidden className="flex h-3 items-center gap-1">
+  return <CalendarDayButton {...props} className="relative h-16 min-w-10 gap-1 rounded-md data-[selected-single=true]:bg-transparent sm:h-20" aria-label={`${props["aria-label"] ?? calendarDateKey(props.day.date)}. ${entries.length} announcements${entries.length ? `: ${entries.map(entry => `${entry.title}, ${calendarLabels[entry.status]}`).join("; ")}` : ""}`}>
+    {props.modifiers.selected && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "calendar-selected-day"} transition={springLayout} className="absolute inset-0 rounded-md bg-primary" />}
+    <span className="relative">{props.day.date.getDate()}</span>
+    <span aria-hidden className="relative flex h-3 items-center gap-1">
       {entries.slice(0, 3).map(entry => <span key={entry.id} className={`size-1.5 rounded-full ${impactColor(entry)}`} />)}
       {entries.length > 3 && <span className="text-[10px]">+{entries.length - 3}</span>}
     </span>

@@ -12,6 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/Popover"
+import { useIsMobile } from "@/hooks/UseIsMobile"
 import { cn } from "@/lib/Utils"
 
 const dateKeyPattern = /^\d{4}-\d{2}-\d{2}$/
@@ -73,6 +74,8 @@ export function DatePicker({
   ...props
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
+  const [draftValue, setDraftValue] = React.useState(value)
+  const isMobile = useIsMobile()
 
   const selected = parseDateKey(value)
   const minDate = parseDateKey(min)
@@ -82,8 +85,24 @@ export function DatePicker({
     return date && (!minDate || date >= minDate) && (!maxDate || date <= maxDate)
   })
 
+  const hasPresets = (availablePresets?.length ?? 0) > 0
+  const draftSelected = parseDateKey(draftValue)
+
+  // With presets the menu stages a draft (like the range picker's Apply
+  // flow); without, a day click commits immediately as before. Preset menus
+  // use label captions: dropdown captions build one year option per year in
+  // bounds (thousands for wide ranges) on every open.
   function selectDate(date: string) {
+    if (hasPresets) {
+      setDraftValue(date)
+      return
+    }
     onChange(date)
+    setOpen(false)
+  }
+
+  function applyDraft() {
+    onChange(draftValue)
     setOpen(false)
   }
 
@@ -102,6 +121,7 @@ export function DatePicker({
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
+        if (next) setDraftValue(value)
         if (!next) onBlur?.()
       }}
     >
@@ -124,41 +144,67 @@ export function DatePicker({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="w-auto overflow-hidden p-0">
-        {availablePresets && availablePresets.length > 0 && (
-          <div role="group" aria-label="Date presets" className="flex flex-wrap gap-1 border-b bg-muted/20 p-2">
-            {availablePresets.map(({ label, value: presetDate }) => (
-              <Button key={label} type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => selectDate(presetDate)}>
-                {label}
-              </Button>
-            ))}
-          </div>
-        )}
-        <Calendar
-          mode="single"
-          selected={selected}
-          defaultMonth={selected ?? maxDate}
-          captionLayout={captionLayout}
-          startMonth={startMonth}
-          endMonth={endMonth}
-          disabled={disabledDays}
-          autoFocus
-          onSelect={date => { if (date) selectDate(toDateKey(date)) }}
-        />
+      <PopoverContent align="start" className={cn("w-auto overflow-hidden p-0", hasPresets && "max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto")}>
+        <div className={hasPresets ? "flex flex-col sm:flex-row" : undefined}>
+          {hasPresets && (
+            <div className="w-full border-b bg-muted/20 p-3 sm:w-40 sm:border-r sm:border-b-0">
+              <div className="mb-2 px-2 text-xs font-medium text-muted-foreground">Presets</div>
+              <div className="grid grid-cols-2 gap-1 sm:block sm:space-y-1">
+                {availablePresets?.map(({ label, value: presetDate }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={draftValue === presetDate}
+                    onClick={() => selectDate(presetDate)}
+                    className={cn(
+                      "w-full rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground",
+                      draftValue === presetDate && "bg-accent font-medium text-accent-foreground"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div>
+            <Calendar
+              mode="single"
+              selected={hasPresets ? draftSelected : selected}
+              defaultMonth={(hasPresets ? draftSelected : selected) ?? maxDate}
+              numberOfMonths={hasPresets && !isMobile ? 2 : 1}
+              captionLayout={hasPresets ? "label" : captionLayout}
+              startMonth={startMonth}
+              endMonth={endMonth}
+              disabled={disabledDays}
+              autoFocus
+              onSelect={date => { if (date) selectDate(toDateKey(date)) }}
+            />
 
-        {clearable && selected ? (
-          <div className="border-t p-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="w-full"
-              onClick={() => selectDate("")}
-            >
-              Clear
-            </Button>
+            {hasPresets ? (
+              <div className="flex items-center justify-between border-t px-4 py-3">
+                <div className="text-xs text-muted-foreground">
+                  {draftSelected ? format(draftSelected, displayFormat) : placeholder}
+                </div>
+                <Button type="button" size="sm" onClick={applyDraft} disabled={!draftValue}>
+                  Apply
+                </Button>
+              </div>
+            ) : clearable && selected ? (
+              <div className="border-t p-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => selectDate("")}
+                >
+                  Clear
+                </Button>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </PopoverContent>
     </Popover>
   )

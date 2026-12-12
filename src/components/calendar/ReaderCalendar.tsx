@@ -52,9 +52,13 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
   function selectDate(date: string) { navigate(date.slice(0, 7), date) }
   const isDateLoading = studentView && pending
   const selectedEntries = days[panel.date] ?? []
+  const todayDate = calendarDate(panel.today)
   const datePresets = [
     { label: "Today", value: panel.today },
-    { label: "Yesterday", value: calendarDateKey(subDays(calendarDate(panel.today), 1)) },
+    { label: "Yesterday", value: calendarDateKey(subDays(todayDate, 1)) },
+    { label: "Last 7 days", value: calendarDateKey(subDays(todayDate, 6)) },
+    { label: "Last 30 days", value: calendarDateKey(subDays(todayDate, 29)) },
+    { label: "This month", value: calendarDateKey(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1)) },
   ]
   return <div aria-busy={!studentView && pending} className="min-w-0 space-y-4 md:space-y-6">
     <div className="space-y-2">
@@ -72,7 +76,6 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
           {Object.entries(days).sort(([a], [b]) => a.localeCompare(b)).map(([date, entries]) => <section key={date} className="space-y-2 rounded-lg border p-3"><Button variant="link" className="h-auto px-0" onClick={() => selectDate(date)} aria-pressed={date === panel.date}>{dateLabel(date)}</Button><ul className="space-y-2 text-sm">{entries.map(entry => <li key={entry.id} className="break-words"><span className="font-medium">{entry.title}</span> · {calendarLabels[entry.status]} · {calendarLabels[entry.attendance_impact]}<span className="block text-muted-foreground">Campus: {entry.campuses.join(", ") || "All campuses"}</span></li>)}</ul></section>)}
         </div>
         {!panel.entries.length && <EmptyState icon={CalendarOff} title="No announcements this month" description={studentView ? "Try another month." : "Choose another month to browse school announcements."} />}
-        <p className="text-xs text-muted-foreground">Green: normal event. Red: no classes. Blue: online / manual. Grey: cancelled.{!studentView && " Each date includes announcement titles and status labels."}</p>
       </CardContent></Card>
       <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{isDateLoading ? <Skeleton aria-hidden="true" className="my-1 h-3 w-32 motion-reduce:animate-none" /> : <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
         {isDateLoading ? (
