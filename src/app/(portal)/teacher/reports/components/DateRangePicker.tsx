@@ -1,6 +1,7 @@
 "use client"
 
 import { TableDateRangeFilter } from "@/components/TableFilters"
+import { useReportTransition } from "@/features/reports/ReportLoading"
 import * as React from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { format, isValid, parseISO } from "date-fns"
@@ -29,7 +30,7 @@ export function DateRangePicker({ from, to }: { from: string; to: string }) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [isPending, startTransition] = React.useTransition()
+  const { pending: isPending, startTransition } = useReportTransition()
   const [range, setRange] = React.useState<DateRange | undefined>({
     from: toDate(from),
     to: toDate(to),

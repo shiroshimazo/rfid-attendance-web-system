@@ -1,5 +1,6 @@
+import { ReportLoadingProvider } from "@/features/reports/ReportLoading"
 import { ReportBox } from "@/features/reports/ReportBox"
-import { ReportsPanelSkeleton } from "@/features/reports/PanelSkeleton"
+import { ReportsHeaderSkeleton, ReportsPanelSkeleton } from "@/features/reports/PanelSkeleton"
 import { CalendarExceptions } from "@/features/reports/CalendarExceptions"
 import { StudentSubjectHistory } from "@/features/subject-attendance/StudentSubjectHistory"
 import type { Metadata } from "next"
@@ -42,7 +43,7 @@ function ReportsHeader({ range }: { range: ReportsRange }) {
 
       <div className="flex flex-wrap items-end gap-2" data-print="hide">
         <DateRangePicker from={range.from} to={range.to} />
-        <ExportPdfButton range={range} />
+        <ExportPdfButton range={range} className="relative my-[7px] h-[30px] after:absolute after:-inset-y-[7px] after:inset-x-0" />
       </div>
     </div>
   )
@@ -82,10 +83,15 @@ export default async function TeacherReportsPage({
       className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
     >
       <LiveRefresh channel="live-teacher-reports" />
-      <ReportsHeader range={range} />
-      <ReportBox key={`${range.from}|${range.to}`} data={data} fallback={<ReportsPanelSkeleton role="teacher" />}>
-        {result => <ReportsContent data={result} />}
-      </ReportBox>
+      <ReportLoadingProvider>
+        <ReportBox
+          data={data}
+          header={<ReportsHeader range={range} />}
+          fallback={<><ReportsHeaderSkeleton compact /><ReportsPanelSkeleton role="teacher" /></>}
+        >
+          {result => <ReportsContent key={`${range.from}|${range.to}`} data={result} />}
+        </ReportBox>
+      </ReportLoadingProvider>
     </div>
   )
 }

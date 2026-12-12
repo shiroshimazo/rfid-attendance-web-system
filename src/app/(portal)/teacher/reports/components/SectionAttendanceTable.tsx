@@ -9,6 +9,7 @@ import {
   nextSortState,
   type SortState,
 } from "@/components/DataTable"
+import { ReportLoadingRow, useReportLoading } from "@/features/reports/ReportLoading"
 import { EmptyState } from "@/components/EmptyState"
 import { Badge } from "@/components/ui/Badge"
 import {
@@ -78,6 +79,7 @@ export function SectionAttendanceTable({
   rows: TeacherSectionBreakdown[]
   rangeLabel: string
 }) {
+  const pending = useReportLoading()
   const [sort, setSort] = React.useState<SortState<SortColumn>>({
     column: "program",
     direction: "asc",
@@ -113,7 +115,7 @@ export function SectionAttendanceTable({
       </CardHeader>
 
       <CardContent>
-        {visible.length === 0 ? (
+        {!pending && visible.length === 0 ? (
           <EmptyState
             icon={LayoutGrid}
             title="No sections to report"
@@ -183,40 +185,42 @@ export function SectionAttendanceTable({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map((row) => (
-                  <TableRow key={row.key}>
-                    <TableCell className="px-3">
-                      <Badge
-                        variant="outline"
-                        className="border-primary/25 bg-primary/5"
-                      >
-                        {row.program}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="px-3">{row.yearLevel}</TableCell>
-                    <TableCell className="px-3">{row.campus}</TableCell>
-                    <TableCell className="px-3">{row.section}</TableCell>
-                    <TableCell className="hidden px-3 tabular-nums md:table-cell">
-                      {formatNumber(row.total)}
-                    </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums lg:table-cell">
-                      {formatNumber(row.present)}
-                    </TableCell>
-                    <TableCell className="hidden px-3 tabular-nums lg:table-cell">
-                      {formatNumber(row.absent)}
-                    </TableCell>
-                    <TableCell className="px-3 tabular-nums">
-                      {row.rate === null ? "—" : formatPercent(row.rate)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                <ReportLoadingRow columns={8}>
+                  {visible.map((row) => (
+                    <TableRow key={row.key}>
+                      <TableCell className="px-3">
+                        <Badge
+                          variant="outline"
+                          className="border-primary/25 bg-primary/5"
+                        >
+                          {row.program}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-3">{row.yearLevel}</TableCell>
+                      <TableCell className="px-3">{row.campus}</TableCell>
+                      <TableCell className="px-3">{row.section}</TableCell>
+                      <TableCell className="hidden px-3 tabular-nums md:table-cell">
+                        {formatNumber(row.total)}
+                      </TableCell>
+                      <TableCell className="hidden px-3 tabular-nums lg:table-cell">
+                        {formatNumber(row.present)}
+                      </TableCell>
+                      <TableCell className="hidden px-3 tabular-nums lg:table-cell">
+                        {formatNumber(row.absent)}
+                      </TableCell>
+                      <TableCell className="px-3 tabular-nums">
+                        {row.rate === null ? "—" : formatPercent(row.rate)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </ReportLoadingRow>
               </TableBody>
             </Table>
           </div>
         )}
       </CardContent>
 
-      {visible.length > 0 ? (
+      {!pending && visible.length > 0 ? (
         <CardFooter className="flex-wrap justify-between gap-3">
           <p
             aria-live="polite"

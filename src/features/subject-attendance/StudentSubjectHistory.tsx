@@ -9,6 +9,7 @@ import { AttendanceStatusBadge } from "@/components/AttendanceStatusBadge"
 import { TableDateFilter, TableDateRangeFilter, TableFilterSelect, TableSearch, tableDateRangeClassName, tableFilterClassName } from "@/components/TableFilters"
 import { SortableHeader, TablePagination, nextSortState, type SortState } from "@/components/DataTable"
 import { Button } from "@/components/ui/Button"
+import { ReportLoadingRow } from "@/features/reports/ReportLoading"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
 import { toDateKey } from "@/components/ui/DatePicker"
 import { DateRangeLabel } from "@/components/ui/DateRangePicker"
@@ -136,14 +137,14 @@ export function StudentSubjectHistory({ rows, studentView = true, serverRange, a
       {invalidRange && <p role="alert" className="text-sm text-destructive">From date must be on or before To date.</p>}
       <div className="overflow-hidden rounded-lg border">
         <Table><TableHeader><TableRow className="bg-muted/40">{([['date','Date / session'],['subject','Subject / teacher'],['student','Student'],['placement','Section / campus'],['result','Result']] as const).map(([column,label]) => <SortableHeader key={column} column={column} label={label} sort={sort} onSort={onSort} />)}<TableHead>RFID</TableHead></TableRow></TableHeader>
-          <TableBody>{visible.map(row => <TableRow key={row.id}>
+          <TableBody><ReportLoadingRow columns={6}>{visible.map(row => <TableRow key={row.id}>
             <TableCell className="align-top tabular-nums"><div className="font-medium">{row.attendance_date}</div><div className="mt-1 text-xs text-muted-foreground">{formatClockTime(row.time_start)}–{formatClockTime(row.time_end)} PHT</div></TableCell>
             <TableCell className="max-w-64 whitespace-normal align-top"><div className="font-medium">{row.course_code}</div><div className="text-xs text-muted-foreground">{row.course_name}</div><div className="mt-1 text-xs text-muted-foreground">{row.teacher_name}</div></TableCell>
             <TableCell className="align-top"><div>{row.student_name}</div><div className="mt-1 text-xs text-muted-foreground">{row.student_number}</div></TableCell>
             <TableCell className="align-top"><div>{row.program_code} · {row.year_level}</div><div className="mt-1 text-xs text-muted-foreground">{row.section} · {row.campus}</div></TableCell>
             <TableCell className="align-top"><AttendanceStatusBadge status={row.attendance_status} /><div className="mt-1 text-xs text-muted-foreground">Teacher confirmed</div></TableCell>
             <TableCell className="align-top text-muted-foreground">— / —<div className="mt-1 max-w-32 whitespace-normal text-xs">Confirmation creates no RFID tap</div></TableCell>
-          </TableRow>)}{visible.length === 0 && <TableRow><TableCell colSpan={6} className="h-32 whitespace-normal text-center text-muted-foreground">{rows.length ? "No matching confirmations. Change or clear the filters." : studentView ? "No teacher confirmations yet. This does not mean you are absent." : "No teacher confirmations yet. This does not mean students are absent."}</TableCell></TableRow>}</TableBody>
+          </TableRow>)}{visible.length === 0 && <TableRow><TableCell colSpan={6} className="h-32 whitespace-normal text-center text-muted-foreground">{rows.length ? "No matching confirmations. Change or clear the filters." : studentView ? "No teacher confirmations yet. This does not mean you are absent." : "No teacher confirmations yet. This does not mean students are absent."}</TableCell></TableRow>}</ReportLoadingRow></TableBody>
         </Table>
       </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-muted-foreground" aria-live="polite">{filtered.length} confirmed student-session{filtered.length === 1 ? "" : "s"}{active.length ? " matching filters" : ""}. Details reflect confirmation time.</p><TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} /></div>
