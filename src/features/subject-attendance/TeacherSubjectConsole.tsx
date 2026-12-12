@@ -1,121 +1,102 @@
 "use client"
 
-import { TableDateFilter, TableNativeSelect, TableSearch } from "@/components/TableFilters"
-import { useState, useTransition } from "react"
+import { eachDayOfInterval, format, parseISO } from "date-fns"
 import { useRouter } from "next/navigation"
-import { toast } from "@/components/ui/ToastStore"
-import { Button } from "@/components/ui/Button"
+import { useState, useTransition } from "react"
+import { TableDateRangeFilter, TableNativeSelect, TableSearch } from "@/components/TableFilters"
 import { Label } from "@/components/ui/Label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
+import { Checkbox } from "@/components/ui/MotionCheckbox"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
+import { toast } from "@/components/ui/ToastStore"
+import { attendanceRangeError, toDateKey } from "@/features/attendance/Schema"
 import { confirmSubjectAction } from "@/features/subject-attendance/Actions"
-import { formatDateValue, formatClockTime } from "@/lib/Format"
+import { enrolledSubjectStudents, weekdayLabel, type SubjectAttendanceRow, type SubjectEnrollment, type SubjectSchedule, type SubjectStudent } from "@/features/subject-attendance/Model"
 import { matchesAnySearchTag } from "@/lib/SearchTags"
-import { enrolledSubjectStudents, weekdayLabel, type SubjectAttendanceRow, type SubjectEnrollment, type SubjectRfidEvidence, type SubjectSchedule, type SubjectStudent } from "@/features/subject-attendance/Model"
 
-export function TeacherSubjectConsole({ schedules, students, records, enrollments, evidence, date, today }: {
-  schedules: SubjectSchedule[]; students: SubjectStudent[]; records: SubjectAttendanceRow[]; enrollments: SubjectEnrollment[]; evidence: SubjectRfidEvidence[] | null; date: string; today: string
-}) {
+interface SheetProps {
+  schedules: SubjectSchedule[]
+  students: SubjectStudent[]
+  records: SubjectAttendanceRow[]
+  enrollments: SubjectEnrollment[]
+  from: string
+  to: string
+  today: string
+}
+
+const numberColumn = "sticky left-0 z-10 w-28 min-w-28 max-w-28 bg-background text-right"
+const nameColumn = "sticky left-28 z-10 w-36 min-w-36 max-w-36 whitespace-normal break-words border-r bg-background"
+
+export function TeacherSubjectConsole({ schedules, students, records, enrollments, from, to, today }: SheetProps) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [selected, setSelected] = useState("")
   const [search, setSearch] = useState<string[]>([])
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay()
-  const available = schedules.filter(row => row.status === "active" && row.day_of_week === day)
-  const classDays = [...new Set(schedules.filter(row => row.status === "active").map(row => row.day_of_week))]
-    .sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
-  function openDate(value: string) {
-    setSelected("")
-    setSearch([])
-    startTransition(() => router.push(`/teacher/attendance/confirm?date=${value}`))
-  }
-  function classDate(weekday: number) {
-    const target = new Date(`${date}T00:00:00Z`)
-    target.setUTCDate(target.getUTCDate() - ((day + 6) % 7) + ((weekday + 6) % 7))
-    return target.toISOString().slice(0, 10)
-  }
-  const schedule = available.find(row => String(row.id) === selected) ?? available[0]
+  const days = eachDayOfInterval({ start: parseISO(from), end: parseISO(to) })
+  const weekdays = new Set(days.map(day => day.getDay()))
+  const available = schedules.filter(row => row.status === "active")
+  const schedule = available.find(row => String(row.id) === selected) ?? available.find(row => weekdays.has(row.day_of_week)) ?? available[0]
+  const dates = days.map(day => ({ date: toDateKey(day), label: format(day, "MMM d, yyyy"), isClassDay: day.getDay() === schedule?.day_of_week }))
   const roster = schedule ? enrolledSubjectStudents(students, enrollments, schedule.id) : []
-  const evidenceByStudent = new Map((evidence ?? []).map(row => [row.student_id, row]))
-  const sessionRecords = records.filter(row => row.schedule_id === schedule?.id && row.attendance_date === date)
-  const byStudent = new Map(sessionRecords.map(row => [row.student_id, row]))
-  const unconfirmed = roster.filter(row => !byStudent.has(row.id)).length
-  const filtered = roster.filter(row => matchesAnySearchTag(`${row.full_name} ${row.student_id}`, search))
+  const filtered = roster.filter(student => matchesAnySearchTag(`${student.full_name} ${student.student_id}`, search))
+  const results = new Map(records.filter(row => row.schedule_id === schedule?.id)
+    .map(row => [`${row.student_id}:${row.attendance_date}`, row.attendance_status]))
 
-  function confirm(studentId: number, status: "Present" | "Late" | "Absent") {
-    if (!schedule) return
+  function confirm(student: SubjectStudent, date: string) {
+    if (!schedule || pending || date > today) return
     startTransition(async () => {
       try {
-        const result = await confirmSubjectAction({ scheduleId: schedule.id, studentId, date, status,
-          expectedConfirmedAt: byStudent.get(studentId)?.confirmed_at ?? null })
-        if (!result.ok) { toast.error(result.message); router.refresh(); return }
-        toast.success(result.message)
+        const result = await confirmSubjectAction({ scheduleId: schedule.id, studentId: student.id,
+          date, status: "Present", expectedConfirmedAt: null })
+        if (result.ok) toast.success(`${student.full_name} marked present.`)
+        else toast.error(result.message)
         router.refresh()
       } catch { toast.error("Could not confirm attendance. Refresh and try again.") }
     })
   }
 
-  return <Card>
-    <CardHeader><CardTitle>Confirm Attendance by Subject</CardTitle>
-      <CardDescription>Check each student&apos;s attendance for this class, then mark Present, Late or Absent. Campus taps do not confirm subject attendance. You can mark students without an RFID card; this does not add campus time-in or time-out records.</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-4">
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <div className="max-w-full space-y-1"><Label htmlFor="subject-date">Session date (PHT)</Label>
-          <TableDateFilter id="subject-date" value={date} clearable={false} disabled={pending} onChange={value => {
-            if (value) openDate(value)
+  return <section aria-label="Attendance sheet" className="min-w-0 space-y-4">
+    <div className="flex flex-wrap items-end gap-4">
+      <div className="space-y-1"><Label htmlFor="subject-range">Date range</Label>
+        <TableDateRangeFilter id="subject-range" resetOnSelect value={{ from: parseISO(from), to: parseISO(to) }}
+          onApply={range => {
+            if (!range?.from || !range.to) return
+            const error = attendanceRangeError(range.from, range.to)
+            if (error) { toast.error(error); return }
+            const query = new URLSearchParams({ from: toDateKey(range.from), to: toDateKey(range.to) })
+            startTransition(() => router.push(`/teacher/attendance/confirm?${query}`, { scroll: false }))
           }} /></div>
-        <div className="max-w-full space-y-1"><Label htmlFor="subject-schedule">Scheduled subject</Label>
-          <TableNativeSelect id="subject-schedule" value={schedule ? String(schedule.id) : ""} disabled={pending} onChange={e => { setSelected(e.target.value) }}>
-            {!available.length && <option value="">No scheduled subject for this date</option>}
-            {available.map(row => <option key={row.id} value={row.id}>{row.course?.course_code} · {row.section} · {row.campus} · {row.time_start}–{row.time_end}</option>)}
-          </TableNativeSelect></div>
+      <div className="max-w-full space-y-1"><Label htmlFor="subject-schedule">Scheduled subject</Label>
+        <TableNativeSelect id="subject-schedule" value={schedule?.id ?? ""} disabled={pending || !schedule} onChange={e => setSelected(e.target.value)}>
+          {!schedule && <option value="">No scheduled subject</option>}
+          {available.map(row => <option key={row.id} value={row.id}>{row.course?.course_code} · {row.section} · {row.campus} · {weekdayLabel(row.day_of_week)} {row.time_start}–{row.time_end}</option>)}
+        </TableNativeSelect></div>
+    </div>
+    {schedule ? <>
+      <TableSearch label="Search students in this subject" value={search} onValueChange={setSearch} placeholder="Search student name or number" />
+      <p className="text-sm text-muted-foreground">Check a class date to mark a student present. Empty boxes are unconfirmed.</p>
+      <div className="overflow-hidden rounded-md border">
+        <Table aria-label="Subject attendance sheet"><TableHeader><TableRow>
+          <TableHead scope="col" className={numberColumn}>Student number</TableHead>
+          <TableHead scope="col" className={nameColumn}>Student name</TableHead>
+          {dates.map(({ date, label }) => <TableHead key={date} scope="col" className="border-r text-center">{label}</TableHead>)}
+        </TableRow></TableHeader><TableBody>
+          {filtered.map(student => <TableRow key={student.id}>
+            <TableCell className={numberColumn}>{student.student_id}</TableCell>
+            <TableCell className={nameColumn}>{student.full_name}</TableCell>
+            {dates.map(({ date, isClassDay }) => {
+              const status = results.get(`${student.id}:${date}`)
+              if (!status && !isClassDay) return <TableCell key={date} className="border-r text-center text-muted-foreground">No class</TableCell>
+              return <TableCell key={date} className="border-r p-0 text-center">
+                {status && status !== "Present" ? status : <Checkbox checked={status === "Present"}
+                  aria-label={`Present: ${student.full_name}, ${date}`} className="size-11 justify-center align-middle"
+                  disabled={pending || date > today || Boolean(status)} onCheckedChange={() => confirm(student, date)} />}
+              </TableCell>
+            })}
+          </TableRow>)}
+        </TableBody></Table>
       </div>
-      <nav aria-label="Browse scheduled class days" className="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          {[-7, 7].map(offset => <Button key={offset} variant="outline" disabled={pending} onClick={() => {
-            const target = new Date(`${date}T00:00:00Z`)
-            target.setUTCDate(target.getUTCDate() + offset)
-            openDate(target.toISOString().slice(0, 10))
-          }}>{offset < 0 ? "Previous week" : "Next week"}</Button>)}
-          <Button variant="outline" disabled={pending} onClick={() => openDate(today)}>Today</Button>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {classDays.map(weekday => <Button key={weekday} variant={weekday === day ? "default" : "outline"} disabled={pending}
-            aria-current={weekday === day ? "date" : undefined} onClick={() => openDate(classDate(weekday))}>
-            {weekdayLabel(weekday)} · {formatDateValue(classDate(weekday))}
-          </Button>)}
-        </div>
-      </nav>
-      {date > today && <p role="status" className="text-sm text-muted-foreground">You can confirm attendance on or after the session date.</p>}
-      <p className="text-sm text-muted-foreground">The first scheduled subject is selected for you. If you open this page on a day without classes, it shows your latest class date. Check the date and subject before confirming.</p>
-      {!available.length && <p className="text-sm text-muted-foreground">No subject is scheduled for this date. Choose another date or ask an administrator to update your schedule.</p>}
-      {schedule && <>
-        <div className="space-y-1">
-          <h2 className="font-semibold">Attendance sheet: {formatDateValue(date)}</h2>
-          <p className="text-sm text-muted-foreground">{schedule.course?.course_code} · {schedule.section} · {schedule.campus}</p>
-          <p className="text-sm text-muted-foreground">Each class date has a separate sheet. Changing the date keeps your saved confirmations.</p>
-        </div>
-        <p className="text-sm">{roster.length} students · {unconfirmed} unconfirmed. Students without a confirmation are not marked absent.</p>
-        <TableSearch label="Search students in this subject" value={search} onValueChange={setSearch} placeholder="Search student name or ID" />
-        <Table><TableHeader><TableRow><TableHead>No.</TableHead><TableHead>Student</TableHead><TableHead>Campus RFID taps</TableHead><TableHead>Subject attendance</TableHead><TableHead>Mark attendance</TableHead></TableRow></TableHeader>
-          <TableBody>{filtered.map((student, index) => <TableRow key={student.id}>
-            <TableCell className="tabular-nums">{index + 1}</TableCell>
-            <TableCell>{student.full_name}<br />{student.student_id}</TableCell>
-            <TableCell>{evidence === null ? "Campus RFID records unavailable" : evidenceByStudent.get(student.id)?.time_in
-              ? <><span>Tapped in</span><br /><span className="text-xs tabular-nums">In: {formatClockTime(evidenceByStudent.get(student.id)?.time_in ?? null)} · Out: {formatClockTime(evidenceByStudent.get(student.id)?.time_out ?? null)}</span></>
-              : "No tap recorded"}</TableCell>
-            <TableCell>{byStudent.get(student.id)?.attendance_status ?? "Not confirmed yet"}</TableCell>
-            <TableCell><div className="flex gap-2">
-              <Button size="sm" variant="outline" disabled={pending || date > today || byStudent.get(student.id)?.attendance_status === "Present"} onClick={() => confirm(student.id, "Present")}>Present</Button>
-              <Button size="sm" variant="outline" disabled={pending || date > today || byStudent.get(student.id)?.attendance_status === "Late"} onClick={() => confirm(student.id, "Late")}>Late</Button>
-              <Button size="sm" variant="outline" disabled={pending || date > today || byStudent.get(student.id)?.attendance_status === "Absent"} onClick={() => confirm(student.id, "Absent")}>Absent</Button>
-            </div></TableCell>
-          </TableRow>)}</TableBody>
-        </Table>
-        {!filtered.length && <p className="text-sm text-muted-foreground">{roster.length ? "No matching students in this subject." : "No active students enrolled. Ask the administrator to assign students in Schedules > Student Subject Enrollment."}</p>}
-        <p role="status" className="text-sm text-muted-foreground">{pending ? "Saving confirmation…" : "Changing a result updates only that student's attendance for this subject and date."}</p>
-      </>}
-    </CardContent>
-  </Card>
+      {!filtered.length && <p className="text-sm">{roster.length ? "No matching students. Change your search." : "No active students enrolled. Ask an administrator to update enrollment."}</p>}
+    </> : <p className="text-sm">No active subject schedules assigned.</p>}
+    {pending && <p role="status" className="text-sm text-muted-foreground">Updating attendance sheet…</p>}
+  </section>
 }

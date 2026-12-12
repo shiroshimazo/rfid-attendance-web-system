@@ -2,7 +2,7 @@ import { DataErrorCard } from "@/components/DataErrorCard"
 import { requireCurrentAccount, requireRole } from "@/features/auth/Server"
 import { schoolDateKey } from "@/lib/SchoolTime"
 import { latestSubjectDate } from "@/features/subject-attendance/Model"
-import { fetchStudentIdByAuthUserId, fetchSubjectAttendance, fetchSubjectAssignments, fetchSubjectEnrollments, fetchSubjectRfidEvidence, fetchSubjectSchedules, fetchSubjectSchedulesForTeacher, fetchSubjectStudents } from "@/services/attendance/SubjectAttendance"
+import { fetchStudentIdByAuthUserId, fetchSubjectAttendance, fetchSubjectAssignments, fetchSubjectEnrollments, fetchSubjectSchedules, fetchSubjectSchedulesForTeacher, fetchSubjectStudents } from "@/services/attendance/SubjectAttendance"
 import { SubjectRecords } from "@/features/subject-attendance/SubjectRecords"
 import { StudentSubjectHistory } from "@/features/subject-attendance/StudentSubjectHistory"
 import { TeacherSubjectConsole } from "@/features/subject-attendance/TeacherSubjectConsole"
@@ -44,29 +44,24 @@ export async function SubjectHistoryPanel({ from, to, summaryOnly = false }: { f
   return <SubjectRecords rows={rows} summaryOnly={summaryOnly} />
 }
 
-export async function TeacherSubjectPanel({ date, automaticDate = false }: { date: string; automaticDate?: boolean }) {
+export async function TeacherSubjectPanel({ range, automaticDate }: { range: { from: string; to: string }; automaticDate: boolean }) {
   const account = await requireRole("teacher")
-  let data
+  const today = schoolDateKey(new Date())
   try {
-    // Resolve this teacher's schedules first, then scope every follow-up
-    // read to those schedules and their enrolled students in the database.
-    const schedulesRead = fetchSubjectSchedulesForTeacher(account.id)
-    const scheduleIdsRead = schedulesRead.then(rows => rows.map(row => row.id))
-    const enrollmentsRead = scheduleIdsRead.then(ids => fetchSubjectEnrollments(ids))
-    const enrolledStudentIdsRead = enrollmentsRead.then(rows => [...new Set(rows.map(row => row.student_id))])
-    const dayRead = automaticDate ? schedulesRead.then(rows => latestSubjectDate(rows, date)) : Promise.resolve(date)
-    const [schedules, students, enrollments, day, records, evidence] = await Promise.all([
-      schedulesRead,
-      enrolledStudentIdsRead.then(ids => fetchSubjectStudents(ids)),
-      enrollmentsRead,
-      dayRead,
-      Promise.all([dayRead, scheduleIdsRead]).then(([day, ids]) => fetchSubjectAttendance({ from: day, to: day, scheduleIds: ids })),
-      Promise.all([dayRead, enrolledStudentIdsRead]).then(([day, ids]) => fetchSubjectRfidEvidence(day, ids)).catch(() => null),
+    const schedules = await fetchSubjectSchedulesForTeacher(account.id)
+    const scheduleIds = schedules.filter(row => row.status === "active").map(row => row.id)
+    const latest = automaticDate ? latestSubjectDate(schedules, today) : undefined
+    const from = latest ?? range.from
+    const to = latest ?? range.to
+    const roster = fetchSubjectEnrollments(scheduleIds)
+    const [enrollments, students, records] = await Promise.all([
+      roster,
+      roster.then(rows => fetchSubjectStudents([...new Set(rows.map(row => row.student_id))])),
+      fetchSubjectAttendance({ from, to, scheduleIds }),
     ])
-    data = { schedules, students, enrollments, day, records, evidence }
+    return <TeacherSubjectConsole schedules={schedules} students={students} enrollments={enrollments}
+      records={records} from={from} to={to} today={today} />
   } catch (error) { return errorPanel(error) }
-  const { schedules, students, enrollments, day, records, evidence } = data
-  return <TeacherSubjectConsole schedules={schedules} students={students} records={records} enrollments={enrollments} evidence={evidence} date={day} today={schoolDateKey(new Date())} />
 }
 
 export async function AdminSubjectSchedulesPanel() {
