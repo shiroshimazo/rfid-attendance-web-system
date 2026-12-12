@@ -1,5 +1,14 @@
 const numberFormatter = new Intl.NumberFormat("en-US")
 
+const dateOptions = { year: "numeric", month: "short", day: "numeric" } as const
+const dateFormatter = new Intl.DateTimeFormat("en-US", dateOptions)
+const timestampFormatter = new Intl.DateTimeFormat("en-US", {
+  ...dateOptions,
+  timeZone: "Asia/Manila",
+  hour: "numeric",
+  minute: "2-digit",
+})
+
 const percentFormatter = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -56,11 +65,7 @@ export function formatDateValue(value: string | null | undefined) {
 
   if (Number.isNaN(parsed.getTime())) return value
 
-  return parsed.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  })
+  return dateFormatter.format(parsed)
 }
 
 /** Formats a stored timestamp, e.g. `Sep 1, 2026, 8:04 AM`. */
@@ -71,12 +76,5 @@ export function formatTimestamp(value: string | null | undefined) {
 
   if (Number.isNaN(parsed.getTime())) return value
 
-  return parsed.toLocaleString("en-US", {
-    timeZone: "Asia/Manila",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
+  return timestampFormatter.format(parsed)
 }

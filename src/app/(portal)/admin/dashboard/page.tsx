@@ -69,7 +69,7 @@ async function DashboardContent() {
 export default function AdminDashboardPage() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-      <LiveRefresh channel="live-admin-dashboard" />
+      <LiveRefresh channel="live-admin-dashboard" tables={["students", "attendance_records", "rfid_cards", "programs", "calendar_entries", "attendance_day_marks"]} />
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Dashboard</h1>
         <p className="text-sm text-muted-foreground">School-wide RFID attendance</p>

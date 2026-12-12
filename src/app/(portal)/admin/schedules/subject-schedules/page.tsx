@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic"
 export default function Page() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-      <LiveRefresh channel="live-admin-subject-schedules" />
+      <LiveRefresh channel="live-admin-subject-schedules" tables={["subject_schedules", "teacher_assignments", "teachers", "courses"]} />
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Subject schedules</h1>
         <p className="text-sm text-muted-foreground">Manage subject sessions and teacher assignments.</p>

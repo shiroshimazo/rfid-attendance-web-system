@@ -416,10 +416,12 @@ export async function getAdminReportsData(range: ReportsRange): Promise<ReportsD
   return { ...report, subjectAttendance: await fetchSubjectAttendance(range) }
 }
 
+const reportTimestampFormatter = new Intl.DateTimeFormat("en-PH", {
+  timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric",
+  hour: "numeric", minute: "2-digit", hour12: true,
+})
+
 /** School-zone timestamps; stored attendance clock times are already local. */
 export function formatReportTimestamp(value: Date | string) {
-  return new Intl.DateTimeFormat("en-PH", {
-    timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric",
-    hour: "numeric", minute: "2-digit", hour12: true,
-  }).format(new Date(value)) + " PHT"
+  return reportTimestampFormatter.format(new Date(value)) + " PHT"
 }

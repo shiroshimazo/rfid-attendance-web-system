@@ -16,7 +16,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, 
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from "@/components/ui/Table"
 import { TablePagination } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
-import { LiveRefresh } from "@/components/LiveRefresh"
 import type { CalendarDeliveryPanel } from "@/features/calendar/Delivery"
 import { calendarEmailTypes, calendarEmailStatuses } from "@/features/calendar/Schema"
 import { DeliveryControl, DeliveryRetryMenu } from "./DeliveryControls"
@@ -62,7 +61,6 @@ export function DeliveryTable({ panel, today }: { panel: CalendarDeliveryPanel; 
     navigate({ search: next, entry: "", ...current, page: "1" })
   }
   return <div className="min-w-0 space-y-4">
-    <LiveRefresh channel="admin-calendar-deliveries" tables={["calendar_email_deliveries"]} />
     <Tabs value="deliveries" onValueChange={tab => router.replace(`${pathname}?tab=${tab}`, { scroll: false })}><TabsList aria-label="Calendar views" className="h-auto flex-wrap">{[["calendar", "Calendar"], ["list", "All announcements"], ["deliveries", "Email deliveries"]].map(([tab, label]) => <TabsTrigger key={tab} value={tab} asChild><PortalLink href={`${pathname}?tab=${tab}`} onClick={event => event.preventDefault()}>{label}</PortalLink></TabsTrigger>)}</TabsList><TabsContent value="deliveries" className="mt-4">
     <Card className="min-w-0">
       <CardHeader>

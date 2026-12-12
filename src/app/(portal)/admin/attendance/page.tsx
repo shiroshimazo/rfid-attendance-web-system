@@ -84,7 +84,7 @@ export default async function AdminAttendancePage({
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-      <LiveRefresh channel="live-admin-attendance" />
+      <LiveRefresh channel="live-admin-attendance" tables={["students", "attendance_records", "programs", "calendar_entries", "attendance_day_marks", "subject_attendance"]} />
       <h1 className="text-2xl font-semibold tracking-tight text-balance">
         Attendance
       </h1>

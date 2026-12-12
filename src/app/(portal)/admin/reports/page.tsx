@@ -88,7 +88,7 @@ export default async function AdminReportsPage({
       data-print="region"
       className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
     >
-      <LiveRefresh channel="live-admin-reports" />
+      <LiveRefresh channel="live-admin-reports" tables={["students", "attendance_records", "programs", "rfid_cards", "sms_notifications", "calendar_entries", "attendance_day_marks", "subject_attendance"]} />
       <ReportLoadingProvider>
         <ReportsHeader range={range} />
         <ReportsContent data={data} range={range} />
