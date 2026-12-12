@@ -16,29 +16,47 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 async function StudentsContent() {
+  const heading = (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+          Students
+        </h1>
+        <p className="text-sm text-muted-foreground text-pretty">
+          View students in your assigned classes and today&apos;s campus RFID attendance.
+        </p>
+      </div>
+    </div>
+  )
   let data
 
   try {
     data = await getTeacherStudentsData()
   } catch (error) {
     return (
-      <DataErrorCard
-        title="Student records could not be loaded"
-        message={
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred while reading student records."
-        }
-      />
+      <>
+        {heading}
+        <DataErrorCard
+          title="Student records could not be loaded"
+          message={
+            error instanceof Error
+              ? error.message
+              : "An unexpected error occurred while reading student records."
+          }
+        />
+      </>
     )
   }
 
   return (
-    <StudentsTable
-      students={data.students}
-      options={data.options}
-      hasStudents={data.hasStudents}
-    />
+    <>
+      {heading}
+      <StudentsTable
+        students={data.students}
+        options={data.options}
+        hasStudents={data.hasStudents}
+      />
+    </>
   )
 }
 
@@ -46,17 +64,6 @@ export default function TeacherStudentsPage() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-teacher-students" />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Students
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            View students in your assigned classes and today&apos;s campus RFID attendance.
-          </p>
-        </div>
-      </div>
-
       <Suspense fallback={<PanelSkeleton />}>
         <StudentsContent />
       </Suspense>

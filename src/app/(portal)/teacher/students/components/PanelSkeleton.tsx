@@ -52,6 +52,13 @@ function SkeletonRow() {
  *  footer — so the page does not shift once data lands. */
 export function PanelSkeleton() {
   return (
+    <>
+      <div aria-hidden="true" className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-5 w-full max-w-lg" />
+        </div>
+      </div>
     <Card aria-busy="true" aria-label="Loading students">
       <CardHeader>
         <Skeleton className="h-5 w-40" />
@@ -109,5 +116,6 @@ export function PanelSkeleton() {
         </div>
       </CardFooter>
     </Card>
+    </>
   );
 }
