@@ -56,10 +56,8 @@ function ReportsContent({ data }: { data: Awaited<ReturnType<typeof getTeacherRe
         {[0, 1, 2, 3].map(index => <ReportKpiCard key={index} index={index} kpis={data.kpis} sessionDays={data.sessionDays} />)}
       </section>
       <CalendarExceptions rows={data.calendarExceptions} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
-        <div className="lg:col-span-2">
-          <SummaryChart range={data.range} summary={data.summary} rangeLabel={data.rangeLabel} />
-        </div>
+      <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2">
+        <SummaryChart range={data.range} summary={data.summary} rangeLabel={data.rangeLabel} />
         <StatusChart distribution={data.distribution} />
       </div>
       <SectionAttendanceTable rows={data.bySection} rangeLabel={data.rangeLabel} />

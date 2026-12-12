@@ -98,7 +98,7 @@ export function TableCardSkeleton({ title, columns, multiline, children }: {
   )
 }
 
-export function ChartCardSkeleton({ status = false, breakdown = false, admin = false }: { status?: boolean; breakdown?: boolean; admin?: boolean }) {
+export function ChartCardSkeleton({ status = false, breakdown = false }: { status?: boolean; breakdown?: boolean }) {
   return (
     <Card aria-label={`Loading ${status ? "Attendance Status" : breakdown ? "Attendance by Program" : "Attendance Summary"}`} className="min-w-0">
       <CardHeader className="has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]">
@@ -107,17 +107,7 @@ export function ChartCardSkeleton({ status = false, breakdown = false, admin = f
         {breakdown && <CardAction><Skeleton className="h-9 w-40 rounded-lg" /></CardAction>}
       </CardHeader>
       <CardContent className={status ? "flex flex-col gap-4" : undefined}>
-        {admin ? <Skeleton className={breakdown ? "h-64 w-full" : "h-[158px] w-full"} /> : <>
-          <Skeleton className={status ? "mx-auto aspect-square w-full max-w-[300px] rounded-full" : "h-64 w-full"} />
-          {status && <div className="mx-auto grid w-full max-w-sm gap-2.5">
-            {Array.from({ length: 3 }, (_, index) => <div key={index} className="flex items-center gap-2">
-              <Skeleton className="size-2.5 shrink-0 rounded-full" />
-              <Skeleton className="h-5 flex-1" />
-              <Skeleton className="h-5 w-8" />
-              <Skeleton className="h-4 w-14" />
-            </div>)}
-          </div>}
-        </>}
+        <Skeleton className={breakdown ? "h-64 w-full" : "h-[158px] w-full"} />
       </CardContent>
     </Card>
   )
@@ -177,11 +167,11 @@ export function ReportsPanelSkeleton({ role }: { role: "admin" | "teacher" }) {
       <div aria-hidden="true" className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => <KpiCardSkeleton key={index} />)}
       </div>
-      <div className={admin ? "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2" : "grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3"}>
-        {admin ? <ChartCardSkeleton admin /> : <div className="min-w-0 lg:col-span-2"><ChartCardSkeleton /></div>}
-        <ChartCardSkeleton status admin={admin} />
+      <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2">
+        <ChartCardSkeleton />
+        <ChartCardSkeleton status />
       </div>
-      {admin && <ChartCardSkeleton breakdown admin />}
+      {admin && <ChartCardSkeleton breakdown />}
       {admin ? <>
         <AdminTableSkeleton card="section" />
         <AdminTableSkeleton card="subject" />
