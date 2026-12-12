@@ -91,6 +91,7 @@ export function PasswordForm() {
                         type={isCurrentVisible ? "text" : "password"}
                         autoComplete="current-password"
                         {...field}
+                        className="focus-visible:ring-0"
                       />
                     </FormControl>
                     <Button
@@ -132,6 +133,7 @@ export function PasswordForm() {
                         type={isVisible ? "text" : "password"}
                         autoComplete="new-password"
                         {...field}
+                        className="focus-visible:ring-0"
                       />
                     </FormControl>
                     <Button
@@ -170,6 +172,7 @@ export function PasswordForm() {
                       type={isVisible ? "text" : "password"}
                       autoComplete="new-password"
                       {...field}
+                      className="focus-visible:ring-0"
                     />
                   </FormControl>
                   <FormMessage />

@@ -8,6 +8,7 @@ import { getTeacherProfile } from "@/features/profiles/TeacherProfile"
 import { SessionCard } from "@/app/(portal)/admin/settings/components/SessionCard"
 import { AssignmentsCard } from "./components/AssignmentsCard"
 import { PasswordForm } from "./components/PasswordForm"
+import { SettingsSections } from "./components/SettingsSections"
 import { SettingsSkeleton } from "./components/SettingsSkeleton"
 import { TeacherInfoCard } from "./components/TeacherInfoCard"
 
@@ -39,17 +40,16 @@ async function SettingsContent() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
-      <div className="flex flex-col gap-4 lg:col-span-2 md:gap-6">
-        <TeacherInfoCard profile={profile} />
-        <AssignmentsCard profile={profile} />
-      </div>
-
-      <div className="flex flex-col gap-4 md:gap-6">
-        <PasswordForm />
-        <SessionCard account={account} lastSignInAt={profile.lastSignInAt} />
-      </div>
-    </div>
+    <SettingsSections
+      accountSection={<TeacherInfoCard profile={profile} />}
+      securitySection={
+        <div className="flex flex-col gap-4 md:gap-6">
+          <PasswordForm />
+          <SessionCard account={account} lastSignInAt={profile.lastSignInAt} />
+        </div>
+      }
+      additionalSection={<AssignmentsCard profile={profile} />}
+    />
   )
 }
 
@@ -57,7 +57,7 @@ export default function TeacherSettingsPage() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">
           Settings
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">
