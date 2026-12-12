@@ -38,7 +38,7 @@ function MonthGridSkeleton() {
   )
 }
 
-function MonthCardSkeleton() {
+export function MonthCardSkeleton() {
   return (
     <Card className="min-w-0">
       <CardHeader>
@@ -48,7 +48,6 @@ function MonthCardSkeleton() {
       <CardContent className="space-y-4">
         <MonthGridSkeleton />
         <CalendarAnnouncementsSkeleton />
-        <Skeleton className="my-0.5 h-3 w-104 max-w-full" />
       </CardContent>
     </Card>
   )

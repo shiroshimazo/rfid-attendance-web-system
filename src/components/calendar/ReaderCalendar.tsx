@@ -3,16 +3,14 @@
 import * as React from "react"
 import { subDays } from "date-fns"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { CalendarDays, CalendarOff } from "lucide-react"
+import { CalendarDays, CalendarOff, Loader2 } from "lucide-react"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card"
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { DatePicker } from "@/components/ui/DatePicker"
 import { Label } from "@/components/ui/Label"
-import { Skeleton } from "@/components/ui/Skeleton"
 import { EmptyState } from "@/components/EmptyState"
 import { MonthCalendar } from "@/components/calendar/MonthCalendar"
-import { CalendarAnnouncementsSkeleton } from "./StudentCalendarSkeleton"
 import { calendarDate, calendarDateKey, calendarDays, calendarLabels } from "@/features/calendar/AdminView"
 import type { ReaderCalendarPanel } from "@/features/calendar/Reader"
 import type { CalendarEntryRow } from "@/services/calendar/Query"
@@ -50,7 +48,7 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
     })
   }
   function selectDate(date: string) { navigate(date.slice(0, 7), date) }
-  const isDateLoading = studentView && pending
+  const isDateLoading = pending
   const selectedEntries = days[panel.date] ?? []
   const todayDate = calendarDate(panel.today)
   const datePresets = [
@@ -60,7 +58,7 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
     { label: "Last 30 days", value: calendarDateKey(subDays(todayDate, 29)) },
     { label: "This month", value: calendarDateKey(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1)) },
   ]
-  return <div aria-busy={!studentView && pending} className="min-w-0 space-y-4 md:space-y-6">
+  return <div aria-busy={pending} className="min-w-0 space-y-4 md:space-y-6">
     <div className="space-y-2">
       <Label htmlFor="reader-calendar-date">Selected date</Label>
       <DatePicker id="reader-calendar-date" value={studentView ? selectedDate : panel.date} min="0001-01-01" max="9998-12-31"
@@ -77,11 +75,11 @@ export function ReaderCalendar({ panel, studentView = false }: { panel: ReaderCa
         </div>
         {!panel.entries.length && <EmptyState icon={CalendarOff} title="No announcements this month" description={studentView ? "Try another month." : "Choose another month to browse school announcements."} />}
       </CardContent></Card>
-      <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{isDateLoading ? <Skeleton aria-hidden="true" className="my-1 h-3 w-32 motion-reduce:animate-none" /> : <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
+      <Card className="min-w-0"><CardHeader><CardTitle>{dateLabel(selectedDate)}</CardTitle>{isDateLoading ? <CardDescription>Loading announcements</CardDescription> : <CardDescription>{selectedEntries.length} announcements</CardDescription>}</CardHeader><CardContent className="space-y-3">
         {isDateLoading ? (
-          <div role="status" aria-label="Loading announcements">
-            <span className="sr-only">Loading announcements</span>
-            <CalendarAnnouncementsSkeleton />
+          <div role="status" aria-label="Loading announcements" className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10">
+            <Loader2 aria-hidden="true" className="size-6 animate-spin text-muted-foreground motion-reduce:animate-none" />
+            <span className="text-sm text-muted-foreground">Loading announcements</span>
           </div>
         ) : selectedEntries.length ? selectedEntries.map(entry => <Announcement key={entry.id} entry={entry} selectedDate={panel.date} studentView={studentView} />) : <EmptyState icon={CalendarDays} title={studentView ? "No announcements" : "No announcements on this date"} description={studentView ? "Try another date." : "Select another day to see its details."} />}
       </CardContent></Card>
