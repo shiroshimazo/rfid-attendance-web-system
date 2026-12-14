@@ -5,6 +5,10 @@ import { Skeleton } from "@/components/ui/Skeleton"
 export function TeachersSkeleton() {
   return (
     <>
+      <div className="space-y-1" aria-hidden="true">
+        <Skeleton className="h-8 w-28 motion-reduce:animate-none" />
+        <Skeleton className="h-5 w-full max-w-84 motion-reduce:animate-none" />
+      </div>
       <section
         aria-busy="true"
         aria-label="Loading teacher summary"
