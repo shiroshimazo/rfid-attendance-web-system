@@ -1,7 +1,8 @@
 import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, startOfWeek } from "date-fns"
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select"
 import { calendarDate, calendarDateKey, calendarLabels, type AdminCalendarQuery } from "@/features/calendar/AdminView"
 import type { CalendarEntryRow } from "@/services/calendar/Query"
 
@@ -22,15 +23,20 @@ function MonthHeader({ first, onSelect }: { first: Date; onSelect: CalendarProps
       disabled={year === 9998 && first.getMonth() === 11} onClick={() => onSelect(calendarDateKey(addMonths(first, 1)))}>
       <ChevronRight />
     </Button>
-    <label className="relative ml-2 flex h-11 items-center gap-2 rounded-md px-2 font-semibold focus-within:outline sm:text-lg">
-      {format(first, "MMMM yyyy")} <ChevronDown className="size-4" />
-      <select aria-label="Calendar month" className="absolute inset-0 size-full cursor-pointer opacity-0"
-        value={first.getMonth()} onChange={event => onSelect(calendarDateKey(addMonths(first, Number(event.target.value) - first.getMonth())))}>
-        {Array.from({ length: 12 }, (_, index) => <option key={index} value={index}>
-          {format(addMonths(first, index - first.getMonth()), "MMMM yyyy")}
-        </option>)}
-      </select>
-    </label>
+    <Select value={calendarDateKey(first)} onValueChange={onSelect}>
+      <SelectTrigger aria-label="Calendar month" className="ml-2 border-0 px-2 text-base font-semibold shadow-none hover:bg-accent data-[size=default]:h-11 sm:text-lg dark:bg-transparent dark:hover:bg-accent">
+        <SelectValue>{format(first, "MMMM yyyy")}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {Array.from({ length: 12 }, (_, index) => {
+          const month = addMonths(first, index - first.getMonth())
+          const date = calendarDateKey(month)
+          return <SelectItem key={date} value={date} className="min-h-11 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground">
+            {format(month, "MMMM yyyy")}
+          </SelectItem>
+        })}
+      </SelectContent>
+    </Select>
   </div>
 }
 
