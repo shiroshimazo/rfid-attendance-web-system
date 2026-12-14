@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { CreditsCard } from "./components/CreditsCard"
+import { CreditsCardSkeleton } from "./components/CreditsCardSkeleton"
 import { SmsLogPagination } from "./components/SmsLogPagination"
 import { redirect, unstable_rethrow } from "next/navigation"
 import { requireRole } from "@/features/auth/Server"
@@ -35,7 +36,7 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
       <h1 className="text-2xl font-semibold tracking-tight">SMS logs</h1>
       <p className="text-sm text-muted-foreground text-pretty">Track guardian SMS notifications. All times use Philippine time (PHT).</p>
     </div>
-    <Suspense fallback={<Card><CardContent className="pt-6 text-sm text-muted-foreground" role="status">Loading SMS credits…</CardContent></Card>}>
+    <Suspense fallback={<div role="status" aria-label="Loading SMS credits"><CreditsCardSkeleton /></div>}>
       <CreditsCard />
     </Suspense>
     {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4">
