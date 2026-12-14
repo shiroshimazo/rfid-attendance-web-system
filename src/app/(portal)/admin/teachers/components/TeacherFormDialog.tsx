@@ -130,6 +130,8 @@ const emptyAssignment = {
 const buttonMotion = "transition-transform active:scale-[0.96]"
 const buttonTransitionMs = 200
 const checkDisplayMs = 500
+const successLabelDisplayMs = 1000
+const successButtonStyle = "bg-[#55DC81] text-black"
 
 function defaultValues(teacher?: TeacherView | null): TeacherDialogValues {
   if (!teacher) {
@@ -426,7 +428,7 @@ export function TeacherFormDialog({
       setCreateFeedback("check")
       await new Promise((resolve) => setTimeout(resolve, checkDisplayMs))
       setCreateFeedback("label")
-      await new Promise((resolve) => setTimeout(resolve, buttonTransitionMs))
+      await new Promise((resolve) => setTimeout(resolve, successLabelDisplayMs))
     }
     toast.success(result.message)
     onOpenChange(false)
@@ -1152,7 +1154,7 @@ export function TeacherFormDialog({
               {isLastStep ? (
                 <p className="text-sm text-muted-foreground text-pretty sm:mr-auto">
                   {mode === "create"
-                    ? "Review details. Use Back to make changes."
+                    ? "Review details before adding the teacher."
                     : "Review details. Use Back to make changes."}
                 </p>
               ) : null}
@@ -1168,7 +1170,7 @@ export function TeacherFormDialog({
                   >
                     Cancel
                   </Button>
-                ) : (
+                ) : mode === "edit" ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -1178,7 +1180,7 @@ export function TeacherFormDialog({
                   >
                     Back
                   </Button>
-                )}
+                ) : null}
 
                 {isLastStep && mode === "create" ? (
                   <Button
@@ -1187,17 +1189,19 @@ export function TeacherFormDialog({
                     onClick={handleSave}
                     disabled={isSubmitting}
                     aria-live="polite"
-                    aria-label={showSpinner ? "Adding teacher" : showCheck ? "Teacher added" : "Add teacher"}
+                    aria-label={showSpinner ? "Adding teacher" : showCheck ? "Teacher added" : undefined}
                     className={cn(
                       "relative h-11 overflow-hidden p-0 duration-200 ease-out disabled:opacity-100 motion-reduce:transition-none",
-                      showSpinner || showCheck ? "w-11 rounded-full" : "w-32",
-                      showCheck && "bg-green-700 text-white"
+                      showSpinner || showCheck ? "w-11 rounded-full" : createFeedback === "label" ? "w-48" : "w-32",
+                      createFeedback !== "idle" && successButtonStyle
                     )}
                   >
                     {showSpinner ? (
                       <Loader2 aria-hidden className="motion-safe:animate-spin" />
                     ) : showCheck ? (
                       <Check aria-hidden className="motion-safe:animate-in motion-safe:zoom-in-75 duration-200" />
+                    ) : createFeedback === "label" ? (
+                      "Successfully Added!"
                     ) : (
                       "Add teacher"
                     )}
