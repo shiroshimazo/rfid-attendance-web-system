@@ -31,12 +31,14 @@ export default async function AdminCalendarPage({ searchParams }: { searchParams
   await requireRole("admin")
   const params = await searchParams
   const query = parseAdminCalendarQuery(params)
-  return <div className="@container/main flex min-w-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
-    <LiveRefresh channel="admin-calendar" tables={["calendar_entries", "attendance_day_marks", "calendar_email_deliveries"]} />
-    <header className="space-y-1">
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">Calendar</h1>
-      <p className="text-sm text-muted-foreground">Manage school announcements and attendance exceptions.</p>
-    </header>
-    <Suspense fallback={<CalendarLoading />}>{params.tab === "deliveries" ? <Deliveries params={params} today={query.today} /> : <Content query={query} />}</Suspense>
-  </div>
+  return <Suspense fallback={<CalendarLoading />}>
+    <div className="@container/main flex min-w-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+      <LiveRefresh channel="admin-calendar" tables={["calendar_entries", "attendance_day_marks", "calendar_email_deliveries"]} />
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">Calendar</h1>
+        <p className="text-sm text-muted-foreground">Manage school announcements and attendance exceptions.</p>
+      </header>
+      {params.tab === "deliveries" ? <Deliveries params={params} today={query.today} /> : <Content query={query} />}
+    </div>
+  </Suspense>
 }

@@ -23,6 +23,10 @@ export function PanelSkeleton() {
       aria-label="Loading schedules"
       className="flex flex-col gap-4 md:gap-6"
     >
+      <div className="space-y-1" aria-hidden="true">
+        <Skeleton className="h-8 w-56 max-w-full motion-reduce:animate-none" />
+        <Skeleton className="h-5 w-full max-w-96 motion-reduce:animate-none" />
+      </div>
       <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
           <KpiCardSkeleton key={index} />
