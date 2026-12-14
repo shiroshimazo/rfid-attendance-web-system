@@ -116,6 +116,10 @@ const steps: WizardStep[] = [
 ]
 
 const buttonMotion = "transition-transform active:scale-[0.96]"
+const successBackground = "bg-[#55DC81]"
+const buttonTransitionMs = 200
+const checkDisplayMs = 500
+const successLabelDisplayMs = 1000
 
 function defaultValues(student?: StudentView | null): StudentDialogValues {
   if (!student) {
@@ -184,7 +188,7 @@ function Stepper({ current, onStepChange, disabled = false }: {
           >
             <button
               type="button"
-              aria-label={`Step ${index + 1}: ${step.label}`}
+              aria-label={`Step ${index + 1}: ${step.label}${isDone ? ", completed" : ""}`}
               aria-current={isCurrent ? "step" : undefined}
               disabled={!onStepChange || disabled}
               onClick={() => onStepChange?.(index)}
@@ -195,7 +199,7 @@ function Stepper({ current, onStepChange, disabled = false }: {
                 aria-hidden
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums",
-                  isDone && "border-primary bg-primary text-primary-foreground",
+                  isDone && [successBackground, "border-transparent text-black"],
                   isCurrent && "border-2 border-primary font-semibold",
                   !isDone && !isCurrent && "text-muted-foreground"
                 )}
@@ -207,7 +211,7 @@ function Stepper({ current, onStepChange, disabled = false }: {
                   aria-hidden
                   className={cn(
                     "h-px flex-1",
-                    isDone ? "bg-primary" : "bg-border"
+                    isDone ? successBackground : "bg-border"
                   )}
                 />
               ) : null}
@@ -255,6 +259,7 @@ export function StudentFormDialog({
 }) {
   const mode = student ? "edit" : "create"
   const [stepIndex, setStepIndex] = React.useState(0)
+  const [createFeedback, setCreateFeedback] = React.useState<"idle" | "check" | "label">("idle")
 
   // Keep the existing program as the default; all active programs are selectable.
   const bsitProgram = programs.find(
@@ -291,12 +296,17 @@ export function StudentFormDialog({
           : "",
     })
     setStepIndex(0)
+    setCreateFeedback("idle")
   }, [open, student, form, bsitProgram])
 
   // Dates are recorded, never scheduled, so tomorrow is out of range.
   const today = toDateKey(new Date())
   const [isUploading, setIsUploading] = React.useState(false)
   const isSubmitting = form.formState.isSubmitting || isUploading
+  const isAdding = mode === "create" && form.formState.isSubmitting
+  const isAdded = createFeedback !== "idle"
+  const showSpinner = isAdding && !isAdded
+  const showCheck = createFeedback === "check"
   const step = steps[stepIndex]
   const isLastStep = stepIndex === steps.length - 1
 
@@ -380,6 +390,7 @@ export function StudentFormDialog({
   }
 
   async function onSubmit(values: StudentDialogValues) {
+    const startedAt = performance.now()
     const result =
       mode === "create"
         ? await createStudentAction(values)
@@ -402,6 +413,14 @@ export function StudentFormDialog({
       return
     }
 
+    if (mode === "create") {
+      const remaining = buttonTransitionMs - (performance.now() - startedAt)
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining))
+      setCreateFeedback("check")
+      await new Promise((resolve) => setTimeout(resolve, checkDisplayMs))
+      setCreateFeedback("label")
+      await new Promise((resolve) => setTimeout(resolve, successLabelDisplayMs))
+    }
     toast.success(result.message)
     onOpenChange(false)
   }
@@ -410,7 +429,7 @@ export function StudentFormDialog({
   const programLabel = selectedProgram ? `${selectedProgram.code} - ${selectedProgram.name}` : "Not selected"
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={isAdding ? undefined : onOpenChange}>
       <DialogContent className="student-form-dialog max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-balance">
@@ -421,7 +440,7 @@ export function StudentFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Stepper current={stepIndex} onStepChange={mode === "edit" ? handleStepChange : undefined} disabled={isSubmitting} />
+        <Stepper current={isAdded ? steps.length : stepIndex} onStepChange={mode === "edit" ? handleStepChange : undefined} disabled={isSubmitting} />
 
         <Form {...form}>
           <form
@@ -675,7 +694,7 @@ export function StudentFormDialog({
                     control={form.control}
                     name="programId"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="min-w-0">
                         <FormLabel>Program</FormLabel>
                         <Select
                           value={field.value}
@@ -687,13 +706,15 @@ export function StudentFormDialog({
                           }}
                         >
                           <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select program" />
+                            <SelectTrigger className="w-full min-w-0">
+                              <SelectValue placeholder="Select program">
+                                {selectedProgram ? <span className="truncate">{programLabel}</span> : undefined}
+                              </SelectValue>
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="w-(--radix-select-trigger-width)">
                             {programs.map((program) => (
-                              <SelectItem key={program.id} value={String(program.id)}>
+                              <SelectItem key={program.id} value={String(program.id)} className="whitespace-normal break-words">
                                 {program.code} - {program.name}
                               </SelectItem>
                             ))}
@@ -968,6 +989,7 @@ export function StudentFormDialog({
                       size="sm"
                       className={cn("mt-4", buttonMotion)}
                       onClick={() => setStepIndex(0)}
+                      disabled={isAdding}
                     >
                       Edit details
                     </Button>
@@ -981,11 +1003,12 @@ export function StudentFormDialog({
             <DialogFooter className="sm:items-center sm:justify-between">
               {isLastStep ? (
                 <p className="text-sm text-muted-foreground text-pretty sm:mr-auto">
-                  Check the student ID and phone numbers. Use Back to make changes.
+                  Check the student ID and phone numbers.
+                  {mode === "edit" && " Use Back to make changes."}
                 </p>
               ) : null}
 
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-2 sm:ml-auto">
                 {stepIndex === 0 ? (
                   <Button
                     type="button"
@@ -996,7 +1019,7 @@ export function StudentFormDialog({
                   >
                     Cancel
                   </Button>
-                ) : (
+                ) : mode === "edit" ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -1006,9 +1029,33 @@ export function StudentFormDialog({
                   >
                     Back
                   </Button>
-                )}
+                ) : null}
 
-                {isLastStep ? (
+                {isLastStep && mode === "create" ? (
+                  <Button
+                    key="add"
+                    type="button"
+                    onClick={handleSave}
+                    disabled={isSubmitting}
+                    aria-live="polite"
+                    aria-label={showSpinner ? "Adding student" : showCheck ? "Student added" : undefined}
+                    className={cn(
+                      "h-11 overflow-hidden p-0 duration-200 ease-out disabled:opacity-100 motion-reduce:transition-none",
+                      showSpinner || showCheck ? "w-11 rounded-full" : isAdded ? "w-48" : "w-32",
+                      isAdded && [successBackground, "text-black"]
+                    )}
+                  >
+                    {showSpinner ? (
+                      <Loader2 aria-hidden className="motion-safe:animate-spin" />
+                    ) : showCheck ? (
+                      <Check aria-hidden className="motion-safe:animate-in motion-safe:zoom-in-75 duration-200" />
+                    ) : isAdded ? (
+                      "Successfully Added!"
+                    ) : (
+                      "Add student"
+                    )}
+                  </Button>
+                ) : isLastStep ? (
                   <Button
                     key="save"
                     type="button"
@@ -1019,7 +1066,7 @@ export function StudentFormDialog({
                     {isSubmitting ? (
                       <Loader2 aria-hidden className="animate-spin" />
                     ) : null}
-                    {mode === "create" ? "Add student" : "Save changes"}
+                    Save changes
                   </Button>
                 ) : (
                   <Button
