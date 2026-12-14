@@ -34,11 +34,14 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
       <h1 className="text-2xl font-semibold tracking-tight">System logs</h1>
       <p className="text-sm text-muted-foreground">Track system changes and results in Philippine time (PHT). Records start when logging is enabled.</p>
     </div>
-    <Card className="min-w-0"><CardContent className="space-y-4 pt-6">
+    <Card className="min-w-0"><CardContent className="space-y-4">
       <LogFilters key={JSON.stringify(query)} query={query} />
       {loadError ? <DataErrorCard title="System logs could not be loaded" message={loadError} /> : result && <>
         <p className="text-sm text-muted-foreground tabular-nums">{result.count.toLocaleString()} matching events</p>
-        {result.rows.length ? <div className="overflow-hidden rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:none] [&_[data-slot=table-container]::-webkit-scrollbar]:hidden"><Table aria-label="System activity logs">
+        {result.rows.length ? <div className="overflow-hidden rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:none] [&_[data-slot=table-container]::-webkit-scrollbar]:hidden"><Table
+          aria-label="System activity logs"
+          className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible"
+        >
           <TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Actor</TableHead><TableHead>Activity</TableHead><TableHead>Record</TableHead><TableHead>Result</TableHead><TableHead>Details</TableHead></TableRow></TableHeader>
           <TableBody>{result.rows.map(log => <TableRow key={log.id}>
             <TableCell className="whitespace-normal text-xs tabular-nums">{formatTimestamp(log.created_at)}</TableCell>
