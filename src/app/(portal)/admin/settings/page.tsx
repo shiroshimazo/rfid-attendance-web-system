@@ -5,6 +5,7 @@ import { DataErrorCard } from "@/components/DataErrorCard"
 import { requireRole } from "@/features/auth/Server"
 import { getAdminProfile } from "@/features/profiles/AdminProfile"
 
+import { SettingsSections } from "@/app/(portal)/teacher/settings/components/SettingsSections"
 import { PasswordForm } from "./components/PasswordForm"
 import { ProfileForm } from "./components/ProfileForm"
 import { SessionCard } from "./components/SessionCard"
@@ -38,8 +39,8 @@ async function SettingsContent() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
-      <div className="lg:col-span-2">
+    <SettingsSections
+      accountSection={
         <ProfileForm
           profile={{
             fullName: profile.fullName,
@@ -49,13 +50,14 @@ async function SettingsContent() {
           }}
           pendingEmail={profile.pendingEmail}
         />
-      </div>
-
-      <div className="flex flex-col gap-4 md:gap-6">
-        <PasswordForm />
-        <SessionCard account={account} lastSignInAt={profile.lastSignInAt} />
-      </div>
-    </div>
+      }
+      securitySection={
+        <div className="flex flex-col gap-4 md:gap-6">
+          <PasswordForm />
+          <SessionCard account={account} lastSignInAt={profile.lastSignInAt} />
+        </div>
+      }
+    />
   )
 }
 
@@ -63,7 +65,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">
           Settings
         </h1>
         <p className="text-sm text-muted-foreground text-pretty">

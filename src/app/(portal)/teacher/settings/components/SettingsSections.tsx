@@ -11,7 +11,7 @@ type SettingsSectionId = "account" | "security" | "additional"
 type SettingsSectionsProps = {
   accountSection: React.ReactNode
   securitySection: React.ReactNode
-  additionalSection: React.ReactNode
+  additionalSection?: React.ReactNode
 }
 
 export function SettingsSections({
@@ -22,7 +22,7 @@ export function SettingsSections({
   const [activeSectionId, setActiveSectionId] =
     React.useState<SettingsSectionId>("account")
 
-  const sections = [
+  const sections = ([
     {
       id: "account",
       title: "Account",
@@ -44,7 +44,7 @@ export function SettingsSections({
       icon: ClipboardList,
       content: additionalSection,
     },
-  ] as const
+  ] as const).filter((section) => section.content != null)
 
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[260px_minmax(0,1fr)] md:gap-6">

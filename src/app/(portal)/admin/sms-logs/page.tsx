@@ -38,7 +38,7 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
     <Suspense fallback={<Card><CardContent className="pt-6 text-sm text-muted-foreground" role="status">Loading SMS credits…</CardContent></Card>}>
       <CreditsCard />
     </Suspense>
-    {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4 pt-6">
+    {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4">
       <SmsLogFilters query={query} />
       <div className="space-y-1 text-sm text-muted-foreground">
         <p className="tabular-nums">{result.count.toLocaleString()} matching notifications</p>

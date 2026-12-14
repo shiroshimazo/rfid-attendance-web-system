@@ -1,3 +1,4 @@
+import { SettingsSkeletonLayout } from "@/app/(portal)/teacher/settings/components/SettingsSkeleton"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
 import { Skeleton } from "@/components/ui/Skeleton"
 
@@ -51,60 +52,10 @@ function ProfileCardSkeleton() {
   )
 }
 
-/** Mirrors the password card: current, new, and confirmation are all shown. */
-function PasswordCardSkeleton() {
-  return (
-    <Card aria-busy="true" aria-label="Loading password form">
-      <CardHeader>
-        <Skeleton className="h-5 w-36" />
-        <Skeleton className="mt-2 h-4 w-64" />
-        <Skeleton className="mt-2 h-4 w-40" />
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <FieldSkeleton descriptionWidth="w-48" />
-        <FieldSkeleton descriptionWidth="w-28" />
-        <FieldSkeleton />
-      </CardContent>
-      <CardFooter className="justify-end">
-        <Skeleton className="h-9 w-40" />
-      </CardFooter>
-    </Card>
-  )
-}
-
-/** Mirrors the session card, whose rows are a label and a value side by side. */
-function SessionCardSkeleton() {
-  return (
-    <Card aria-busy="true" aria-label="Loading session details">
-      <CardHeader>
-        <Skeleton className="h-5 w-36" />
-        <Skeleton className="mt-2 h-4 w-56" />
-        <Skeleton className="mt-2 h-4 w-40" />
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex items-center justify-between gap-2">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  )
-}
-
-/** Mirrors the settings layout so the page does not shift once data lands. */
 export function SettingsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-6">
-      <div className="lg:col-span-2">
-        <ProfileCardSkeleton />
-      </div>
-
-      <div className="flex flex-col gap-4 md:gap-6">
-        <PasswordCardSkeleton />
-        <SessionCardSkeleton />
-      </div>
-    </div>
+    <SettingsSkeletonLayout sectionCount={2}>
+      <ProfileCardSkeleton />
+    </SettingsSkeletonLayout>
   )
 }
