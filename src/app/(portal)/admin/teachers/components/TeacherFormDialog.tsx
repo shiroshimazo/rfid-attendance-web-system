@@ -128,6 +128,8 @@ const emptyAssignment = {
 }
 
 const buttonMotion = "transition-transform active:scale-[0.96]"
+const buttonTransitionMs = 200
+const checkDisplayMs = 500
 
 function defaultValues(teacher?: TeacherView | null): TeacherDialogValues {
   if (!teacher) {
@@ -199,7 +201,7 @@ function Stepper({ current, onStepChange, disabled = false }: {
           >
             <button
               type="button"
-              aria-label={`Step ${index + 1}: ${step.label}`}
+              aria-label={`Step ${index + 1}: ${step.label}${isDone ? ", completed" : ""}`}
               aria-current={isCurrent ? "step" : undefined}
               disabled={!onStepChange || disabled}
               onClick={() => onStepChange?.(index)}
@@ -210,7 +212,7 @@ function Stepper({ current, onStepChange, disabled = false }: {
                 aria-hidden
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums",
-                  isDone && "border-primary bg-primary text-primary-foreground",
+                  isDone && "border-green-700 bg-green-700 text-white",
                   isCurrent && "border-2 border-primary font-semibold",
                   !isDone && !isCurrent && "text-muted-foreground"
                 )}
@@ -222,7 +224,7 @@ function Stepper({ current, onStepChange, disabled = false }: {
                   aria-hidden
                   className={cn(
                     "h-px flex-1",
-                    isDone ? "bg-primary" : "bg-border"
+                    isDone ? "bg-green-700" : "bg-border"
                   )}
                 />
               ) : null}
@@ -275,6 +277,7 @@ export function TeacherFormDialog({
   const mode = teacher ? "edit" : "create"
   const departmentListId = React.useId()
   const [stepIndex, setStepIndex] = React.useState(0)
+  const [createFeedback, setCreateFeedback] = React.useState<"idle" | "check" | "label">("idle")
   const [isUploading, setIsUploading] = React.useState(false)
 
   // Default new assignments to the existing program.
@@ -310,6 +313,7 @@ export function TeacherFormDialog({
     }
 
     form.reset(values)
+    setCreateFeedback("idle")
     setStepIndex(0)
   }, [open, teacher, form, bsitProgramIdValue])
 
@@ -322,6 +326,9 @@ export function TeacherFormDialog({
   // Dates are recorded, never scheduled, so tomorrow is out of range.
   const today = toDateKey(new Date())
   const isSubmitting = form.formState.isSubmitting || isUploading
+  const isAdding = mode === "create" && form.formState.isSubmitting
+  const showSpinner = isAdding && createFeedback === "idle"
+  const showCheck = createFeedback === "check"
   const step = steps[stepIndex]
   const isLastStep = stepIndex === steps.length - 1
 
@@ -388,6 +395,7 @@ export function TeacherFormDialog({
   }
 
   async function onSubmit(values: TeacherDialogValues) {
+    const startedAt = performance.now()
     const result =
       mode === "create"
         ? await createTeacherAction(values)
@@ -412,6 +420,14 @@ export function TeacherFormDialog({
       return
     }
 
+    if (mode === "create") {
+      const remaining = buttonTransitionMs - (performance.now() - startedAt)
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining))
+      setCreateFeedback("check")
+      await new Promise((resolve) => setTimeout(resolve, checkDisplayMs))
+      setCreateFeedback("label")
+      await new Promise((resolve) => setTimeout(resolve, buttonTransitionMs))
+    }
     toast.success(result.message)
     onOpenChange(false)
   }
@@ -419,7 +435,7 @@ export function TeacherFormDialog({
   const assignmentCount = watchedAssignments?.length ?? 0
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={isAdding ? undefined : onOpenChange}>
       <DialogContent className="teacher-form max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-balance">
@@ -430,7 +446,7 @@ export function TeacherFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Stepper current={stepIndex} onStepChange={mode === "edit" ? handleStepChange : undefined} disabled={isSubmitting} />
+        <Stepper current={createFeedback === "idle" ? stepIndex : steps.length} onStepChange={mode === "edit" ? handleStepChange : undefined} disabled={isSubmitting} />
 
         <Form {...form}>
           <form
@@ -1121,6 +1137,7 @@ export function TeacherFormDialog({
                       size="sm"
                       className={cn("mt-4", buttonMotion)}
                       onClick={() => setStepIndex(0)}
+                      disabled={isAdding}
                     >
                       Edit details
                     </Button>
@@ -1163,7 +1180,29 @@ export function TeacherFormDialog({
                   </Button>
                 )}
 
-                {isLastStep ? (
+                {isLastStep && mode === "create" ? (
+                  <Button
+                    key="add"
+                    type="button"
+                    onClick={handleSave}
+                    disabled={isSubmitting}
+                    aria-live="polite"
+                    aria-label={showSpinner ? "Adding teacher" : showCheck ? "Teacher added" : "Add teacher"}
+                    className={cn(
+                      "relative h-11 overflow-hidden p-0 duration-200 ease-out disabled:opacity-100 motion-reduce:transition-none",
+                      showSpinner || showCheck ? "w-11 rounded-full" : "w-32",
+                      showCheck && "bg-green-700 text-white"
+                    )}
+                  >
+                    {showSpinner ? (
+                      <Loader2 aria-hidden className="motion-safe:animate-spin" />
+                    ) : showCheck ? (
+                      <Check aria-hidden className="motion-safe:animate-in motion-safe:zoom-in-75 duration-200" />
+                    ) : (
+                      "Add teacher"
+                    )}
+                  </Button>
+                ) : isLastStep ? (
                   <Button
                     key="save"
                     type="button"
@@ -1174,9 +1213,7 @@ export function TeacherFormDialog({
                     {isSubmitting ? (
                       <Loader2 aria-hidden className="animate-spin" />
                     ) : null}
-                    {isSubmitting
-                      ? mode === "create" ? "Adding teacher..." : "Saving changes..."
-                      : mode === "create" ? "Add teacher" : "Save changes"}
+                    {isSubmitting ? "Saving changes..." : "Save changes"}
                   </Button>
                 ) : (
                   <Button
