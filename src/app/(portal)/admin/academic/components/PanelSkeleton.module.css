@@ -1,0 +1,34 @@
+/* Keep the real content in layout so text wraps at the same breakpoints. */
+.skeleton :is(h1, h1 + p, [data-slot="card-title"], [data-slot="card-description"]) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.skeleton :is(
+  h1, h1 + p,
+  [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-footer"],
+  [data-slot="card-action"], [data-slot="tabs-list"], [data-slot="tag-input-control"],
+  [data-slot="select-trigger"], [role="search"] + div
+) {
+  position: relative;
+  visibility: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    visibility: visible;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      animation: var(--animate-pulse);
+    }
+  }
+}
+
+.skeleton [data-slot="card-footer"]::before {
+  inset-inline: calc(var(--spacing) * 6);
+}
