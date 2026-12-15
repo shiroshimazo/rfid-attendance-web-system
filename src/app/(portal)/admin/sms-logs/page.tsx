@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/Dialog"
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import { LoaderCircle } from "lucide-react"
 import { CreditsCard } from "./components/CreditsCard"
 import { CreditsCardSkeleton } from "./components/CreditsCardSkeleton"
 import { EmptySmsLogs } from "./components/EmptySmsLogs"
@@ -40,12 +41,13 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
     <Suspense fallback={<div role="status" aria-label="Loading SMS credits"><CreditsCardSkeleton /></div>}>
       <CreditsCard />
     </Suspense>
-    {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4">
+    {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="group/logs space-y-4">
       <SmsLogFilters query={query} />
       <div className="space-y-1 text-sm text-muted-foreground">
         <p className="tabular-nums">{result.count.toLocaleString()} matching notifications</p>
         <p>Sent means the SMS provider accepted the message, not that the phone received it. Pending may mean the result is unknown.</p>
       </div>
+      <div className="relative">
       {result.rows.length ? <div className="overflow-hidden rounded-lg border"><Table aria-label="SMS notification logs">
         <TableHeader><TableRow className="bg-muted/50">{["Name / Student ID", "RFID number", "Recipient number", "SMS status", "Created", "Sent", "Details"].map(label => <TableHead scope="col" className="whitespace-normal" key={label}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{result.rows.map(row => <TableRow key={row.id}>
@@ -78,6 +80,10 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
           </Dialog></TableCell>
         </TableRow>)}</TableBody>
       </Table></div> : <EmptySmsLogs />}
+        <div role="status" aria-label="Loading SMS logs" className="absolute inset-0 hidden place-items-center rounded-lg bg-card/90 group-has-[form[aria-busy=true]]/logs:grid">
+          <LoaderCircle aria-hidden="true" className="size-6 motion-safe:animate-spin" />
+        </div>
+      </div>
       {result.count > 0 && <SmsLogPagination query={query} pageCount={result.pageCount} />}
     </CardContent></Card>}
   </div>

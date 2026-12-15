@@ -36,9 +36,9 @@ export function SmsLogFilters({ query }: { query: SmsLogQuery }) {
     startTransition(() => router.replace(url, { scroll: false }))
   }
 
-  return <form ref={form} role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1"
+  return <form ref={form} role="search" aria-busy={isPending} className="flex flex-wrap items-start gap-x-4 gap-y-1"
     onSubmit={event => { event.preventDefault(); apply() }}>
-    <TableSearchInput name="search" aria-busy={isPending} aria-label="Search by student name or recipient number"
+    <TableSearchInput name="search" aria-label="Search by student name or recipient number"
       placeholder="Name or number" maxLength={smsSearchLimit}
       defaultValue={query.search}
       onChange={() => {
