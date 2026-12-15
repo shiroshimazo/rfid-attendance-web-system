@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/Card"
 import { Skeleton } from "@/components/ui/Skeleton"
-import { LogTableSkeleton } from "./components/LogTableSkeleton"
+import { EmptySystemLogs } from "./components/EmptySystemLogs"
 
 export default function Loading() {
   return (
@@ -17,7 +17,9 @@ export default function Loading() {
             <Skeleton className="my-[7px] h-[30px] w-40 max-w-full" />
             <Skeleton className="my-[7px] h-[30px] w-72 max-w-full" />
           </div>
-          <LogTableSkeleton />
+          <Skeleton className="rounded-lg">
+            <div className="invisible"><EmptySystemLogs /></div>
+          </Skeleton>
         </CardContent>
       </Card>
     </div>

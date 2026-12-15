@@ -15,7 +15,7 @@ import { Card, CardContent } from "@/components/ui/Card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
 import { formatTimestamp } from "@/lib/Format"
 
-import { LogTableSkeleton } from "./components/LogTableSkeleton"
+import { EmptySystemLogs } from "./components/EmptySystemLogs"
 import { LogFilters } from "./components/LogFilters"
 
 export const metadata: Metadata = { title: "System logs" }
@@ -40,8 +40,8 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
     </div>
     <Card className="min-w-0"><CardContent className="space-y-4">
       <LogFilters key={JSON.stringify(query)} query={query}>
-        {!hasFilters ? <LogTableSkeleton /> : loadError ? <DataErrorCard title="System logs could not be loaded" message={loadError} /> : result && <>
-          {result.rows.length ? <div className="overflow-hidden rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:none] [&_[data-slot=table-container]::-webkit-scrollbar]:hidden"><Table
+        {loadError ? <DataErrorCard title="System logs could not be loaded" message={loadError} /> : result?.rows.length ? <>
+          <div className="overflow-hidden rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:none] [&_[data-slot=table-container]::-webkit-scrollbar]:hidden"><Table
             aria-label="System activity logs"
             className="[&_[data-slot=table-cell-content]]:max-h-none [&_[data-slot=table-cell-content]]:overflow-visible"
           >
@@ -67,9 +67,9 @@ export default async function SystemLogsPage({ searchParams }: { searchParams: P
                 </DialogContent>
               </Dialog></TableCell>
             </TableRow>)}</TableBody>
-          </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching activity</h2><p className="mt-1 text-sm text-muted-foreground">Try another date range or clear the filters.</p></div>}
+          </Table></div>
           <LogPagination query={query} pageCount={result.pageCount} />
-        </>}
+        </> : <EmptySystemLogs hasFilters={hasFilters} />}
       </LogFilters>
     </CardContent></Card>
   </div>

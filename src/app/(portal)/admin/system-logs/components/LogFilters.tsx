@@ -3,7 +3,7 @@
 import { TableDateRangeFilter, TableFilterSelect, TableSearch } from "@/components/TableFilters"
 import { format, parseISO } from "date-fns"
 import { useRouter } from "next/navigation"
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner"
+import { LoaderCircle } from "lucide-react"
 import { type ReactNode, useRef, useState, useTransition } from "react"
 import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
 import { logEntities, logLabel, logOutcomes, logPageUrl, type LogQuery } from "@/features/system-logs/Query"
@@ -44,8 +44,8 @@ export function LogFilters({ query, children }: { query: LogQuery; children: Rea
         }} />
     </div>
     {isPending ? (
-      <div role="status" aria-label="Loading system logs" className="rounded-lg border">
-        <LoadingSpinner className="motion-reduce:animate-none" />
+      <div role="status" aria-label="Loading system logs" className="grid place-items-center rounded-lg border py-12">
+        <LoaderCircle aria-hidden="true" className="my-3 size-6 motion-safe:animate-spin" />
       </div>
     ) : children}
   </>
