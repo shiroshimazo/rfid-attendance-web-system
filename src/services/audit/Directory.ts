@@ -11,8 +11,11 @@ export async function fetchSystemLogs(query: LogQuery) {
   const supabase = await createServerSupabaseClient()
   let request = supabase.from("system_logs")
     .select("id, created_at, actor_id, actor_name, actor_role, source, event, entity, record_id, outcome, details", { count: "exact" })
-    .gte("created_at", `${query.from}T00:00:00+08:00`)
-    .lt("created_at", new Date(Date.parse(`${query.to}T00:00:00+08:00`) + 86400000).toISOString())
+  if (query.from && query.to) {
+    request = request
+      .gte("created_at", `${query.from}T00:00:00+08:00`)
+      .lt("created_at", new Date(Date.parse(`${query.to}T00:00:00+08:00`) + 86400000).toISOString())
+  }
   if (query.entity !== "all") request = request.eq("entity", query.entity)
   if (query.outcome !== "all") request = request.eq("outcome", query.outcome)
   // One condition per term and column, so a row matching any term is kept.
@@ -23,5 +26,5 @@ export async function fetchSystemLogs(query: LogQuery) {
   const { data, count, error } = await request.order("created_at", { ascending: false }).order("id", { ascending: false })
     .range((query.page - 1) * logPageSize, query.page * logPageSize - 1).returns<SystemLog[]>()
   if (error) throw new Error(error.message)
-  return { rows: data ?? [], count: count ?? 0, pageCount: Math.max(1, Math.ceil((count ?? 0) / logPageSize)) }
+  return { rows: data ?? [], pageCount: Math.max(1, Math.ceil((count ?? 0) / logPageSize)) }
 }

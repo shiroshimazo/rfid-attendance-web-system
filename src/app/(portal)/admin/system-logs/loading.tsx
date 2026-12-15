@@ -1,4 +1,6 @@
+import { Card, CardContent } from "@/components/ui/Card"
 import { Skeleton } from "@/components/ui/Skeleton"
+import { LogTableSkeleton } from "./components/LogTableSkeleton"
 
 export default function Loading() {
   return (
@@ -7,8 +9,17 @@ export default function Loading() {
         <Skeleton className="h-8 w-36 motion-reduce:animate-none" />
         <Skeleton className="h-5 w-full max-w-xl motion-reduce:animate-none" />
       </div>
-      <Skeleton className="h-32 w-full" />
-      <Skeleton className="h-80 w-full" />
+      <Card aria-hidden="true" className="min-w-0 motion-reduce:[&_[data-slot=skeleton]]:animate-none">
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <Skeleton className="my-[7px] h-[30px] w-60 max-w-full" />
+            <Skeleton className="my-[7px] h-[30px] w-40 max-w-full" />
+            <Skeleton className="my-[7px] h-[30px] w-40 max-w-full" />
+            <Skeleton className="my-[7px] h-[30px] w-72 max-w-full" />
+          </div>
+          <LogTableSkeleton />
+        </CardContent>
+      </Card>
     </div>
   )
 }
