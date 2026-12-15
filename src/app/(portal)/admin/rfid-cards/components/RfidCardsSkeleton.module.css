@@ -1,0 +1,49 @@
+/* Preserve text wrapping and control dimensions while masking their contents. */
+.skeleton :is(
+  h1, h1 + p, [data-slot="card-title"], [data-slot="card-description"],
+  [data-slot="card-action"], [data-slot="tag-input-control"],
+  [data-slot="select-trigger"], [data-slot="card-footer"] > p, [data-slot="pagination-item"]
+) {
+  color: transparent;
+  background: var(--accent);
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+
+  & > * {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-pulse);
+  }
+}
+
+.skeleton th {
+  position: relative;
+  color: transparent;
+
+  & > * {
+    visibility: hidden;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 25% calc(var(--spacing) * 3);
+    border-radius: var(--radius-md);
+    background: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton th::before {
+    animation: var(--animate-pulse);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton [data-slot="skeleton"] {
+    animation: none;
+  }
+}

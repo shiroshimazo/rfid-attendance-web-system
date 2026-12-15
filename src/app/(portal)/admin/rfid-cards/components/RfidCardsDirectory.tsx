@@ -20,6 +20,7 @@ import {
   type SortState,
 } from "@/components/DataTable"
 import { EmptyState } from "@/components/EmptyState"
+import { Skeleton } from "@/components/ui/Skeleton"
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import {
@@ -143,9 +144,28 @@ function compareCards(
   }
 }
 
+function DirectoryRowSkeleton() {
+  return (
+    <TableRow>
+      <TableCell className="px-3"><Skeleton className="ml-auto h-5 w-4" /></TableCell>
+      <TableCell className="px-3"><Skeleton className="h-5 w-24" /></TableCell>
+      <TableCell className="px-3">
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-4 w-28 md:h-[22px]" />
+      </TableCell>
+      <TableCell className="hidden px-3 md:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+      <TableCell className="hidden px-3 lg:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+      <TableCell className="px-3"><Skeleton className="h-[22px] w-16" /></TableCell>
+      <TableCell className="px-3"><Skeleton className="ml-auto size-8" /></TableCell>
+    </TableRow>
+  )
+}
+
 export function RfidCardsDirectory({
   directory,
+  loading = false,
 }: {
+  loading?: boolean
   directory: RfidCardDirectory
 }) {
   const { cards, programs, stats } = directory
@@ -268,13 +288,13 @@ export function RfidCardsDirectory({
           </Select>
         </div>
 
-        {cards.length === 0 ? (
+        {!loading && cards.length === 0 ? (
           <EmptyState
             icon={ScanLine}
             title="No RFID cards yet"
             description="Register a card, then assign it in Students."
           />
-        ) : rows.length === 0 ? (
+        ) : !loading && rows.length === 0 ? (
           <EmptyState
             icon={Search}
             title="No matching cards"
@@ -335,7 +355,9 @@ export function RfidCardsDirectory({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((card, index) => (
+                {loading ? Array.from({ length: pageSize }, (_, index) => (
+                  <DirectoryRowSkeleton key={index} />
+                )) : rows.map((card, index) => (
                   <TableRow key={card.id}>
                     <TableCell className="px-3 text-right text-muted-foreground tabular-nums">
                       {formatNumber(start + index + 1)}
@@ -414,7 +436,7 @@ export function RfidCardsDirectory({
         )}
       </CardContent>
 
-      {rows.length > 0 ? (
+      {loading || rows.length > 0 ? (
         <CardFooter className="flex-wrap justify-between gap-3">
           <p
             aria-live="polite"
@@ -428,6 +450,7 @@ export function RfidCardsDirectory({
           <TablePagination
             page={currentPage}
             pageCount={pageCount}
+            showSinglePage={loading}
             onPageChange={setPage}
           />
         </CardFooter>

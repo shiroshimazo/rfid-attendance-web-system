@@ -6,6 +6,7 @@ import { LiveRefresh } from "@/components/LiveRefresh"
 import { getRfidCardDirectory } from "@/features/rfid/Cards"
 
 import { RfidCardsDirectory } from "./components/RfidCardsDirectory"
+import { RfidCardsHeader } from "./components/RfidCardsHeader"
 import { RfidCardsSkeleton } from "./components/RfidCardsSkeleton"
 
 export const metadata: Metadata = {
@@ -41,14 +42,7 @@ export default function AdminRfidCardsPage() {
     <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
       <LiveRefresh channel="live-admin-rfid-cards" tables={["rfid_cards", "students", "programs"]} />
       <Suspense fallback={<RfidCardsSkeleton />}>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            RFID cards
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Register cards and update their status. Assign cards in Students.
-          </p>
-        </div>
+        <RfidCardsHeader />
         <RfidCardsContent />
       </Suspense>
     </div>
