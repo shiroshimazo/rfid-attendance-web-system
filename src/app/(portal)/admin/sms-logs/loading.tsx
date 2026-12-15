@@ -17,10 +17,6 @@ export default function Loading() {
           <Skeleton className="h-9 w-44 max-w-full motion-reduce:animate-none" />
           <Skeleton className="h-9 w-60 max-w-full motion-reduce:animate-none" />
         </div>
-        <div className="space-y-1">
-          <Skeleton className="h-5 w-44 max-w-full motion-reduce:animate-none" />
-          <Skeleton className="h-5 w-full max-w-3xl motion-reduce:animate-none" />
-        </div>
         <Skeleton aria-hidden="true" className="rounded-lg motion-reduce:animate-none">
           <div className="invisible"><EmptySmsLogs /></div>
         </Skeleton>

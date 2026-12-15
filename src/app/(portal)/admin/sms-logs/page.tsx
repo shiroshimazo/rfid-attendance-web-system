@@ -42,10 +42,6 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
     </Suspense>
     {!result ? <DataErrorCard title="SMS logs could not be loaded" message="Try again. If logs still fail, contact your administrator." /> : <Card className="min-w-0"><CardContent className="space-y-4">
       <SmsLogFilters query={query}>
-        <div className="space-y-1 text-sm text-muted-foreground">
-          <p className="tabular-nums">{result.count.toLocaleString()} matching notifications</p>
-          <p>Sent means the SMS provider accepted the message, not that the phone received it. Pending may mean the result is unknown.</p>
-        </div>
         {result.rows.length ? <div className="overflow-hidden rounded-lg border"><Table aria-label="SMS notification logs">
           <TableHeader><TableRow className="bg-muted/50">{["Name / Student ID", "RFID number", "Recipient number", "SMS status", "Created", "Sent", "Details"].map(label => <TableHead scope="col" className="whitespace-normal" key={label}>{label}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{result.rows.map(row => <TableRow key={row.id}>
