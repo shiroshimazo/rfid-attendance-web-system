@@ -6,6 +6,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { CreditsCard } from "./components/CreditsCard"
 import { CreditsCardSkeleton } from "./components/CreditsCardSkeleton"
+import { EmptySmsLogs } from "./components/EmptySmsLogs"
 import { SmsLogPagination } from "./components/SmsLogPagination"
 import { redirect, unstable_rethrow } from "next/navigation"
 import { requireRole } from "@/features/auth/Server"
@@ -76,7 +77,7 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
             </DialogContent>
           </Dialog></TableCell>
         </TableRow>)}</TableBody>
-      </Table></div> : <div className="rounded-lg border border-dashed py-12 text-center"><h2 className="font-medium">No matching SMS logs</h2><p className="mt-1 text-sm text-muted-foreground">Change the search or filters to find recorded notifications.</p></div>}
+      </Table></div> : <EmptySmsLogs />}
       {result.count > 0 && <SmsLogPagination query={query} pageCount={result.pageCount} />}
     </CardContent></Card>}
   </div>
