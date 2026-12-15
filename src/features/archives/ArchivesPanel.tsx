@@ -4,7 +4,8 @@ import { TableSearch } from "@/components/TableFilters"
 import { useId, useState, useTransition } from "react"
 import { LayoutGroup, motion, useReducedMotion } from "motion/react"
 import { useRouter } from "next/navigation"
-import { Archive, Loader2, RotateCcw } from "lucide-react"
+import { EmptyArchives } from "./EmptyArchives"
+import { Loader2, RotateCcw } from "lucide-react"
 import { toast } from "@/components/ui/ToastStore"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
@@ -13,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/AlertDialog"
 import { TablePagination } from "@/components/DataTable"
 import { DataErrorCard } from "@/components/DataErrorCard"
-import { archiveCategories, type ArchiveCategory, type ArchiveDirectory, type ArchiveRecord } from "./Model"
+import { archiveSearchPlaceholder, archiveDescription, archiveCategories, type ArchiveCategory, type ArchiveDirectory, type ArchiveRecord } from "./Model"
 import { restoreArchiveAction } from "./Actions"
 import { setCatalogStatusAction } from "@/features/academic/Actions"
 import { formatTimestamp } from "@/lib/Format"
@@ -90,14 +91,14 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
         {directory[key].error ? <DataErrorCard title={`${label} archives could not be loaded`} message={directory[key].error!} /> : <Card>
           <CardHeader>
             <CardTitle>Archived {label.toLowerCase()}</CardTitle>
-            <CardDescription>Archive dates and reasons appear when available.</CardDescription>
+            <CardDescription>{archiveDescription}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <TableSearch
               label={`Search archived ${label.toLowerCase()}`}
               value={search}
               onValueChange={value => { setSearch(value); setPage(1) }}
-              placeholder="Name, ID, section, or reason"
+              placeholder={archiveSearchPlaceholder}
             />
             <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">{rows.length} {rows.length === 1 ? "record" : "records"}</p>
             {rows.length ? <>
@@ -113,11 +114,7 @@ export function ArchivesPanel({ directory }: { directory: ArchiveDirectory }) {
                 </Table>
               </div>
               <TablePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
-            </> : <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-12 text-center">
-              <Archive aria-hidden className="size-8 text-muted-foreground" />
-              <h2 className="font-medium">{search.length ? "No matching records" : `No archived ${label.toLowerCase()}`}</h2>
-              <p className="text-sm text-muted-foreground">{search.length ? "Try another name, ID or section." : "Archived records appear here."}</p>
-            </div>}
+            </> : <EmptyArchives label={label} searching={search.length > 0} />}
           </CardContent>
         </Card>}
       </TabsContent>)}

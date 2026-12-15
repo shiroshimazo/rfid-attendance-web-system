@@ -22,3 +22,6 @@ export interface ArchiveGroup {
   error?: string
 }
 export type ArchiveDirectory = Record<ArchiveCategory, ArchiveGroup>
+
+export const archiveSearchPlaceholder = "Name, ID, section, or reason"
+export const archiveDescription = "Archive dates and reasons appear when available."
