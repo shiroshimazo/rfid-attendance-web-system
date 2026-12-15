@@ -2,7 +2,7 @@
 
 import { TableDateRangeFilter, TableFilterSelect, TableSearchInput } from "@/components/TableFilters"
 import { format, parseISO } from "date-fns"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import type { DateRange } from "react-day-picker"
 import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/Select"
@@ -12,6 +12,7 @@ const searchDelayMs = 300
 
 export function SmsLogFilters({ query }: { query: SmsLogQuery }) {
   const router = useRouter()
+  const [isPending, startTransition] = useTransition()
   const form = useRef<HTMLFormElement>(null)
 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -26,17 +27,18 @@ export function SmsLogFilters({ query }: { query: SmsLogQuery }) {
     if (range?.from && range.to) {
       dates.current = { from: format(range.from, "yyyy-MM-dd"), to: format(range.to, "yyyy-MM-dd") }
     }
-    router.replace(smsLogPageUrl({
+    const url = smsLogPageUrl({
       ...query,
       search: String(fields.get("search") ?? "").trim(),
       status,
       ...dates.current,
-    }, 1), { scroll: false })
+    }, 1)
+    startTransition(() => router.replace(url, { scroll: false }))
   }
 
   return <form ref={form} role="search" className="flex flex-wrap items-start gap-x-4 gap-y-1"
     onSubmit={event => { event.preventDefault(); apply() }}>
-    <TableSearchInput name="search" aria-label="Search by student name or recipient number"
+    <TableSearchInput name="search" aria-busy={isPending} aria-label="Search by student name or recipient number"
       placeholder="Name or number" maxLength={smsSearchLimit}
       defaultValue={query.search}
       onChange={() => {

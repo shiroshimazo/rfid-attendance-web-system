@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, type ComponentProps } from "react"
-import { Search } from "lucide-react"
+import { LoaderCircle, Search } from "lucide-react"
 import { SearchTagInput } from "@/components/SearchTagInput"
 import { DatePicker } from "@/components/ui/DatePicker"
 import { DateRangePicker } from "@/components/ui/DateRangePicker"
@@ -37,13 +37,15 @@ export function TableSearch({ id, placeholder, ...props }: Omit<ComponentProps<t
 export function TableSearchInput({ id, placeholder, className, ...props }: Omit<ComponentProps<typeof Input>, "type">) {
   const defaultId = useId()
   const inputId = id ?? defaultId
+  const isBusy = props["aria-busy"] === true || props["aria-busy"] === "true"
+  const Icon = isBusy ? LoaderCircle : Search
 
   return (
     <div className={cn("relative grid w-fit max-w-full grid-cols-1 items-center py-[7px] text-base md:text-sm", className)}>
       <label htmlFor={inputId} aria-hidden="true" className="absolute inset-0 cursor-text" />
       <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pl-[41px] pr-6">{placeholder}</span>
       <Input size={1} {...props} id={inputId} type="search" placeholder={placeholder} className="relative col-start-1 row-start-1 h-[30px] min-w-0 rounded-lg py-0 pr-3 pl-[40px] focus-visible:border-muted-foreground focus-visible:ring-0" />
-      <Search aria-hidden="true" className="pointer-events-none absolute left-[13px] size-4 text-muted-foreground" />
+      <Icon aria-hidden="true" className={cn("pointer-events-none absolute left-[13px] size-4 text-muted-foreground", isBusy && "motion-safe:animate-spin")} />
     </div>
   )
 }
