@@ -1,10 +1,12 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/Card"
 import { Skeleton } from "@/components/ui/Skeleton"
+import { StudentsHeader } from "./StudentsHeader"
 
 /** Mirrors the directory layout so the page does not shift once data lands. */
 export function StudentsSkeleton() {
   return (
     <>
+      <StudentsHeader loading />
       <section
         aria-busy="true"
         aria-label="Loading student summary"
