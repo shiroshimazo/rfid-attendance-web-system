@@ -1,6 +1,6 @@
 /* Preserve text wrapping and control dimensions while masking their contents. */
 .skeleton :is(
-  h1, h1 + p, [data-slot="card-title"], [data-slot="card-description"],
+  h1, h1 + p > span, [data-slot="card-title"], [data-slot="card-description"],
   [data-slot="card-action"], [data-slot="tag-input-control"],
   [data-slot="select-trigger"], [data-slot="card-footer"] > p, [data-slot="pagination-item"]
 ) {
@@ -17,6 +17,10 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: var(--animate-pulse);
   }
+}
+
+.skeleton :is(h1, [data-slot="card-title"]) {
+  width: fit-content;
 }
 
 .skeleton th {

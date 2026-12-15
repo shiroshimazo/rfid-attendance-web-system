@@ -5,7 +5,7 @@ export function RfidCardsHeader() {
         RFID cards
       </h1>
       <p className="text-sm text-muted-foreground text-pretty">
-        Register cards and update their status. Assign cards in Students.
+        <span>Register cards and update their status. Assign cards in Students.</span>
       </p>
     </div>
   )
